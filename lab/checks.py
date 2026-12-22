@@ -22,6 +22,11 @@ def cut_off(vm, cut):
 def goes_on(writer, since, limit=60): return until("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > since, limit)
 def taken_by(worker): return until(f"the takeover by {worker}", lambda: (lambda x: x and x["on"] == worker and x)(machine()))["id"]
 def agent(vm, what): on(vm, f"sudo systemctl {what} understudy")
+def power(vm, what):
+    subprocess.run([f"{cuts.here}/power", what, vm], check=True, capture_output=True)
+    if what == "on":
+        until(f"{vm} answers", lambda: on(vm, "systemctl is-active virtax-worker").strip() == "active"); time.sleep(5)
+        until(f"{vm} is alive", lambda: any(k["name"] == f"worker-{vm[-1]}" and k["health"] == "alive" for k in vj("node list")["members"]))
 def has(port): return int(until("Redis answers", lambda: cuts.ask(port, b"GET", b"n"), 90))
 
 def main():
@@ -30,8 +35,9 @@ def main():
     print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
     shell(m, "echo early > /data/early; sync"); time.sleep(5); address = address_of(m)
     listening = subprocess.Popen([f"{cuts.here}/on", "w0", listen(address, 30)], stdout=subprocess.PIPE, text=True); time.sleep(2)
+    agent("w1", "stop")  # so that there is time for the late file
     on("w0", "sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy"); stopped = float(on("w0", "date +%s.%N"))
-    written = shell(m, "echo late > /data/late; sync; ls /data").split()
+    written = shell(m, "echo late > /data/late; sync; ls /data").split(); time.sleep(3); agent("w1", "start")
     new = taken_by("worker-1"); goes_on(writer, time.time())
     check("the client goes on over its one connection", writer.wrong is None, writer.wrong or f"{writer.confirmed} confirmed")
     leaked = [t for t in times(listening.communicate()[0]) if t > stopped + 0.2]
@@ -66,19 +72,18 @@ def main():
     cut_off("w0", False); on("w0", "sudo sed -i /UNDERSTUDY_LATE/d /etc/understudy.env"); agent("w0", "restart"); until("the old machine is gone", lambda: taps("w0") == "0", 90)
 
     print("\n4. The server fails again before the new machine has a safe point of its own.")
-    until("a safe point", safe); agent("w1", "stop"); first = taken_by("worker-0"); subprocess.run([f"{cuts.here}/power", "cut", "w0"], check=True); known = writer.confirmed
+    until("a safe point", safe); agent("w1", "stop"); first = taken_by("worker-0"); power("w0", "cut"); known = writer.confirmed
     own = [p for p in vj("point list")["points"] if p["of"] == first and p["ready"]]; agent("w1", "start"); taken_by("worker-1"); found = has(port)
     check("no confirmed write is lost", found >= known, f"{known} confirmed, Redis has {found}, the first successor had {len(own)} safe points of its own")
-    subprocess.run([f"{cuts.here}/power", "on", "w0"], check=True, capture_output=True); until("server 0 is back", lambda: any(k["name"] == "worker-0" and k["health"] == "alive" for k in vj("node list")["members"]))
+    power("w0", "on"); until("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"], 300)
 
     print("\n5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.")
-    writer.stopping = True; writer = Writer(port); writer.start(); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); subprocess.run([f"{cuts.here}/power", "cut", "w1"], check=True); known = writer.confirmed
-    subprocess.run([f"{cuts.here}/power", "on", "w1"], check=True, capture_output=True); until("server 1 is back", lambda: any(k["name"] == "worker-1" and k["health"] == "alive" for k in vj("node list")["members"]))
+    writer.stopping = True; writer = Writer(port); writer.start(); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); power("w1", "cut"); known = writer.confirmed; power("w1", "on")
     until("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known, 240); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
 
     print("\n6. The label is taken off.")
     until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); vx(f"machine update {machine()['id']} --label understudy=off"); time.sleep(6)
-    quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), f"{slow} writes in 3 s before, {quick} after"); check("no point is left", vj("point list")["points"] == [])
+    quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), f"{slow} writes in 3 s before, {quick} after"); left = [(p["of"], p["labels"]) for p in vj("point list")["points"]]; check("no point is left", left == [], left)
     writer.stopping = True; print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()
