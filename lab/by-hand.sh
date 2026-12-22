@@ -14,7 +14,7 @@ vx machine wait $m running >/dev/null; address=$(vx machine get $m --json | jq -
 port=$(vx port allocate ports tcp --to $m:eth0:6379 --name hand-$tag --json); p=$(id <<<"$port"); at=$(jq -r .port <<<"$port"); [ "$at" != null ] || at=$(vx port get $p --json | jq -r .port)
 say "machine $m at $address on worker-0, public $public:$at"; sleep 2
 mkfifo /tmp/hand-$tag; python3 burst.py $public $at < /tmp/hand-$tag > /tmp/hand-$tag.out & client=$!; exec 9> /tmp/hand-$tag
-echo 100 >&9; sleep 3; tail -1 /tmp/hand-$tag.out
+echo 100 >&9; until grep -q confirmed /tmp/hand-$tag.out; do sleep 0.2; done; cat /tmp/hand-$tag.out
 t=$(ms); point=$(vx machine capture $m --json | id); vx point wait $point >/dev/null; say "point $point is ready after $(($(ms)-t)) ms"
 vx machine exec $m -- sh -c "'echo late > /data/late; sync'"; say "wrote and synced /data/late after the point"
 cut=$(ms); ./power cut w0; say "power cut on worker-0"
