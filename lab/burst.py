@@ -5,6 +5,7 @@ import socket, sys, time
 for _ in range(60):
     try: s = socket.create_connection((sys.argv[1], int(sys.argv[2])), 2); break
     except OSError: time.sleep(0.5)
+else: sys.exit("no connection")
 s.settimeout(90); f = s.makefile("rb")
 print("connected from %s:%d" % s.getsockname(), flush=True)
 for line in sys.stdin:

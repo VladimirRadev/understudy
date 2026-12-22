@@ -48,3 +48,4 @@ name = "ingress-0"
 ssh = "@USER@@@NET@.211"
 at = "@NET@.211"
 addresses = ["@PUBLIC@"]
+edge = ["@EDGE@"]

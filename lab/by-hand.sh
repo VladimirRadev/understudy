@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 [ "$(uname)" = Darwin ] && { public=192.168.64.212 api=192.168.104.210 arch=arm64; } || { public=172.30.0.212 api=172.30.0.210 arch=x86-64; }
 vx() { ./on ctl "VIRTAX_API=$api VIRTAX_API_KEY=\$(cat ~/lab/.virtax-state/api-key) vx $*"; }
-id() { jq -r .id; }; ms() { echo $(($(date +%s%N) / 1000000)); }; say() { printf '%s  %s\n' "$(date +%T.%3N)" "$*"; }
+id() { jq -r .id; }; ms() { echo $(python3 -c "import time;print(int(time.time()*1000))"); }; say() { printf '%s  %s\n' "$(date +%T)" "$*"; }
 tag=$(date +%H%M%S)
 net=$(vx network create --name hand-$tag --json | id)
 boot=$(vx disk from-image docker.io/library/redis:8-alpine --name hand-$tag --architecture $arch --json | id); vx disk wait $boot >/dev/null
@@ -14,7 +14,7 @@ vx machine wait $m running >/dev/null; address=$(vx machine get $m --json | jq -
 port=$(vx port allocate ports tcp --to $m:eth0:6379 --name hand-$tag --json); p=$(id <<<"$port"); at=$(jq -r .port <<<"$port"); [ "$at" != null ] || at=$(vx port get $p --json | jq -r .port)
 say "machine $m at $address on worker-0, public $public:$at"; sleep 2
 mkfifo /tmp/hand-$tag; python3 burst.py $public $at < /tmp/hand-$tag > /tmp/hand-$tag.out & client=$!; exec 9> /tmp/hand-$tag
-echo 100 >&9; until grep -q confirmed /tmp/hand-$tag.out; do sleep 0.2; done; cat /tmp/hand-$tag.out
+echo 100 >&9; until grep -q confirmed /tmp/hand-$tag.out; do kill -0 $client || exit 1; sleep 0.2; done; cat /tmp/hand-$tag.out
 t=$(ms); point=$(vx machine capture $m --json | id); vx point wait $point >/dev/null; say "point $point is ready after $(($(ms)-t)) ms"
 vx machine exec $m -- sh -c "'echo late > /data/late; sync'"; say "wrote and synced /data/late after the point"
 cut=$(ms); ./power cut w0; say "power cut on worker-0"
