@@ -15,9 +15,9 @@ jobs:
       - run: |
           git clone -q --depth 1 --branch v0.1.18 https://github.com/boxd-sh/virtax ~/virtax
           cd ~/virtax && git apply --stat --apply "$GITHUB_WORKSPACE"/patches/*.patch
-      - run: cd ~/virtax && ./setup --release 2>&1 | tail -30
+      - run: set -o pipefail; cd ~/virtax; { ./setup --release && ./setup --go-modules; } 2>&1 | tail -30
       - run: |
-          cd ~/virtax; . ~/.cargo/env 2>/dev/null || true; df -h / | tail -1
+          set -o pipefail; cd ~/virtax; . ~/.cargo/env 2>/dev/null || true; df -h / | tail -1
           CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release --locked --package virtax-worker --bin virtax-worker 2>&1 | tail -25
           ls -la target/release/virtax-worker; strip -o ~/virtax-worker target/release/virtax-worker; sha256sum ~/virtax-worker
       - uses: actions/upload-artifact@v6
