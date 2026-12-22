@@ -44,6 +44,9 @@ const SAFE: Duration = Duration::from_secs(20);
 const GATHER: (Duration, Duration) = (Duration::from_millis(8), Duration::from_millis(25));
 /// How long this worker may take to begin or to end a machine before it counts as stuck.
 const STUCK: Duration = Duration::from_secs(30);
+/// What was wrong each time that happened (docs/correctness.md, "Two failures in a row").
+const STANDS_STILL: &str =
+    "after a power cut virtax 0.1.18 may not bring a worker up to date: start virtax-control again";
 
 pub struct Settings {
     pub worker: NodeName,
@@ -71,8 +74,8 @@ struct Agent {
     answered: Mutex<Option<(Instant, Instant)>>,
     /// Whether points of this worker's machines become safe.
     well: AtomicBool,
-    /// Since when this worker has not ended a machine it should have, and when it was last started again for it.
-    stuck: Mutex<(Option<Instant>, Option<Instant>)>,
+    /// Since when this worker has not ended a machine it should have.
+    ending: Mutex<Option<Instant>>,
 }
 
 pub async fn run(client: Client, settings: Settings) -> Result<()> {
@@ -84,7 +87,7 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
         others: Mutex::default(),
         answered: Mutex::default(),
         well: AtomicBool::new(true),
-        stuck: Mutex::default(),
+        ending: Mutex::default(),
     });
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, PORT)).await?;
     tokio::spawn(Arc::clone(&agent).beat(socket));
@@ -213,28 +216,13 @@ impl Agent {
                 }
             }
         }
-        let since = {
-            let mut stuck = lock(&self.stuck);
-            stuck.0 = ending.then(|| stuck.0.unwrap_or_else(Instant::now));
-            stuck.0
-        };
+        let mut since = lock(&self.ending);
+        *since = ending.then(|| since.unwrap_or_else(Instant::now));
         if since.is_some_and(|since| since.elapsed() > STUCK) {
-            self.start_worker_again()?;
+            eprintln!("this worker has not ended a machine for {STUCK:?}; {STANDS_STILL}");
+            *since = None;
         }
         Ok(())
-    }
-
-    /// Starts virtax-worker again, at most every two minutes. Its machines go on meanwhile. After a power cut virtax 0.1.18
-    /// can wait for ever: it starts a machine it had, whose disk waits for the worker's first report, which waits for that
-    /// start. The next start of the worker knows that the machine is to be ended, and reports it.
-    fn start_worker_again(&self) -> Result<()> {
-        let mut stuck = lock(&self.stuck);
-        if stuck.1.is_some_and(|last| last.elapsed() < 4 * STUCK) {
-            return Ok(());
-        }
-        stuck.1 = Some(Instant::now());
-        eprintln!("virtax-worker begins or ends no machine since {STUCK:?}; it is started again");
-        hold::run("systemctl restart virtax-worker.service")
     }
 
     /// Looks after `machine` in a task of its own, one at a time.
@@ -496,7 +484,7 @@ impl Agent {
     async fn succeed_as(&self, old: &Machine, new: &Machine, began: Instant, mine: bool) -> Result<Option<Vec<Hold>>> {
         let mut held = None;
         if mine && self.settings.no_hold.is_none() {
-            let holds = self.close_early(&taps(new)).await?;
+            let holds = Self::close_early(&taps(new)).await?;
             let early = holds.iter().map(Hold::sent).sum::<Result<u64>>()?;
             println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
             held = (early == 0).then_some(holds);
@@ -531,14 +519,11 @@ impl Agent {
     }
 
     /// Closes the holds of a machine that starts here, as soon as its taps are there.
-    async fn close_early(&self, taps: &[String]) -> Result<Vec<Hold>> {
+    async fn close_early(taps: &[String]) -> Result<Vec<Hold>> {
         let began = Instant::now();
         while !taps.iter().all(|tap| Path::new("/sys/class/net").join(tap).exists()) {
             if began.elapsed() > STUCK {
-                self.start_worker_again()?;
-            }
-            if began.elapsed() > 3 * STUCK {
-                bail!("the machine in its place does not start here");
+                bail!("the machine in its place does not start here; {STANDS_STILL}");
             }
             sleep(Duration::from_millis(1)).await;
         }

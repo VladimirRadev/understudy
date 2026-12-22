@@ -75,11 +75,11 @@ def main():
     until("a safe point", safe); agent("w1", "stop"); first = taken_by("worker-0"); power("w0", "cut"); known = writer.confirmed
     own = [p for p in vj("point list")["points"] if p["of"] == first and p["ready"]]; agent("w1", "start"); taken_by("worker-1"); found = has(port)
     check("no confirmed write is lost", found >= known, f"{known} confirmed, Redis has {found}, the first successor had {len(own)} safe points of its own")
-    power("w0", "on"); until("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"], 300)
+    power("w0", "on"); stood = cuts.returned("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); print(f"      virtax-control had to be started again: {stood}")
 
     print("\n5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.")
     writer.stopping = True; writer = Writer(port); writer.start(); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); power("w1", "cut"); known = writer.confirmed; power("w1", "on")
-    until("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known, 240); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
+    stood = cuts.returned("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known); print(f"      virtax-control had to be started again: {stood}"); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
 
     print("\n6. The label is taken off.")
     until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); vx(f"machine update {machine()['id']} --label understudy=off"); time.sleep(6)

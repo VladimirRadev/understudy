@@ -24,6 +24,13 @@ def until(what, true, limit=180):
         time.sleep(0.5)
     raise RuntimeError(f"waited {limit} s in vain: {what}")
 
+def returned(what, true):
+    """Waits until a server that lost its power does its work again. After a power cut virtax 0.1.18 sometimes never sends the
+    returned worker the entries of the log it lost (docs/correctness.md, "Two failures in a row"). Then the control node is
+    started again. Says whether that was needed."""
+    try: until(what, true, 60); return False
+    except RuntimeError: on("ctl", "sudo systemctl restart virtax-control"); until(what, true, 180); return True
+
 class Writer(threading.Thread):
     """INCR n over one connection, never made again. `confirmed` is the last value Redis told it."""
     def __init__(self, port):
@@ -131,9 +138,8 @@ def main():
             on_host = subprocess.run([f"{here}/power", "on", vm], capture_output=True, text=True); assert on_host.returncode == 0, on_host.stderr
             until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
             until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
-            # It can take a machine once its worker has reported the old one ended (docs/correctness.md, "Two failures in a row").
-            back = time.time(); until(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]), 300)
-            if time.time() - back > 20: say("a slow return", server=server, seconds=round(time.time() - back))
+            back = time.time(); stood = returned(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]))
+            if stood: say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back))
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
