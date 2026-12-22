@@ -15,13 +15,28 @@ vx machine update "$M" --label understudy=on     # that is all: the machine is p
 
 <!-- NUMBERS: from results/, never by hand from memory -->
 
-**Every answer waits for a point.** [DELAY]
+**Every answer waits for a point.** Measured in the lab, a cluster of three VMs that is itself inside a VM of GitHub's
+([`results/`](results/), `speed`):
+
+| A Redis in memory, clients outside the cluster | Unprotected | Protected |
+| - | - | - |
+| One client, one question after the other: answer after | 3.5 ms | 718 ms |
+| A chat: what one client says, another one hears after | 4.8 ms | 1,124 ms |
+| One client with 1,000 writes on their way at once | 119,787 a second | 1,163 a second |
+| 100 clients with 50 writes on their way each | 192,395 a second | 995 a second |
+| 100 clients with one write each | 6,808 a second | 23 a second |
+
+About 0.5 s of this is the point itself. Up to 0.3 s of that goes into 11 MB of virtax's own files, which every point carries
+along. The rest is the machine at work: after a point its first write to each page of memory is slow, three levels of virtualization
+deep. We conclude that from the traces, we have not timed a single page. On servers of your own both should take less, but we have
+not measured it there. Many requests at once do not get around the delay: a program gets done what it has on its way, once for
+every point at best.
 
 **Every point takes room in the pool for good.** For each point virtax adds a layer to each disk of the machine. It never merges
-the layers of a disk, and each keeps at least one place of 64 MiB in the pool until the disk is removed. At about [RATE] points a
-minute, which is what a busy machine gets here, a pool of 512 GiB is full after about [HOURS] (calculated: 8,192 places). An idle
-machine gets a point every 5 seconds, which makes about 11 hours. What would solve this is merging disk layers inside virtax, as it
-merges those of memory. An agent cannot do it from outside.
+the layers of a disk, and each keeps at least one place of 64 MiB in the pool until the disk is removed. A busy machine gets 65 to
+85 points a minute here, so it alone would fill a pool of 512 GiB (8,192 places) in about two hours. An idle one gets a point every
+5 seconds, which makes about 11 hours. This is calculated from the places we saw taken; we have not filled a pool. What would solve
+it is merging disk layers inside virtax, as it merges those of memory. An agent cannot do it from outside.
 
 So today Understudy is for **a short protection in a risky time**: a host's update, work on its power or network, a job of an hour
 that cannot be repeated. Put the label on before and take it off after. It is not for a machine that runs for weeks.
@@ -31,10 +46,20 @@ game servers, agents' sandboxes and long sessions, stores and queues in memory, 
 not suit programs that go back and forth many times for one result, such as a database client that asks a hundred small questions in
 a row, or anything that counts in microseconds.
 
+## Power cuts
+
+A client outside the cluster writes to a Redis that keeps everything in memory, over one TCP connection, and checks every answer.
+At a random moment the server under the Redis loses its power: its VM is killed at once, nothing is written out. Then the next
+server is cut, and so on. [`lab/cuts.py`](lab/cuts.py) does it, `.github/workflows/cuts.yml` runs it on GitHub's x86-64 hosts.
+
+[TABLE]
+
+[PAUSE]
+
 ## How it works
 
-A protected machine is captured as a virtax **point** again and again, about [RATE] times a minute here. What it sends is held on its own server
-until the point that covers it is safe in the pool. So whatever the outside has seen, another server can continue from.
+A protected machine is captured as a virtax **point** again and again, about once in 0.8 s here. What it sends is held on its own
+server until the point that covers it is safe in the pool. So whatever the outside has seen, another server can continue from.
 
 ```text
   worker-0                                                     worker-1

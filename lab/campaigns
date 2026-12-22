@@ -1,5 +1,4 @@
 # COUNT SEED, "speed NAME", "protected NAME", "checks 0" or "record NAME", each with a [SETTING]; several in one job with ";" between them
 # 23 Dec, campaign 3, the one of the README: 51 cuts in three jobs, because the pool of 17 is what a runner has room for. All on
-# the agent of commit 7db5ac8, which passed every check before. Job 1 of 3, started again: the first start measured the speed and
-# ended after one cut, because the files of the agent had not been written out before the power went.
-17 2027
+# the agent of commit 7db5ac8, which passed every check before. Job 2 of 3:
+17 2028
