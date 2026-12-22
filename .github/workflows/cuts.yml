@@ -1,0 +1,43 @@
+# Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
+# seed of their moments and, if given, a setting for the agent. Changing the file starts them.
+name: cuts
+on:
+  push:
+    paths: [lab/campaigns]
+permissions: {contents: read}
+jobs:
+  campaigns:
+    runs-on: ubuntu-26.04
+    outputs: {lines: "${{ steps.read.outputs.lines }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with: {path: "~/.cargo/registry\n~/.cargo/git\ntarget", key: "zig-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}", restore-keys: "zig-${{ hashFiles('Cargo.lock') }}-\nzig-"}
+      - run: rustup toolchain install stable --profile minimal -t x86_64-unknown-linux-musl --no-self-update && rustup default stable
+      - run: pipx install cargo-zigbuild && pipx inject cargo-zigbuild ziglang
+      - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
+      - uses: actions/upload-artifact@v6
+        with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
+      - id: read
+        run: echo "lines=$(grep -v '^#' lab/campaigns | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+  cuts:
+    needs: campaigns
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {line: "${{ fromJSON(needs.campaigns.outputs.lines) }}"}}
+    name: "cuts ${{ matrix.line }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: {name: understudy-x86_64}
+      - run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
+      - run: |
+          read -r count seed setting <<< "${{ matrix.line }}"
+          chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting; timeout 100m lab/cuts.py "$count" "$seed"
+      - if: always()
+        run: for w in w0 w1; do echo "== $w"; lab/on $w 'journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
+      - if: failure()
+        run: for w in w0 w1; do lab/on $w 'sudo journalctl -u virtax-worker -n 400 --no-pager -o cat | grep -E "WARN|ERROR" | tail -20 | cut -c1-400; ip -br link | grep -E "virtax-x|us[01]"; for d in $(ls /sys/class/net | grep ^us[01]-); do tc -s qdisc show dev $d; done' || true; done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: {name: "cuts-${{ strategy.job-index }}", path: lab/cuts.jsonl, if-no-files-found: ignore}

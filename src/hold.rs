@@ -23,7 +23,7 @@ pub fn tap_name(machine: &str, net: &str) -> String {
     let hash = format!("{machine}/{net}")
         .bytes()
         .fold(0x811c_9dc5_u32, |hash, byte| (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193));
-    format!("virtax-x{hash:08x}")
+    format!("virtax-x{hash:08x}")[..15].to_owned()
 }
 
 fn index(device: &str) -> Result<u32> {
@@ -135,7 +135,7 @@ fn remove((near, far): &(String, String)) -> Result<()> {
 mod tests {
     #[test]
     fn a_tap_is_named_as_virtax_names_it() {
-        // Seen on a worker of release 0.1.18.
-        assert_eq!(super::tap_name("mch_858ad97c982a400d119d", "eth0").len(), 15);
+        // As seen on a worker of release 0.1.18.
+        assert_eq!(super::tap_name("mch_b1509c10ac9222f74bff", "eth0"), "virtax-xd3e29b5");
     }
 }
