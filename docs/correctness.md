@@ -66,6 +66,8 @@ The nasty moments:
 - Order per epoch n: BUFFER; ask for point n; wait until n is ready and the machine is present; RELEASE_ONE.
   BUFFER comes before the request, so every packet it closes in was sent before the pause and is covered by point n. Packets
   sent between BUFFER and the pause wait one epoch longer. That costs time, never correctness.
+  So the moment of BUFFER is free, and the agent chooses it: it waits up to a quarter of a second for the machine to answer what
+  the last opening set off. An answer that just misses its epoch waits for two (`results/trial-wait-for-answer.jsonl`).
 - Where: before virtax's own program on the machine's tap. An eBPF program placed first on the tap's ingress sends every
   packet to a veth pair whose first end has the plug; the second end puts it back on the tap, marked, for virtax's program.
   Acknowledgements are held like data, so a peer never believes that lost data arrived.

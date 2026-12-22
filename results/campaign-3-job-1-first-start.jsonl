@@ -1,0 +1,14 @@
+{"at": 1797980743.5, "what": "one client, unprotected", "writes": 3133, "p50_ms": 3.49, "p99_ms": 13.19}
+{"at": 1797980753.5, "what": "100 clients with 1 writes on their way each, unprotected", "writes_per_s": 6808}
+{"at": 1797980766.6, "what": "100 clients with 50 writes on their way each, unprotected", "writes_per_s": 192395}
+{"at": 1797980779.6, "what": "1 clients with 1000 writes on their way each, unprotected", "writes_per_s": 119787}
+{"at": 1797980795.6, "what": "chat, unprotected", "writes": 100, "p50_ms": 4.84, "p99_ms": 22.07}
+{"at": 1797980817.2, "what": "one client, protected, final", "writes": 17, "p50_ms": 718.19, "p99_ms": 851.68}
+{"at": 1797980828.5, "what": "100 clients with 1 writes on their way each, protected, final", "writes_per_s": 23}
+{"at": 1797980842.5, "what": "100 clients with 50 writes on their way each, protected, final", "writes_per_s": 995}
+{"at": 1797980856.3, "what": "1 clients with 1000 writes on their way each, protected, final", "writes_per_s": 1163}
+{"at": 1797980874.4, "what": "chat, protected, final", "writes": 100, "p50_ms": 1123.61, "p99_ms": 1551.95}
+{"at": 1797980890.4, "what": "packets sent again, final", "by_the_clients": 1, "by_the_machine": 50}
+{"at": 1797980929.9, "what": "cut", "n": 1, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 3.79, "disk_free_gb": 12.1, "confirmed": 5, "wrong": null, "redis_has": 9}
+{"at": 1797981139.4, "what": "the lab itself failed", "why": "waited 180 s in vain: its agent is back"}
+{"at": 1797981139.4, "what": "all", "cuts": 1, "lost_confirmed_writes": 0, "cuts_with_loss": 0, "connections_kept": 1, "failed": 0, "pause_s_median": 3.79, "pause_s_worst": 3.79, "control_restarts": 0, "their_pauses_s": []}

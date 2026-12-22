@@ -13,5 +13,5 @@ for n in 0 1; do
     ./on -p w$n "$binary" ../deploy/understudy.service
     { printf 'UNDERSTUDY_WORKER=worker-%s\nVIRTAX_API=%s\nVIRTAX_API_KEY=%s\n' $n $api "$key"; [ $# = 0 ] || printf '%s\n' "$@"; } |
         ./on w$n 'sudo sh -c "umask 077; cat > /etc/understudy.env"; sudo install -m755 understudy /usr/local/bin/understudy; sudo install -m644 understudy.service /etc/systemd/system/
-            sudo systemctl daemon-reload; sudo systemctl enable -q understudy; sudo systemctl restart understudy; sleep 1; systemctl is-active understudy'
+            sudo systemctl daemon-reload; sudo systemctl enable -q understudy; sudo systemctl restart understudy; sync; sleep 1; systemctl is-active understudy'  # sync: a power cut may follow at once
 done

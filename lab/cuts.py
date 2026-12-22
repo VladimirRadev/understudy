@@ -180,7 +180,8 @@ def main():
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
             assert result.get("disk_free_gb", 9) > 1.5, "this computer's disk is nearly full"
-        except (RuntimeError, AssertionError) as error: say("the lab itself failed", why=str(error)[:200]); break
+        except (RuntimeError, AssertionError) as error:
+            say("the lab itself failed", why=str(error)[:200], agent=on(vm, "systemctl status understudy 2>&1 | head -4; stat -c '%s %n' /usr/local/bin/understudy /etc/systemd/system/understudy.service 2>&1", check=False)[-400:]); break
         writer.slow.clear()
         if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
