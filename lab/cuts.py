@@ -13,7 +13,8 @@ def on(vm, line, check=True):
     return done.stdout
 def vx(line, check=True):
     return on("ctl", f"VIRTAX_API={api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key) vx {line}", check)
-def vj(line): return json.loads(vx(line + " --json"))
+def vj(line):
+    line, dashes, command = line.partition(" -- "); return json.loads(vx(f"{line} --json{dashes}{command}"))
 def until(what, true, limit=180):
     end = time.time() + limit
     while time.time() < end:

@@ -35,7 +35,7 @@ jobs:
           read -r count seed setting <<< "${{ matrix.line }}"
           chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting; timeout 100m lab/cuts.py "$count" "$seed"
       - if: always()
-        run: for w in w0 w1; do echo "== $w"; lab/on $w 'journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
+        run: for w in w0 w1; do echo "== $w"; lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
       - if: failure()
         run: for w in w0 w1; do lab/on $w 'sudo journalctl -u virtax-worker -n 400 --no-pager -o cat | grep -E "WARN|ERROR" | tail -20 | cut -c1-400; ip -br link | grep -E "virtax-x|us[01]"; for d in $(ls /sys/class/net | grep ^us[01]-); do tc -s qdisc show dev $d; done' || true; done
       - uses: actions/upload-artifact@v6
