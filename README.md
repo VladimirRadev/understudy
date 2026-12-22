@@ -81,6 +81,9 @@ microseconds.
   ([why](docs/correctness.md#what-this-rests-on)).
 - If no other worker can take the machine, it goes on from its last point when its own server is back. Until the agent there
   notices, virtax has started it from its disks, and it speaks as if it were new.
+- After a power cut virtax 0.1.18 sometimes does not bring the returned worker up to date. Until `virtax-control` is started again
+  that worker takes no machines, and the agent says so
+  ([what we saw](docs/correctness.md#two-failures-in-a-row)).
 - What leaves through virtax's own channel (`exec`, `logs`, `console`, `fs`) is not held.
 - Connections that came in through a public port go on, for a machine whose image has `cat`: the agent asks it for its
   connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for
@@ -104,6 +107,9 @@ lab/checks.py                               # the promises of docs/correctness.m
 ```
 
 `.github/workflows/cuts.yml` does the same on GitHub's own runners, which is where the numbers above come from.
+Those hosts are unmodified. During development the lab also ran on an Apple silicon Mac, nested in Lima. That needed two
+workarounds in the lab's own VMs, a small kernel module that answers a cache instruction KVM refuses there, and the boot option
+`kvm-arm.vgic_v3_group1_trap=1`. No number here comes from that machine.
 
 ## Licence
 
