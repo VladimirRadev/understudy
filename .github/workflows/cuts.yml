@@ -1,5 +1,6 @@
 # Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
-# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py. Changing the file starts them.
+# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "record NAME" lab/record.py. A ";"
+# puts several into one job, one after the other. Changing the file starts them.
 name: cuts
 on:
   push:
@@ -38,16 +39,18 @@ jobs:
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - if: env.SKIP != '1'
         run: |
-          read -r count seed setting <<< "${{ matrix.line }}"
-          if [ "${setting:-}" = STOCK=1 ]; then setting=; else
-            run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-            gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; export WORKER=$PWD/worker/virtax-worker; fi
-          chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting
-          case "$count" in
-          checks) timeout 25m lab/checks.py ;;
-          record) timeout 10m lab/record.py "$seed" ;;
-          *) timeout 105m lab/cuts.py "$count" "$seed" ;;
-          esac
+          run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; chmod +x understudy; failed=0
+          while read -r count seed setting; do
+            export WORKER=$PWD/worker/virtax-worker; [ "${setting:-}" = STOCK=1 ] && WORKER= setting=
+            lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
+            case "$count" in
+            checks) timeout 25m lab/checks.py ;;
+            record) timeout 10m lab/record.py "$seed" ;;
+            *) timeout 105m lab/cuts.py "$count" "$seed" ;;
+            esac < /dev/null || failed=1
+          done <<< "$(sed 's/ *; */\n/g' <<< "${{ matrix.line }}")"
+          exit $failed
         env: {GH_TOKEN: "${{ github.token }}"}
       - if: always() && env.SKIP != '1'
         run: |

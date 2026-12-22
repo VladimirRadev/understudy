@@ -46,5 +46,8 @@ def main():
         print(json.dumps({"confirmed": confirmed, "highest_confirmed": highest, "redis_has": redis, "lost": max(0, highest - redis), "open": open_, "went_on_after": went_on and round(went_on - cut, 2)}))
         for vm in "ctl", "w1": file.write(json.dumps({"log": vm, "text": on(vm, "sudo journalctl -u understudy -o short-precise --no-pager -n 40 2>/dev/null || true")}) + "\n")
         file.write(json.dumps({"machines": vj("machine list")["machines"]}) + "\n")
+    # The lab is left as it was, for what comes next.
+    subprocess.run([f"{cuts.here}/power", "on", "w0"], check=True); cuts.returned("worker-0 has ended its old machine", lambda: not vj("machine list --label understudy=replaced")["machines"])
+    m = cuts.machine()["id"]; vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
 
 if __name__ == "__main__": main()
