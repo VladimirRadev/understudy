@@ -48,6 +48,6 @@ def main():
         file.write(json.dumps({"machines": vj("machine list")["machines"]}) + "\n")
     # The lab is left as it was, for what comes next.
     subprocess.run([f"{cuts.here}/power", "on", "w0"], check=True); cuts.returned("worker-0 has ended its old machine", lambda: not vj("machine list --label understudy=replaced")["machines"])
-    m = cuts.machine()["id"]; vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
+    cuts.end(cuts.machine()["id"])
 
 if __name__ == "__main__": main()

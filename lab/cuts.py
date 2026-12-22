@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Cuts the power of the server that runs a protected Redis, again and again, while one client outside every server writes
-to it without a pause over one TCP connection.
-usage: cuts.py COUNT [SEED]      one JSON line for each measurement, in cuts.jsonl too"""
+to it without a pause over one TCP connection. Only while the server that was cut starts again it writes once in 5 s, because every
+point takes room in the pool for good (README, "Limits").
+usage: cuts.py COUNT SEED        COUNT cuts at the moments that SEED gives
+       cuts.py speed NAME        how fast clients are served, first unprotected, then protected
+       cuts.py protected NAME    the second part of that alone
+Every result is one JSON line, in cuts.jsonl too."""
 import json, os, platform, random, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
@@ -24,17 +28,17 @@ def until(what, true, limit=180):
         time.sleep(0.5)
     raise RuntimeError(f"waited {limit} s in vain: {what}")
 
-def returned(what, true):
+def returned(what, true, before=lambda: None):
     """Waits until a server that lost its power does its work again. After a power cut virtax 0.1.18 sometimes never sends the
     returned worker the entries of the log it lost (docs/correctness.md, "Two failures in a row"). Then the control node is
     started again. Says whether that was needed."""
     try: until(what, true, 60); return False
-    except RuntimeError: on("ctl", "sudo systemctl restart virtax-control"); until(what, true, 180); return True
+    except RuntimeError: before(); on("ctl", "sudo systemctl restart virtax-control"); until(what, true, 180); return True
 
 class Writer(threading.Thread):
     """INCR n over one connection, never made again. `confirmed` is the last value Redis told it."""
     def __init__(self, port):
-        super().__init__(daemon=True); self.port = port; self.confirmed = 0; self.replies = []; self.wrong = None; self.stopping = False
+        super().__init__(daemon=True); self.port = port; self.confirmed = 0; self.replies = []; self.wrong = None; self.stopping = False; self.slow = threading.Event()
         def connected():
             try: return socket.create_connection((public, port), 30)
             except OSError: return None
@@ -47,6 +51,8 @@ class Writer(threading.Thread):
                 value = int(line[1:])
                 if self.confirmed and value != self.confirmed + 1: self.wrong = f"{value} after {self.confirmed}"; return
                 self.confirmed = value; self.replies.append((now, now - sent))
+                for _ in range(50):
+                    if self.slow.is_set(): time.sleep(0.1)
         except (OSError, ValueError) as error: self.wrong = f"the connection ended: {error!r}"
 
 def ask(port, *words, wait=30):
@@ -75,11 +81,17 @@ def start(name, labels=""):
         return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
     raise RuntimeError("no guest boots")
 
-def load(port, clients, flying, seconds=10):
+def load(port, clients, flying, seconds=10, meanwhile=None):
     """Confirmed writes a second of `clients` that each always have `flying` writes on their way."""
-    chosen = selectors.DefaultSelector(); done = 0
-    for n in range(clients):
-        s = socket.create_connection((public, port), 30); s.sendall(b"INCR load%d\r\n" % n * flying); chosen.register(s, selectors.EVENT_READ, n)
+    chosen = selectors.DefaultSelector(); done = 0; ready = 0
+    for n in range(clients):  # all at once: one after the other they would wait for an epoch each
+        s = socket.socket(); s.setblocking(False); s.connect_ex((public, port)); chosen.register(s, selectors.EVENT_WRITE, n)
+    while ready < clients:
+        for key, _ in chosen.select(1):
+            s = key.fileobj; error = s.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
+            if error: raise OSError(error, os.strerror(error))
+            s.settimeout(30); s.sendall(b"INCR load%d\r\n" % key.data * flying); chosen.modify(s, selectors.EVENT_READ, key.data); ready += 1
+    if meanwhile: meanwhile()
     end = time.time() + seconds
     while time.time() < end:
         for key, _ in chosen.select(1):
@@ -94,9 +106,10 @@ def traced(m, port, name):
         return [int(line[11]) for line in lines]
     try:
         before = again(); caught = []
-        for tool, where in (["sudo", "timeout", "9", "tcpdump", "-ttnni", "any", f"tcp port {port}"], "client"), ([f"{here}/on", "w0", "sudo timeout 9 tcpdump -ttnni any tcp port 6379"], "worker"):
-            caught.append(subprocess.Popen(tool, stdout=open(f"{here}/packets-{name}-{where}.log", "w"), stderr=subprocess.DEVNULL))
-        time.sleep(1); load(port, 100, 1, 7); [c.wait() for c in caught]; after = again()
+        def catch():
+            for tool, where in (["sudo", "timeout", "7", "tcpdump", "-ttnni", "any", f"tcp port {port}"], "client"), ([f"{here}/on", "w0", "sudo timeout 7 tcpdump -ttnni any tcp port 6379"], "worker"):
+                caught.append(subprocess.Popen(tool, stdout=open(f"{here}/packets-{name}-{where}.log", "w"), stderr=subprocess.DEVNULL))
+        load(port, 100, 1, 8, catch); [c.wait() for c in caught]; after = again()
         say(f"packets sent again, {name}", by_the_clients=after[0] - before[0], by_the_machine=after[1] - before[1])
     except (OSError, IndexError, RuntimeError, subprocess.SubprocessError) as error: say(f"no trace, {name}", why=str(error)[:200])
 
@@ -124,16 +137,22 @@ def say(what, **more):
     line = json.dumps({"at": round(time.time(), 1), "what": what, **more}); print(line, flush=True)
     with open(f"{here}/cuts.jsonl", "a") as file: file.write(line + "\n")
 
+def end(m):
+    """Leaves the lab as it was, for what comes next."""
+    vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
+
 def main():
-    count = int(sys.argv[1]); random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    count, seed = sys.argv[1:3]
     m, port = start("cuts-" + time.strftime("%H%M%S"))
     def measure(what):
         writer = Writer(port); writer.start(); time.sleep(12); writer.stopping = True; time.sleep(3)
         say(f"one client, {what}", **quantiles(d for _, d in writer.replies)); 
         for clients, flying in (100, 1), (100, 50), (1, 1000): say(f"{clients} clients with {flying} writes on their way each, {what}", writes_per_s=load(port, clients, flying)); time.sleep(3)
         say(f"chat, {what}", **chat(port))
-    measure("unprotected"); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); measure("protected"); traced(m, port, "protected")
-    writer = Writer(port); writer.start(); results = []
+    if count == "speed": measure("unprotected")
+    vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2)
+    if count in ("speed", "protected"): measure(f"protected, {seed}"); traced(m, port, seed); end(m); return
+    count = int(count); random.seed(int(seed)); writer = Writer(port); writer.start(); results = []
     for n in range(1, count + 1):
         result = {"n": n, "server": None, "lost": None, "connection_kept": False, "pause_s": None}; results.append(result)
         try:
@@ -143,24 +162,26 @@ def main():
             # A reply that was on its way still arrives after the cut. The pause is the longest silence from then on.
             until("the client goes on or gives up", lambda: writer.wrong or time.time() - cut > 3 and writer.replies[-1][0] > cut + 1, 90)
             result["connection_kept"] = writer.wrong is None; result["wrong"] = writer.wrong
-            times = [t for t, _ in writer.replies if t > cut - 5]
-            if writer.wrong is None: result["pause_s"] = round(max(b - a for a, b in zip(times, times[1:])), 2)
+            times = [t for t, _ in writer.replies]
+            if writer.wrong is None: result["pause_s"] = round(max(b - a for a, b in zip(times, times[1:]) if b > cut), 2)
             now = result["redis_has"] = int(until("Redis answers", lambda: ask(port, b"GET", b"n"), 60)); result["lost"] = max(0, writer.confirmed - now) if writer.wrong else 0
         except (RuntimeError, OSError) as error: result["failed"] = str(error)[:200]
-        say("cut", **result)
+        say("cut", **result); writer.slow.set(); restart = []
+        def full_pace(): writer.slow.clear(); time.sleep(8); restart.append(time.time())
         try:
             on_host = subprocess.run([f"{here}/power", "on", vm], capture_output=True, text=True); assert on_host.returncode == 0, on_host.stderr
             until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
             until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
-            back = time.time(); stood = returned(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]))
+            back = time.time(); stood = returned(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]), full_pace)
             if stood:  # the client feels it too: without the control node nothing is let go
-                time.sleep(3); times = [t for t, _ in writer.replies if t > back - 5]; results[-1]["control_restart_pause_s"] = round(max((b - a for a, b in zip(times, times[1:])), default=0), 2)
-                say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back), longest_silence_s=results[-1]["control_restart_pause_s"])
+                time.sleep(3); times = [t for t, _ in writer.replies]; result["control_restart_pause_s"] = round(max((b - a for a, b in zip(times, times[1:]) if b > restart[0]), default=0), 2)
+                say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back), longest_silence_s=result["control_restart_pause_s"])
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
             assert result.get("disk_free_gb", 9) > 1.5, "this computer's disk is nearly full"
         except (RuntimeError, AssertionError) as error: say("the lab itself failed", why=str(error)[:200]); break
+        writer.slow.clear()
         if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
     say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
