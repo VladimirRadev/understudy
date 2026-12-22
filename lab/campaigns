@@ -1,4 +1,4 @@
 # COUNT SEED [SETTING], "checks 0", or "record NAME [SETTING]"; several in one job with ";" between them
-# 22 Dec, the campaign of the README: one version of the agent, one job, every cut counted. Two earlier starts, at 21:54 and 22:20,
-# ended after 15 and 22 minutes without a result, because the disk of the runner was full.
-50 2027
+# 22 Dec: the footage of the video, one cut with the hold and one without it; then the first three cuts of the campaign without the
+# hold, which are meant to lose writes. Two earlier starts of this job left no result: the disk of the runner was full.
+record hold; record nohold UNDERSTUDY_NO_HOLD=1000; 3 2027 UNDERSTUDY_NO_HOLD=1000

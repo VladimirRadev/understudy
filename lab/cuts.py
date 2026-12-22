@@ -144,7 +144,7 @@ def main():
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
-            assert result.get("disk_free_gb", 9) > 1.5, "this computer's disk is nearly full"
+            assert result.get("disk_free_gb", 9) > 3, "this computer's disk is nearly full"
         except (RuntimeError, AssertionError) as error: say("the lab itself failed", why=str(error)[:200]); break
         if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])

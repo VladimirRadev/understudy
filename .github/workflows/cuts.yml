@@ -43,7 +43,7 @@ jobs:
         run: |
           run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; chmod +x understudy; failed=0
-          while sleep 120; do echo "-- disk: $(df -h --output=avail "$LAB" | tail -1) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
+          while sleep 60; do echo "-- disk: $(df -h --output=avail "$LAB" | tail -1) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
           while read -r count seed setting; do
             export WORKER=$PWD/worker/virtax-worker; [ "${setting:-}" = STOCK=1 ] && WORKER= setting=
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
