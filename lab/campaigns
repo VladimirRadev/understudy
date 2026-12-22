@@ -1,3 +1,5 @@
 # COUNT SEED [SETTING], or "checks 0"
+# 22 Dec, 18:55
 4 2
 checks 0
+3 1 UNDERSTUDY_NO_HOLD=1000

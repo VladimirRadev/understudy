@@ -202,7 +202,9 @@ impl Agent {
             let asked = Instant::now();
             // Labels given to a point replace the machine's, so they are all given.
             let point = handle.capture().labels(machine.labels.clone()).label(EPOCH, epoch.to_string()).await?;
+            let taken = asked.elapsed();
             self.client.point(point.id.clone()).ready().await?;
+            let ready = asked.elapsed();
             // First the point, then the machine, on the same control node. A machine that has its nets now had them when
             // the point became ready, so a takeover, which begins by taking the nets away, finds this point.
             let now = handle.get().await?;
@@ -212,7 +214,11 @@ impl Agent {
             for hold in &holds {
                 hold.let_go()?;
             }
-            println!("{}: epoch {epoch} safe in {} ms", machine.id, asked.elapsed().as_millis());
+            let safe = asked.elapsed();
+            println!(
+                "{}: epoch {epoch} safe in {safe:.0?}, asked for in {taken:.0?}, ready after {ready:.0?}",
+                machine.id
+            );
             for old in std::mem::replace(&mut points, vec![point]) {
                 self.client.point(old.id).remove().await?;
             }

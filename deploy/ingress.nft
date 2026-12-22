@@ -6,6 +6,6 @@
 table inet understudy {
     chain silent_ports {
         type filter hook output priority filter; policy accept;
-        ip saddr $public tcp sport 1024-65535 tcp flags rst / rst drop
+        ip saddr $public tcp sport 1024-65535 tcp flags & rst == rst drop
     }
 }
