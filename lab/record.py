@@ -18,7 +18,11 @@ def main():
             try: has.append(int(cuts.ask(port, b"GET", b"n", wait=1)))
             except (OSError, ValueError): pass
             time.sleep(0.2)
-    start = time.time(); confirmed = 0; open_ = 100; highest = 0; cut = None; next_ = 0.0; went_on = None; back = False; last = start
+    start = time.time(); confirmed = 0; open_ = 100; highest = 0; cut = None; next_ = 0.0; went_on = None; back = False; off = None; gone = None
+    def dead():  # the server has been without power for long enough that nothing it sent is still on its way
+        nonlocal gone
+        if gone is None and off and off.poll() is not None: gone = time.time()
+        return gone is not None and time.time() - gone > 0.3
     with open(f"{cuts.here}/record-{name}.jsonl", "w") as file:
         def note(**what): file.write(json.dumps({"t": round(time.time() - start, 3), **what}) + "\n")
         note(machine=safe()); end = start + 120
@@ -29,16 +33,15 @@ def main():
                 if not got: open_ -= 1; chosen.unregister(key.fileobj); continue
                 for line in got.split(): highest = max(highest, int(line[1:])); confirmed += 1
                 now = time.time()
-                if cut and not went_on and now - last > 1: went_on = now; note(went_on=True); end = now + 12
-                last = now; key.fileobj.send(said)
+                if not went_on and dead(): went_on = now; note(went_on=True); end = now + 12
+                key.fileobj.send(said)
             now = time.time() - start
             if now >= next_: note(confirmed=confirmed, open=open_); next_ = now + 0.05
             while has:
                 value = has.pop(0)
-                if time.time() - last > 1 or back: note(redis=value, highest=highest)
-                if time.time() - last > 1 and not back: back = True; end = min(end, time.time() + 12)
+                if dead(): note(redis=value, highest=highest); end = min(end, time.time() + 12) if not back else end; back = True
             if cut is None and now > 12:
-                cut = time.time(); note(cut="w0"); subprocess.Popen([f"{cuts.here}/power", "cut", "w0"]); threading.Thread(target=ask, daemon=True).start()
+                cut = time.time(); note(cut="w0"); off = subprocess.Popen([f"{cuts.here}/power", "cut", "w0"]); threading.Thread(target=ask, daemon=True).start()
         redis = int(cuts.ask(port, b"GET", b"n")); note(confirmed=confirmed, highest_confirmed=highest, redis_has=redis, open=open_, machine=safe())
         print(json.dumps({"confirmed": confirmed, "highest_confirmed": highest, "redis_has": redis, "lost": max(0, highest - redis), "open": open_, "went_on_after": went_on and round(went_on - cut, 2)}))
         for vm in "ctl", "w1": file.write(json.dumps({"log": vm, "text": on(vm, "sudo journalctl -u understudy -o short-precise --no-pager -n 40 2>/dev/null || true")}) + "\n")
