@@ -1,3 +1,19 @@
+A machine that always has a point can be captured without end.
+
+virtax keeps the memory of a machine in layers, at most 64 of them. A worker merges the layers of a machine into one when there
+are more than 8, but only layers that no point names. Every point names all the layers below it. So a machine whose newest
+point is always kept, which is what Understudy needs, never has a layer that may be merged. Its 64th capture is refused, and so
+is every later one: "its memory on this worker has 64 layers, as many as a region may have, and cannot be frozen once more".
+
+With this change a machine's own points no longer count once it has more than 32 layers. The points keep the layers they name in
+the pool, and the machine goes on over the merged one. Nothing changes for a machine with fewer layers, and layers that another
+machine or another machine's point names are left alone as before.
+
+It applies to worker/bin/src/work.rs of virtax v0.1.18 (0f4ed9dc): git apply patches/*.patch
+Changed file: PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception, as in virtax's LICENSE.
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
 diff --git a/worker/bin/src/work.rs b/worker/bin/src/work.rs
 index 6e918753..7bec260e 100644
 --- a/worker/bin/src/work.rs

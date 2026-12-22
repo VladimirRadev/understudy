@@ -29,10 +29,32 @@ Three layers, the first alone is enough for what the outside sees:
   takeover reads the points after the unplugging, so it finds n. It starts from n or newer. Nothing that left is lost.
   Stale answers do no harm, because the order in the log is what counts. A wrong verdict does none either: a machine whose
   server was well all along is moved, at the price of a pause.
-- Both machines may *execute* at the same time for a while; only one can be heard. The README must say it this way.
+
+Step by step, why a server that is cut off cannot say anything new, although nobody tells it about the takeover:
+1. Everything the machine sends goes into the hold, a queue in the server's kernel. Nothing leaves it by itself or with time.
+2. Only the agent opens the hold, and only for one epoch, and only after two answers of a control node: "point n is ready" and
+   "the machine has its nets".
+3. Point n becomes ready by an entry in the cluster's log. The server reaches the log only through a control node. Reaching the
+   shared storage is not enough: the memory and the disks may all be in the pool, but no entry says so.
+4. So a server that loses the control node gets neither answer. It waits, with the hold shut, for as long as the cut lasts.
+5. When the cut ends, the second answer is "no nets", and the agent gives up without opening the hold.
+
+The nasty moments:
+- *The cut comes after both answers and before the hold opens.* Then the server lets epoch n out although it is cut off, perhaps
+  long after the takeover and beside the new machine. That is harmless. Point n was ready before the nets were taken away, so
+  the takeover started from n or a newer point, and the new machine has all of that in its past. To the outside the late
+  packets are what a slow network delivers late: bytes with sequence numbers that the new machine has sent too or will
+  accept as sent. The old server can do this once, for one epoch. It gets no answer for the next.
+- *The server loses the control node but still reaches the storage and its callers.* Callers' packets no longer come to it,
+  because the ingress node follows the cluster's state, and what its machine says stays in the hold (steps 3 and 4).
+- *Its disk writes after the takeover* go on into the pool, to the old machine's own disk. The new machine works on copies of
+  the disks frozen in its point, which are other disks. No block is written by both.
+- Both machines *execute* for a while. Only one of them can say anything that is not already covered.
 - Disks: the two never share a disk, see (a).
-- Test B (`lab/checks.py`, part 2): cut worker 0 from the control nodes only (its client and storage paths stay up), let the takeover finish, heal the
-  cut, keep the client running. Pass: no packet from the old worker reaches the client after the cut, and the old process ends.
+- Test B (`lab/checks.py`, parts 2 and 3): cut a worker from the control node only (its client and storage paths stay up), let
+  the takeover finish, heal the cut, keep the client running. No packet of the old machine leaves its server, both write to disks
+  of their own, and the old process ends. Then the same with the opening of the hold stretched to 8 seconds, so that the cut
+  falls between the answers and the opening: the late epoch does go out beside the new machine, and the client notices nothing.
 - Test C: `src/model.rs` has the rules as a small model and goes through every order of cut, heal, late report, crash of the
   agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing.
 
