@@ -20,7 +20,7 @@ def until(what, true, limit=180):
         try:
             got = true()
             if got: return got
-        except (RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError): pass
+        except (RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError, OSError): pass
         time.sleep(0.5)
     raise RuntimeError(f"waited {limit} s in vain: {what}")
 
@@ -45,7 +45,7 @@ class Writer(threading.Thread):
 def ask(port, *words):
     with socket.create_connection((public, port), 30) as s:
         s.sendall(b"*%d\r\n" % len(words) + b"".join(b"$%d\r\n%s\r\n" % (len(w), w) for w in words)); file = s.makefile("rb"); head = file.readline()
-        return file.readline().strip() if head[:1] == b"$" else head[1:].strip()
+        return b"0" if head[:3] == b"$-1" else file.readline().strip() if head[:1] == b"$" else head[1:].strip()
 
 def machine():
     found = [m for m in vj("machine list --label understudy=on").get("machines", []) if m.get("phase") == "running"]

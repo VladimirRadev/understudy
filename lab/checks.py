@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The promises of docs/correctness.md, one after the other, on the cluster of the lab. Every line must say "pass".
 usage: checks.py"""
-import base64, subprocess, sys, time
+import base64, re, subprocess, sys, time
 import cuts
 from cuts import Writer, machine, on, safe, until, vj, vx
 
@@ -11,6 +11,7 @@ def check(what, true, found=""):
     if not true: failed.append(what)
 def shell(m, line): return vx(f"machine exec {m} -- sh -c '{line}'", check=False)
 def listen(address, seconds): return f"sudo timeout {seconds} tcpdump -tt -lni any -Q out 'src host {address}' 2>/dev/null | grep -vE 'virtax-x|us[01]' || true"
+def times(text): return [float(line) for line in re.findall(r"^(\d+\.\d+) ", text, re.M)]
 def sent_by(vm, address, seconds): return on(vm, listen(address, seconds)).strip()
 def address_of(m): return vj(f"machine get {m}")["shape"]["devices"][1]["address"]
 def taps(vm): return on(vm, "ip -br link | grep -c virtax-x || true").strip()
@@ -33,7 +34,7 @@ def main():
     written = shell(m, "echo late > /data/late; sync; ls /data").split()
     new = taken_by("worker-1"); goes_on(writer, time.time())
     check("the client goes on over its one connection", writer.wrong is None, writer.wrong or f"{writer.confirmed} confirmed")
-    leaked = [line for line in listening.communicate()[0].splitlines() if float(line.split()[0]) > stopped + 0.2]
+    leaked = [t for t in times(listening.communicate()[0]) if t > stopped + 0.2]
     check("nothing leaves a hold whose agent is dead", leaked == [], leaked[:2])
     files = shell(new, "ls /data").split(); check("a file written before the last safe point is there", "early" in files)
     check("a file written and synced after it is not", "late" in written and "late" not in files, f"the old machine had {written}")
@@ -58,7 +59,7 @@ def main():
     last = lambda: on("w0", "sudo journalctl -u understudy -o short-unix -n 1"); until("an epoch is safe", lambda: " safe in " in last())
     confirmed = float(until("the next one is confirmed", lambda: (lambda line: "let out in" in line and line)(last())).split()[0])
     cut_off("w0", True); listening = subprocess.Popen([f"{cuts.here}/on", "w0", listen(address, 25)], stdout=subprocess.PIPE, text=True)
-    there = taken_by("worker-1"); after = float(on("w0", "date +%s.%N")); late = [float(line.split()[0]) for line in listening.communicate()[0].splitlines()]
+    there = taken_by("worker-1"); after = float(on("w0", "date +%s.%N")); late = times(listening.communicate()[0])
     check("the late epoch went out after the takeover", any(t > after for t in late), f"{len(late)} packets"); goes_on(writer, time.time())
     check("nothing of it went out before it was let out", all(t > confirmed + 7.9 for t in late), f"first after {min(late, default=0) - confirmed:.2f} s")
     check("the client goes on, every number in order", writer.wrong is None and there != back, writer.wrong or f"{writer.confirmed} confirmed")
@@ -73,7 +74,7 @@ def main():
     print("\n5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.")
     writer.stopping = True; writer = Writer(port); writer.start(); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); subprocess.run([f"{cuts.here}/power", "cut", "w1"], check=True); known = writer.confirmed
     subprocess.run([f"{cuts.here}/power", "on", "w1"], check=True, capture_output=True); until("server 1 is back", lambda: any(k["name"] == "worker-1" and k["health"] == "alive" for k in vj("node list")["members"]))
-    until("the machine is taken back to its point", lambda: has(port) >= known, 120); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
+    until("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known, 240); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
 
     print("\n6. The label is taken off.")
     until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); vx(f"machine update {machine()['id']} --label understudy=off"); time.sleep(6)

@@ -152,7 +152,8 @@ impl Agent {
             }
         }
         let mut guarded = false;
-        for machine in self.client.machines().list().label(LABEL, "on").await? {
+        let protected = self.client.machines().list().label(LABEL, "on").await?;
+        for machine in protected.clone() {
             if lock(&self.busy).contains(&machine.id) {
                 guarded = true;
                 continue;
@@ -197,6 +198,15 @@ impl Agent {
                 // Its worker is back and has ended it. virtax would take it away earlier, from a worker it calls dead. But a
                 // worker that comes back to nothing has nothing to report, and virtax 0.1.18 then waits for that report
                 // before it opens another disk there. Its disks stay: what it wrote after its last point is on them alone.
+                // A point of it that is left is some machine's last resort or nobody's.
+                for point in self.client.points().list().of(handle.id().clone()).await? {
+                    let needed = protected
+                        .iter()
+                        .any(|machine| machine.labels.get(POINT).is_some_and(|of| of == point.id.as_ref()));
+                    if point.labels.contains_key(EPOCH) && !needed {
+                        self.remove_point(point.id).await?;
+                    }
+                }
                 match handle.remove().await {
                     Ok(_) | Err(Error::Conflict(Conflict::WrongPhase { .. }) | Error::Missing(_)) => {}
                     Err(error) => return Err(error).context("a replaced machine is not removed"),
@@ -598,6 +608,12 @@ impl Agent {
         let mut points = self.client.points().list().of(machine.id.clone()).await?;
         if let Some(from) = machine.labels.get(FROM) {
             points.extend(self.client.points().list().of(MachineId::from(from.clone())).await?);
+        }
+        // After two failures in a row it goes on from a point of the machine before that one.
+        if let Some(from) = machine.labels.get(POINT)
+            && points.iter().all(|point| point.id.as_ref() != from)
+        {
+            points.extend(self.client.point(PointId::from(from.clone())).get().await.ok());
         }
         points.retain(|point| point.labels.contains_key(EPOCH));
         Ok(points)

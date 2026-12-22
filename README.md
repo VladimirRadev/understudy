@@ -4,7 +4,8 @@
 the same memory, the same processes and the same open TCP connections, and nothing it ever told anybody is lost.
 
 virtax's own runbook says of a worker that dies: *"Its machines can't be started on another worker, so you bring the worker
-back."* Understudy is a small agent on every worker that removes that sentence. Nothing changes inside the machine.
+back, and it starts its machines again."* They start from their disks, with an empty memory. Understudy is a small agent on
+every worker that takes them over instead. Nothing changes inside the machine.
 
 ```sh
 vx machine update "$M" --label understudy=on     # that is all: the machine is protected (name its other labels too)
