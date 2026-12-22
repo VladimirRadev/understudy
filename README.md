@@ -7,7 +7,7 @@ virtax's own runbook says of a worker that dies: *"Its machines can't be started
 back."* Understudy is a small agent on every worker that removes that sentence. Nothing changes inside the machine.
 
 ```sh
-vx machine update "$M" --label understudy=on     # that is all: the machine is protected
+vx machine update "$M" --label understudy=on     # that is all: the machine is protected (name its other labels too)
 ```
 
 <!-- NUMBERS: filled from lab/cuts.jsonl of the campaigns, never by hand from memory -->
@@ -60,18 +60,35 @@ running copies to checkpoint less often. New here:
 
 Everything in this repository was written during the hackathon (22 December 2026 on).
 
+## What it costs, and for what it is worth it
+
+Every answer waits for a point, so protection adds that wait to each round trip. It does not divide the throughput by it: the
+answers of all clients that wait leave together. So it fits programs that hold something in memory that must not be lost and
+that talk to people or to many clients at once: chat and game servers, agents' sandboxes and long sessions, in-memory stores
+and queues, control programs, a worker that reports a job when it is done. It does not fit programs that go back and forth many
+times for one result, such as a database client that asks a hundred small questions in a row, or anything that counts in
+microseconds.
+
 ## Limits
 
-- A server's death costs a pause, because it has to be noticed and the machine started. See the numbers.
-- Every answer waits for a point, so protection adds that delay to each round trip. It suits machines whose loss is worse
-  than some milliseconds: game servers, agents' sandboxes, in-memory stores, control programs. Not high-frequency trading.
+- A server's death costs a pause: it has to be noticed, and the machine started. See the numbers.
+- **A patch to `virtax-worker` is needed** ([`patches/`](patches/), two lines of code). virtax keeps at most 64 layers of a
+  machine's memory and merges old ones only when no point names them. A protected machine always has a point, so on the released
+  worker its 64th checkpoint is refused, nothing more is let out, and the agent says so. The patch lets a machine's own points
+  stand aside once its chain is half full.
+- The pool and the control node must survive. Understudy protects against the loss of workers. It is made for one control node
+  ([why](docs/correctness.md#what-this-rests-on)).
+- If no other worker can take the machine, it goes on from its last point when its own server is back. Until the agent there
+  notices, virtax has started it from its disks, and it speaks as if it were new.
 - What leaves through virtax's own channel (`exec`, `logs`, `console`, `fs`) is not held.
-- The pool and the control nodes must survive. Understudy protects against the loss of workers, not of the storage.
-- An agent talks to one control node; the rule above relies on that node's answers never going back in time.
-- **A patch to `virtax-worker` is needed for more than 63 checkpoints in a row**
-  ([`patches/`](patches/), two lines). virtax keeps at most 64 layers of a machine's memory and merges old ones only when no
-  point names them. A protected machine always has a point, so on the released worker its protection stops there, with the
-  hold shut. The patch lets a machine's own points stand aside once its chain is half full.
+- Connections that came in through a public port go on, for a machine whose image has `cat`: the agent asks it for its
+  connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for
+  hosts, end with the server and are made again. SSH gateways are not led to the new machine.
+- A protected machine is not heard while virtax moves it, because virtax takes no point then. A net plugged in later is held from
+  the next point on.
+- The agents tell each other that they live with plain UDP packets on port 7415. Whoever can forge them can keep a dead server's
+  machines from being taken over, but cannot make anybody lose data. Let only workers reach that port. Each worker keeps an API
+  key in `/etc/understudy.env`; make one for this purpose alone.
 
 ## Run it
 

@@ -144,6 +144,13 @@ impl First {
         Self::attach(&back_to_the_tap(tap), far, pin)
     }
 
+    /// The device at which the program pinned at `pin` runs, if it still runs at one.
+    pub fn device_of(pin: &Path) -> Option<u32> {
+        let link = get(pin.to_str()?).ok()?;
+        // `struct bpf_link_info`: its type, its id, its program, a gap, and for a program at a device that device.
+        info(&link).ok().map(|info| info[4]).filter(|device| *device != 0)
+    }
+
     /// Whether the program is still there and still the first.
     pub fn is_first(&self) -> io::Result<bool> {
         let mut programs = [0_u32; 16];
@@ -162,11 +169,7 @@ pub struct Map<const KEY: usize, const VALUE: usize>(OwnedFd);
 
 impl<const KEY: usize, const VALUE: usize> Map<KEY, VALUE> {
     pub fn open(pin: &str) -> io::Result<Self> {
-        let path = CString::new(pin)?;
-        let mut attr: Attr = [0; 32];
-        put(&mut attr, 0, path.as_ptr().cast());
-        // SAFETY: as in `load`.
-        let map = unsafe { OwnedFd::from_raw_fd(bpf(OBJ_GET, &mut attr)?) };
+        let map = get(pin)?;
         let info = info(&map)?;
         if (info[2] as usize, info[3] as usize) != (KEY, VALUE) {
             return Err(io::Error::other(format!("its keys and values are of {} and {} bytes", info[2], info[3])));
@@ -183,8 +186,17 @@ impl<const KEY: usize, const VALUE: usize> Map<KEY, VALUE> {
     }
 }
 
-/// The first words of what the kernel says of a program (its type, its id) or of a map (its type, its id, the sizes of
-/// its keys and of its values).
+/// What is pinned at `pin`.
+fn get(pin: &str) -> io::Result<OwnedFd> {
+    let path = CString::new(pin)?;
+    let mut attr: Attr = [0; 32];
+    put(&mut attr, 0, path.as_ptr().cast());
+    // SAFETY: as in `load`.
+    Ok(unsafe { OwnedFd::from_raw_fd(bpf(OBJ_GET, &mut attr)?) })
+}
+
+/// The first words of what the kernel says of a program (its type, its id), of a map (its type, its id, the sizes of its
+/// keys and of its values) or of a link.
 fn info(of: &OwnedFd) -> io::Result<[u32; 64]> {
     let mut info = [0_u32; 64];
     let mut attr: Attr = [0; 32];

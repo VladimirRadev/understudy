@@ -12,7 +12,7 @@ Principle: output commit, as in Remus (Xen, 2008) and COLO (QEMU). It is not our
 - So a write that was fsynced after point n is gone after a takeover from n. That is correct only because nobody outside was
   told about it: see (c).
 - Test A (`lab/checks.py`, part 1): write marker file 1, wait for a safe point, write and sync marker file 2, cut the server. The takeover machine
-  must have marker 1 and must not have marker 2, on disk and in the page cache alike, and `fsck` must find nothing.
+  must have marker 1 and must not have marker 2.
 
 ## (b) The old server must never act beside the new one when it is only cut off
 Three layers, the first alone is enough for what the outside sees:
@@ -55,7 +55,7 @@ The nasty moments:
   the takeover finish, heal the cut, keep the client running. No packet of the old machine leaves its server, both write to disks
   of their own, and the old process ends. Then the same with the opening of the hold stretched to 8 seconds, so that the cut
   falls between the answers and the opening: the late epoch does go out beside the new machine, and the client notices nothing.
-- Test C: `src/model.rs` has the rules as a small model and goes through every order of cut, heal, late report, crash of the
+- Test C: `src/model.rs` has the rule for one takeover as a small model and goes through every order of cut, heal, late report, crash of the
   agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing.
 
 ## (c) A packet may leave only after the point that covers it is safe
@@ -70,12 +70,27 @@ The nasty moments:
   packet to a veth pair whose first end has the plug; the second end puts it back on the tap, marked, for virtax's program.
   Acknowledgements are held like data, so a peer never believes that lost data arrived.
 - Not covered, to be said openly: what leaves through virtax's own channel into the machine (exec, logs, console, fs).
-- Test D: capture packets at the client and compare with the times the points became ready: no packet of epoch n may arrive
-  before point n is ready.
+- Test D (`lab/checks.py`, part 3): with the opening stretched to 8 seconds, no packet leaves the server before the hold opens,
+  and the epoch does leave then. In part 1 nothing leaves a hold whose agent was killed.
 - Test E (`lab/cuts.py`): over many cuts at random moments, every write confirmed to the client is there after the takeover. The same test
   without the hold must lose writes, or the test proves nothing.
 
-## (d) The connections must go on, not only the machine
+## (d) To which point a machine may be taken back
+Only to one after which nothing it said was heard without a hold. A point is not enough; it has to be the right one.
+- A point says on which worker it was taken. A machine that somebody moved speaks without a hold on the other worker until the
+  agent there closes one, and never gets one where no agent runs. So a takeover uses only points taken on the worker the
+  machine is on. Without one it does nothing.
+- An agent that finds a running machine of its worker without a hold does not know what it has said. It removes the points and
+  begins anew. The same goes for a machine that gets another net, that somebody stopped or hibernated, or that nobody wants
+  protected any more: first the points go, then the hold.
+- A machine that took another one's place goes on from that one's point until it has a safe one of its own, because until then it
+  has let nothing out: its hold is closed before its first packet. So a second failure right after a takeover loses nothing
+  either (part 4 of `lab/checks.py`).
+- One case is the other way round. A server that loses its power and comes back before anybody took its machine starts it from its
+  disks, with an empty memory. A point says which start of the server it belongs to. If that start is over, the agent takes the
+  machine back to its point (part 5). Between the start from the disks and that moment, the machine speaks as if it were new.
+
+## (e) The connections must go on, not only the machine
 Two things on the way back to a caller know nothing of the new machine:
 - A worker answers through an ingress node only callers whose packets it has seen. The new worker has seen none. If the
   machine speaks first, its packet would leave under the worker's own address and end the connection. So before the hold opens
@@ -84,3 +99,10 @@ Two things on the way back to a caller know nothing of the new machine:
   kernel would answer a caller with a reset. `deploy/ingress.nft` makes it say nothing; the caller sends again.
 Connections that the machine itself opened to the outside go through its server's address translation and end with the
 server. Connections of virtax's own proxy (hosts on 80 and 443) are the proxy's, and it makes new ones.
+
+## What this rests on
+- The two answers in (b) must not go back in time. With one control node they cannot. With several, the client follows the leader,
+  and around a change of leader the second answer could come from a node that is behind the first. Understudy 0.1 is meant for
+  a cluster with one control node, and tested only there.
+- What virtax calls ready is in the pool, and the pool survives.
+- The agents' heartbeats decide when a takeover is tried, never whether it is safe.

@@ -40,6 +40,23 @@ fn run(line: &str) -> Result<()> {
     Ok(())
 }
 
+/// The two holds a tap can have, each by the names of its near and its far end. One is in force; the other takes its place.
+fn holds(tap: &str) -> [(String, String); 2] {
+    let hash = tap.trim_start_matches("virtax-x");
+    [0, 1].map(|n| (format!("us{n}-{hash}"), format!("us{n}p-{hash}")))
+}
+
+/// Which of the holds of `tap` is in force: the one whose first program runs at this very device. A tap that was made
+/// again under the same name has none.
+fn in_force(tap: &str) -> Option<usize> {
+    let device = index(tap).ok()?;
+    holds(tap).iter().position(|(near, _)| First::device_of(&pin(near)) == Some(device))
+}
+
+pub fn is_closed(tap: &str) -> bool {
+    in_force(tap).is_some()
+}
+
 pub struct Hold {
     tap: String,
     near: String,
@@ -47,24 +64,14 @@ pub struct Hold {
 }
 
 impl Hold {
-    /// Closes a new hold in front of `tap`. A hold an earlier run left there is replaced with no gap between the two,
-    /// and what it kept is dropped, as a network may drop any packet: how much of it was safe to let go is not known.
+    /// Closes a new hold in front of `tap`. One that is in force there is replaced with no gap between the two, and what
+    /// it kept is dropped, as a network may drop any packet: how much of it was safe to let go is not known.
     pub fn close(tap: &str) -> Result<Self> {
-        let hash = tap.trim_start_matches("virtax-x");
-        let names = [0, 1].map(|n| (format!("us{n}-{hash}"), format!("us{n}p-{hash}")));
-        let there = names.each_ref().map(|(near, _)| index(near).is_ok());
-        let [(near, far), old] = match there {
-            [true, false] => {
-                let [a, b] = names;
-                [b, a]
-            }
-            [false, _] => names,
-            [true, true] => {
-                remove(&names[1])?;
-                let [a, b] = names;
-                [b, a]
-            }
-        };
+        let [zero, one] = holds(tap);
+        let (new, old) = if in_force(tap) == Some(0) { (one, zero) } else { (zero, one) };
+        // What an earlier try may have left half made.
+        remove(&new)?;
+        let (near, far) = new;
         fs::create_dir_all(PINS)?;
         let one = "numtxqueues 1 numrxqueues 1 mtu 65535";
         run(&format!("ip link add {near} {one} type veth peer name {far} {one}"))?;
@@ -101,21 +108,19 @@ impl Hold {
         }
         run(&format!("tc qdisc change dev {} root plug release", self.near))
     }
-
-    /// Lets out everything and takes the hold away.
-    pub fn open(self) -> Result<()> {
-        run(&format!("tc qdisc change dev {} root plug release_indefinite", self.near))?;
-        forget(&self.tap)
-    }
 }
 
-/// Takes away what is left of the holds of `tap`, with what they keep.
-pub fn forget(tap: &str) -> Result<()> {
-    let hash = tap.trim_start_matches("virtax-x");
-    for n in [0, 1] {
-        remove(&(format!("us{n}-{hash}"), format!("us{n}p-{hash}")))?;
+/// Lets out everything a hold of `tap` keeps and takes it away.
+pub fn open(tap: &str) -> Result<()> {
+    if let Some(n) = in_force(tap) {
+        run(&format!("tc qdisc change dev {} root plug release_indefinite", holds(tap)[n].0))?;
     }
-    Ok(())
+    forget(tap)
+}
+
+/// Takes away the holds of `tap`, with what they keep.
+pub fn forget(tap: &str) -> Result<()> {
+    holds(tap).iter().try_for_each(remove)
 }
 
 fn pin(device: &str) -> PathBuf {

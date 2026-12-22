@@ -43,7 +43,11 @@ jobs:
             run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
             gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; export WORKER=$PWD/worker/virtax-worker; fi
           chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting
-          if [ "$count" = checks ]; then timeout 15m lab/checks.py; else timeout 80m lab/cuts.py "$count" "$seed"; fi
+          case "$count" in
+          checks) timeout 15m lab/checks.py ;;
+          record) timeout 10m lab/record.py "$seed" ;;
+          *) timeout 80m lab/cuts.py "$count" "$seed" ;;
+          esac
         env: {GH_TOKEN: "${{ github.token }}"}
       - if: always() && env.SKIP != '1'
         run: for w in w0 w1; do echo "== $w"; lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
@@ -56,4 +60,4 @@ jobs:
           lab/on ctl 'sudo journalctl -u virtax-control --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/ctl.log || true
       - uses: actions/upload-artifact@v6
         if: always()
-        with: {name: "cuts-${{ strategy.job-index }}", path: "lab/cuts.jsonl\nlab/*.log", if-no-files-found: ignore}
+        with: {name: "cuts-${{ strategy.job-index }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}

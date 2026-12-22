@@ -137,5 +137,6 @@ def main():
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
     say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
         failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None)
+    sys.exit(any(r["lost"] != 0 or "failed" in r for r in results) or len(results) < count)
 
 if __name__ == "__main__": main()
