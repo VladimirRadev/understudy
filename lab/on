@@ -1,0 +1,11 @@
+#!/bin/bash
+# on VM COMMAND...      runs a command in a lab VM
+# on -p VM FILE...      copies files to its home
+# On a Mac the VMs are lima's vx-ctl, vx-w0 and vx-w1; on Linux they are those of up.sh.
+cd "$(dirname "$0")"
+copy=; [ "$1" = -p ] && { copy=1; shift; }
+vm=$1; shift
+if [ "$(uname)" = Darwin ]; then config=(-F "$HOME/.lima/vx-$vm/ssh.config" -o ControlMaster=no -o ControlPath=none -o LogLevel=ERROR -o ConnectTimeout=5); host=lima-vx-$vm
+else config=(-F "${LAB:-$PWD/state}/ssh.config"); host=$vm; fi
+if [ -n "$copy" ]; then exec scp -q -r "${config[@]}" "$@" "$host:"; fi
+exec ssh "${config[@]}" "$host" "$@"

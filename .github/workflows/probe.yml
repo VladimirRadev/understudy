@@ -1,30 +1,18 @@
 name: probe
 on:
   push:
-    paths: [.github/workflows/probe.yml]
+    paths: [.github/workflows/probe.yml, 'lab/**']
 permissions: {contents: read}
 jobs:
-  nested:
+  takeover-by-hand:
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: The runner
+      - uses: actions/checkout@v5
+      - run: time lab/up.sh
+      - run: lab/by-hand.sh
+      - if: failure()
         run: |
-          uname -r; nproc; free -m | head -2; df -h / | tail -1; ls -l /dev/kvm; lscpu | grep -E 'Model name|Virtual|Hyper'
-          cat /sys/module/kvm_*/parameters/nested || true
-          modinfo -n sch_plug nvmet_tcp || true
-      - name: A nested worker VM with its own /dev/kvm
-        run: |
-          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils >/dev/null
-          sudo chmod 666 /dev/kvm
-          u=https://cloud-images.ubuntu.com/releases/26.04/release
-          curl -fsSLo base.img $u/ubuntu-26.04-server-cloudimg-amd64.img
-          curl -fsSL $u/SHA256SUMS | grep 'server-cloudimg-amd64.img$' | sed 's/ \*.*/  base.img/' | sha256sum -c
-          ssh-keygen -q -t ed25519 -N '' -f key
-          printf '#cloud-config\nusers:\n- name: lab\n  sudo: ALL=(ALL) NOPASSWD:ALL\n  shell: /bin/bash\n  ssh_authorized_keys: ["%s"]\n' "$(cat key.pub)" > user-data
-          cloud-localds seed.img user-data; qemu-img create -q -f qcow2 -b base.img -F qcow2 w.img 30G
-          qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2500 -display none -serial file:serial.log -daemonize -pidfile w.pid \
-            -drive file=w.img,if=virtio,cache=unsafe -drive file=seed.img,if=virtio,format=raw -nic user,model=virtio,hostfwd=tcp:127.0.0.1:2222-:22
-          s="ssh -i key -p 2222 -o StrictHostKeyChecking=no -o ConnectTimeout=3 lab@127.0.0.1"
-          for i in $(seq 90); do $s true 2>/dev/null && break; sleep 2; done
-          $s 'uname -r; ls -l /dev/kvm; systemd-analyze | head -1; lscpu | grep -E "Virtual|Model name"; free -m | head -2; modinfo -n sch_plug' || tail -30 serial.log
+          lab/on ctl 'cd lab; export VIRTAX_API=10.77.0.210 VIRTAX_API_KEY=$(cat .virtax-state/api-key); vx node list; vx machine list; vx point list; sudo journalctl -u virtax-control -n 30 --no-pager -o cat | cut -c1-300' || true
+          for w in w0 w1; do lab/on $w 'sudo journalctl -u virtax-worker -u virtax-storage -n 60 --no-pager -o cat | cut -c1-300' || true; done
+          cat /tmp/hand-*.out || true
