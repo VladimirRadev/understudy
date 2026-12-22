@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with: {name: understudy-x86_64}
+      - run: lscpu | grep -E 'Model name|^CPU\(s\)'
       - run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - run: |
           read -r count seed setting <<< "${{ matrix.line }}"

@@ -80,8 +80,8 @@ def main():
     count = int(sys.argv[1]); random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else None)
     m, port = start("cuts-" + time.strftime("%H%M%S"))
     writer = Writer(port); writer.start(); time.sleep(10); say("delay, unprotected", **quantiles(d for _, d in writer.replies))
-    vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); start = len(writer.replies); time.sleep(15)
-    say("delay, protected", **quantiles(d for _, d in writer.replies[start:])); results = []
+    vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); protected = len(writer.replies); time.sleep(15)
+    say("delay, protected", **quantiles(d for _, d in writer.replies[protected:])); results = []
     for n in range(1, count + 1):
         server = until("a safe point", safe)["on"]; vm = "w" + server[-1]; time.sleep(random.uniform(2, 10))
         cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True); confirmed = writer.confirmed
