@@ -37,8 +37,8 @@ pub struct Settings {
     pub patience: Duration,
     /// How long a machine that sends nothing goes without a new point.
     pub rest: Duration,
-    /// For the lab alone: take points but hold nothing, to see what the hold is for.
-    pub no_hold: bool,
+    /// For the lab alone: hold nothing and take a point this often, to see what the hold is for.
+    pub no_hold: Option<Duration>,
 }
 
 struct Agent {
@@ -164,7 +164,7 @@ impl Agent {
     }
 
     fn close_holds(&self, machine: &Machine) -> Result<Vec<Hold>> {
-        if self.settings.no_hold {
+        if self.settings.no_hold.is_some() {
             return Ok(Vec::new());
         }
         nets(machine).iter().map(|net| Hold::close(&tap_name(machine.id.as_ref(), net))).collect()
@@ -186,6 +186,9 @@ impl Agent {
         let mut before = None;
         loop {
             let rested = Instant::now();
+            if let Some(pace) = self.settings.no_hold {
+                sleep(pace).await;
+            }
             while !holds.is_empty() && before == Some(sent()?) && rested.elapsed() < self.settings.rest {
                 sleep(Duration::from_millis(1)).await;
             }
