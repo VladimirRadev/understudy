@@ -1,8 +1,0 @@
-# One static binary for each architecture, linked with the linker Rust brings, so that any computer can build both.
-[target.aarch64-unknown-linux-musl]
-linker = "rust-lld"
-rustflags = ["-Clink-self-contained=yes", "-Clinker-flavor=ld.lld"]
-
-[target.x86_64-unknown-linux-musl]
-linker = "rust-lld"
-rustflags = ["-Clink-self-contained=yes", "-Clinker-flavor=ld.lld"]
