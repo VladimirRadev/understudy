@@ -143,9 +143,10 @@ impl Agent {
                 agent.busy().remove(&id);
             });
         }
-        for machine in self.client.machines().list().label(LABEL, REPLACED).await? {
-            // Its worker is back and has ended it, or is marked dead; until then virtax refuses. Its disks stay: what it
-            // wrote after its last point is on them and nowhere else.
+        for machine in self.client.machines().list().label(LABEL, REPLACED).phase(Phase::Stopped).await? {
+            // Its worker is back and has ended it. virtax would take it away earlier, from a worker it calls dead. But a
+            // worker that comes back to nothing has nothing to report, and virtax 0.1.18 then waits for that report
+            // before it opens another disk there. Its disks stay: what it wrote after its last point is on them alone.
             match self.client.machine(machine.id).remove().await {
                 Ok(_) | Err(Error::Conflict(Conflict::WrongPhase { .. }) | Error::Missing(_)) => {}
                 Err(error) => return Err(error).context("a replaced machine is not removed"),
@@ -314,7 +315,12 @@ impl Agent {
         let handle = self.client.machine(new.id.clone());
         handle.until(Phase::Running).await?;
         if !ports.is_empty() {
-            let callers = self.carry_callers(&handle, &new, &ports).await;
+            // The machine runs a moment before its init answers. Until the first point of `guard` all it says is held.
+            let mut callers = self.carry_callers(&handle, &new, &ports).await;
+            while callers.is_err() && began.elapsed() < Duration::from_secs(15) {
+                sleep(Duration::from_millis(50)).await;
+                callers = self.carry_callers(&handle, &new, &ports).await;
+            }
             println!("{}: runs after {} ms; its callers: {callers:?}", new.id, began.elapsed().as_millis());
         }
         self.guard(new, Some(holds)).await
