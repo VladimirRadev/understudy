@@ -18,6 +18,42 @@ const PINS: &str = "/sys/fs/bpf/understudy";
 /// The most a hold keeps, in bytes. What comes after is dropped, which is safe: nobody has heard of it.
 const ROOM: u32 = 64 << 20;
 
+/// What a machine has sent, and what it has been sent.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Passed {
+    pub sent: Way,
+    pub heard: Way,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Way {
+    pub packets: u64,
+    pub bytes: u64,
+}
+
+impl Way {
+    /// Whether anything went this way since `before` but bare acknowledgements of TCP, which are 66 bytes long. A guess: it
+    /// is for the choice of a good moment alone.
+    fn said(self, before: Self) -> bool {
+        self.bytes.saturating_sub(before.bytes) > 66 * self.packets.saturating_sub(before.packets)
+    }
+}
+
+impl Passed {
+    /// Whether the machine has been asked something since `before` and has not begun to answer.
+    pub fn owes(self, before: Self) -> bool {
+        self.heard.said(before.heard) && !self.sent.said(before.sent)
+    }
+}
+
+impl std::ops::Add for Passed {
+    type Output = Self;
+    fn add(self, other: Self) -> Self {
+        let add = |a: Way, b: Way| Way { packets: a.packets + b.packets, bytes: a.bytes + b.bytes };
+        Self { sent: add(self.sent, other.sent), heard: add(self.heard, other.heard) }
+    }
+}
+
 /// The name virtax gives the tap of net `net` of machine `machine` (`tap_name` in its worker/bin/src/vmm.rs).
 pub fn tap_name(machine: &str, net: &str) -> String {
     let hash = format!("{machine}/{net}")
@@ -89,10 +125,16 @@ impl Hold {
         Ok(Self { tap: tap.to_owned(), near, first })
     }
 
-    /// How many packets the machine has sent, those in the hold included.
-    pub fn sent(&self) -> Result<u64> {
-        let path = format!("/sys/class/net/{}/statistics/rx_packets", self.tap);
-        Ok(fs::read_to_string(&path).with_context(|| path)?.trim().parse()?)
+    /// What has passed the tap so far, what is in the hold included.
+    pub fn passed(&self) -> Result<Passed> {
+        let count = |name| -> Result<u64> {
+            let path = format!("/sys/class/net/{}/statistics/{name}", self.tap);
+            Ok(fs::read_to_string(&path).with_context(|| path)?.trim().parse()?)
+        };
+        Ok(Passed {
+            sent: Way { packets: count("rx_packets")?, bytes: count("rx_bytes")? },
+            heard: Way { packets: count("tx_packets")?, bytes: count("tx_bytes")? },
+        })
     }
 
     /// Ends an epoch: what is in the hold now is what the next [`let_go`](Self::let_go) lets out. The kernel keeps count
@@ -142,6 +184,19 @@ fn remove((near, far): &(String, String)) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use super::{Passed, Way};
+
+    #[test]
+    fn an_acknowledgement_is_no_answer() {
+        let way = |packets, bytes| Way { packets, bytes };
+        let before = Passed { sent: way(10, 900), heard: way(10, 900) };
+        let asked = Passed { heard: way(11, 978), ..before };
+        assert!(!before.owes(before) && asked.owes(before));
+        assert!(Passed { sent: way(11, 966), ..asked }.owes(before), "it has only acknowledged");
+        assert!(!Passed { sent: way(12, 1042), ..asked }.owes(before), "it has answered");
+        assert!(!Passed { heard: way(11, 966), ..before }.owes(before), "it was only told that its answer has come");
+    }
+
     #[test]
     fn a_tap_is_named_as_virtax_names_it() {
         // As seen on a worker of release 0.1.18.

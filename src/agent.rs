@@ -17,7 +17,7 @@ use virtax::{
 };
 
 use crate::flows;
-use crate::hold::{self, Hold, tap_name};
+use crate::hold::{self, Hold, Passed, tap_name};
 
 /// The label that asks for protection: `understudy=on`. The machine a takeover makes has it too.
 const LABEL: &str = "understudy";
@@ -39,9 +39,11 @@ const LOOK: Duration = Duration::from_millis(250);
 const ANSWER: Duration = Duration::from_secs(5);
 /// The longest a point may take to be safe. After that this server cannot let anything out, and another one had better try.
 const SAFE: Duration = Duration::from_secs(20);
-/// What the last opening of a hold set off, such as the next question of a client, is answered within milliseconds. The
-/// next epoch waits for a moment this long without a packet, but not longer than the second span, and takes it along.
-const GATHER: (Duration, Duration) = (Duration::from_millis(8), Duration::from_millis(25));
+/// What the last opening of a hold set off, such as the next question of a client, shall be answered in the next epoch: a
+/// machine held still for its point just as it begins to answer would make the client wait for one epoch more. So the
+/// epoch waits for the answer to begin, at most the first span, and then for a moment as long as the second one without
+/// a packet, at most the third.
+pub const GATHER: [u64; 3] = [250, 10, 100];
 /// How long this worker may take to begin or to end a machine before it counts as stuck.
 const STUCK: Duration = Duration::from_secs(30);
 /// What was wrong each time that happened (docs/correctness.md, "Two failures in a row").
@@ -59,6 +61,8 @@ pub struct Settings {
     /// For the lab alone: wait this long between the last look at the machine and the opening of the hold, the moment in
     /// which a cut is nastiest.
     pub late: Duration,
+    /// For the lab alone: other spans than `GATHER`.
+    pub gather: [u64; 3],
 }
 
 struct Agent {
@@ -100,6 +104,11 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
         agent.note(looked.is_ok(), began);
         sleep(LOOK).await;
     }
+}
+
+/// What has passed the taps of all these holds.
+fn passed(holds: &[Hold]) -> Result<Passed> {
+    holds.iter().try_fold(Passed::default(), |sum, hold| Ok(sum + hold.passed()?))
 }
 
 fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -274,7 +283,8 @@ impl Agent {
                 taps.iter().map(|tap| Hold::close(tap)).collect::<Result<_>>()?
             }
         };
-        let sent = || holds.iter().map(Hold::sent).sum::<Result<u64>>();
+        let [think, quiet, longest] = self.settings.gather.map(Duration::from_millis);
+        let mut opened = passed(&holds)?;
         let mut points = self.points_of(&machine).await?;
         let mut epoch = points.iter().map(epoch_of).max().unwrap_or(0);
         println!("{}: guarded from epoch {}", machine.id, epoch + 1);
@@ -284,20 +294,24 @@ impl Agent {
             if let Some(pace) = self.settings.no_hold {
                 sleep(pace).await;
             }
-            while !holds.is_empty() && before == Some(sent()?) && rested.elapsed() < self.settings.rest {
+            while !holds.is_empty() && before == Some(passed(&holds)?.sent) && rested.elapsed() < self.settings.rest {
                 sleep(Duration::from_millis(1)).await;
             }
             let gathering = Instant::now();
-            let mut last = (sent()?, Instant::now());
-            while !holds.is_empty() && last.1.elapsed() < GATHER.0 && gathering.elapsed() < GATHER.1 {
+            while passed(&holds)?.owes(opened) && gathering.elapsed() < think {
                 sleep(Duration::from_millis(1)).await;
-                let now = sent()?;
+            }
+            let gathering = Instant::now();
+            let mut last = (passed(&holds)?, Instant::now());
+            while !holds.is_empty() && last.1.elapsed() < quiet && gathering.elapsed() < longest {
+                sleep(Duration::from_millis(1)).await;
+                let now = passed(&holds)?;
                 if now != last.0 {
                     last = (now, Instant::now());
                 }
             }
             epoch += 1;
-            before = Some(sent()?);
+            before = Some(passed(&holds)?.sent);
             // The mark comes before the point is asked for. So everything it closes in was sent before the machine was
             // held still for the point, and the point covers it.
             for hold in &holds {
@@ -336,6 +350,7 @@ impl Agent {
                 println!("{}: epoch {epoch} confirmed, let out in {:?}", machine.id, self.settings.late);
                 sleep(self.settings.late).await;
             }
+            opened = passed(&holds)?;
             for hold in &holds {
                 hold.let_go()?;
             }
@@ -483,7 +498,7 @@ impl Agent {
         let mut held = None;
         if mine && self.settings.no_hold.is_none() {
             let holds = Self::close_early(&taps(new)).await?;
-            let early = holds.iter().map(Hold::sent).sum::<Result<u64>>()?;
+            let early = passed(&holds)?.sent.packets;
             println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
             held = (early == 0).then_some(holds);
             if held.is_none() {
