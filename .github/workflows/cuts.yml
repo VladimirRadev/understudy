@@ -14,7 +14,7 @@ jobs:
       - uses: actions/cache@v5
         with: {path: "~/.cargo/registry\n~/.cargo/git\ntarget", key: "zig-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}", restore-keys: "zig-${{ hashFiles('Cargo.lock') }}-\nzig-"}
       - run: rustup toolchain install stable --profile minimal -t x86_64-unknown-linux-musl --no-self-update && rustup default stable
-      - run: pipx install cargo-zigbuild && pipx inject cargo-zigbuild ziglang
+      - run: pip install --quiet --user --break-system-packages cargo-zigbuild ziglang && echo ~/.local/bin >> "$GITHUB_PATH"
       - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
       - uses: actions/upload-artifact@v6
         with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
