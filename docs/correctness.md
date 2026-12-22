@@ -106,3 +106,11 @@ server. Connections of virtax's own proxy (hosts on 80 and 443) are the proxy's,
   a cluster with one control node, and tested only there.
 - What virtax calls ready is in the pool, and the pool survives.
 - The agents' heartbeats decide when a takeover is tried, never whether it is safe.
+
+## Two failures in a row
+A server that has just come back can take a machine only after its worker has ended the machine it had before. That usually takes a
+second or two after the start. In two of twelve cuts of one campaign virtax 0.1.18 got stuck there and would have stayed so: the worker
+started the old machine from an outdated view of the cluster, the start waited for a disk, the disk for the worker's first report,
+and the report for the start. The agent notices after 30 seconds that a machine neither begins nor ends, and starts
+`virtax-worker` again, which leaves running machines alone. If the other server fails within that time, the pause is that much
+longer. Nothing is lost, because the point is in the pool.

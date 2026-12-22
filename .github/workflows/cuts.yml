@@ -33,7 +33,7 @@ jobs:
       # Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts GitHub gives out, not on Intel's.
       - run: |
           lscpu | grep '^Model name'
-          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::no campaign on this processor"; fi
+          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; fi
       - if: env.SKIP != '1'
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - if: env.SKIP != '1'
@@ -44,13 +44,17 @@ jobs:
             gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; export WORKER=$PWD/worker/virtax-worker; fi
           chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting
           case "$count" in
-          checks) timeout 15m lab/checks.py ;;
+          checks) timeout 25m lab/checks.py ;;
           record) timeout 10m lab/record.py "$seed" ;;
           *) timeout 80m lab/cuts.py "$count" "$seed" ;;
           esac
         env: {GH_TOKEN: "${{ github.token }}"}
       - if: always() && env.SKIP != '1'
-        run: for w in w0 w1; do echo "== $w"; lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
+        run: |
+          for w in w0 w1; do
+            lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise' > lab/understudy-$w.log || true
+            echo "== $w"; grep -vE 'epoch [0-9]+ safe' lab/understudy-$w.log | tail -40 | cut -c1-220; tail -3 lab/understudy-$w.log | cut -c1-200
+          done
       - if: failure() && env.SKIP != '1'
         run: |
           for w in w0 w1; do

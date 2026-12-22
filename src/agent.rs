@@ -39,6 +39,11 @@ const LOOK: Duration = Duration::from_millis(250);
 const ANSWER: Duration = Duration::from_secs(5);
 /// The longest a point may take to be safe. After that this server cannot let anything out, and another one had better try.
 const SAFE: Duration = Duration::from_secs(20);
+/// What the last opening of a hold set off, such as the next question of a client, is answered within milliseconds. The
+/// next epoch waits for a moment this long without a packet, but not longer than the second span, and takes it along.
+const GATHER: (Duration, Duration) = (Duration::from_millis(8), Duration::from_millis(25));
+/// How long this worker may take to begin or to end a machine before it counts as stuck.
+const STUCK: Duration = Duration::from_secs(30);
 
 pub struct Settings {
     pub worker: NodeName,
@@ -66,6 +71,8 @@ struct Agent {
     answered: Mutex<Option<(Instant, Instant)>>,
     /// Whether points of this worker's machines become safe.
     well: AtomicBool,
+    /// Since when this worker has not ended a machine it should have, and when it was last started again for it.
+    stuck: Mutex<(Option<Instant>, Option<Instant>)>,
 }
 
 pub async fn run(client: Client, settings: Settings) -> Result<()> {
@@ -77,6 +84,7 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
         others: Mutex::default(),
         answered: Mutex::default(),
         well: AtomicBool::new(true),
+        stuck: Mutex::default(),
     });
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, PORT)).await?;
     tokio::spawn(Arc::clone(&agent).beat(socket));
@@ -179,7 +187,9 @@ impl Agent {
                 taps.iter().try_for_each(|tap| hold::open(tap))?;
             }
         }
+        let mut ending = false;
         for machine in self.client.machines().list().label(LABEL, REPLACED).await? {
+            ending |= machine.on.as_ref() == Some(&self.settings.worker) && machine.phase != Phase::Stopped;
             let handle = self.client.machine(machine.id);
             if machine.wanted != Phase::Stopped {
                 handle.stop().force().await?;
@@ -193,7 +203,28 @@ impl Agent {
                 }
             }
         }
+        let since = {
+            let mut stuck = lock(&self.stuck);
+            stuck.0 = ending.then(|| stuck.0.unwrap_or_else(Instant::now));
+            stuck.0
+        };
+        if since.is_some_and(|since| since.elapsed() > STUCK) {
+            self.start_worker_again()?;
+        }
         Ok(())
+    }
+
+    /// Starts virtax-worker again, at most every two minutes. Its machines go on meanwhile. After a power cut virtax 0.1.18
+    /// can wait for ever: it starts a machine it had, whose disk waits for the worker's first report, which waits for that
+    /// start. The next start of the worker knows that the machine is to be ended, and reports it.
+    fn start_worker_again(&self) -> Result<()> {
+        let mut stuck = lock(&self.stuck);
+        if stuck.1.is_some_and(|last| last.elapsed() < 4 * STUCK) {
+            return Ok(());
+        }
+        stuck.1 = Some(Instant::now());
+        eprintln!("virtax-worker begins or ends no machine since {STUCK:?}; it is started again");
+        hold::run("systemctl restart virtax-worker.service")
     }
 
     /// Looks after `machine` in a task of its own, one at a time.
@@ -259,6 +290,15 @@ impl Agent {
             }
             while !holds.is_empty() && before == Some(sent()?) && rested.elapsed() < self.settings.rest {
                 sleep(Duration::from_millis(1)).await;
+            }
+            let gathering = Instant::now();
+            let mut last = (sent()?, Instant::now());
+            while !holds.is_empty() && last.1.elapsed() < GATHER.0 && gathering.elapsed() < GATHER.1 {
+                sleep(Duration::from_millis(1)).await;
+                let now = sent()?;
+                if now != last.0 {
+                    last = (now, Instant::now());
+                }
             }
             epoch += 1;
             before = Some(sent()?);
@@ -446,7 +486,7 @@ impl Agent {
     async fn succeed_as(&self, old: &Machine, new: &Machine, began: Instant, mine: bool) -> Result<Option<Vec<Hold>>> {
         let mut held = None;
         if mine && self.settings.no_hold.is_none() {
-            let holds = close_early(&taps(new)).await?;
+            let holds = self.close_early(&taps(new)).await?;
             let early = holds.iter().map(Hold::sent).sum::<Result<u64>>()?;
             println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
             held = (early == 0).then_some(holds);
@@ -478,6 +518,21 @@ impl Agent {
             }
         }
         Ok(held)
+    }
+
+    /// Closes the holds of a machine that starts here, as soon as its taps are there.
+    async fn close_early(&self, taps: &[String]) -> Result<Vec<Hold>> {
+        let began = Instant::now();
+        while !taps.iter().all(|tap| Path::new("/sys/class/net").join(tap).exists()) {
+            if began.elapsed() > STUCK {
+                self.start_worker_again()?;
+            }
+            if began.elapsed() > 3 * STUCK {
+                bail!("the machine in its place does not start here");
+            }
+            sleep(Duration::from_millis(1)).await;
+        }
+        taps.iter().map(|tap| Hold::close(tap)).collect()
     }
 
     /// Leads what is public of `old` to `new`. Answers the ports of the machine that public ports lead to.
@@ -581,18 +636,6 @@ impl Agent {
             Err(error) => Err(error).context("an old point is not removed"),
         }
     }
-}
-
-/// Closes the holds of a machine that starts here, as soon as its taps are there.
-async fn close_early(taps: &[String]) -> Result<Vec<Hold>> {
-    let began = Instant::now();
-    while !taps.iter().all(|tap| Path::new("/sys/class/net").join(tap).exists()) {
-        if began.elapsed() > Duration::from_secs(30) {
-            bail!("the machine in its place does not start here");
-        }
-        sleep(Duration::from_millis(1)).await;
-    }
-    taps.iter().map(|tap| Hold::close(tap)).collect()
 }
 
 fn nets(machine: &Machine) -> Vec<String> {

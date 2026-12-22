@@ -129,6 +129,9 @@ def main():
             on_host = subprocess.run([f"{here}/power", "on", vm], capture_output=True, text=True); assert on_host.returncode == 0, on_host.stderr
             until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
             until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
+            # It can take a machine once its worker has reported the old one ended (docs/correctness.md, "Two failures in a row").
+            back = time.time(); until(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]), 300)
+            if time.time() - back > 20: say("a slow return", server=server, seconds=round(time.time() - back))
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")

@@ -31,7 +31,7 @@ fn index(device: &str) -> Result<u32> {
     Ok(fs::read_to_string(&path).with_context(|| path)?.trim().parse()?)
 }
 
-fn run(line: &str) -> Result<()> {
+pub fn run(line: &str) -> Result<()> {
     let mut words = line.split(' ');
     let done = Command::new(words.next().unwrap_or_default()).args(words).output().with_context(|| line.to_owned())?;
     if !done.status.success() {
