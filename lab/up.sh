@@ -44,3 +44,4 @@ for v in ctl w0 w1; do ./on $v 'cat >> ~/.ssh/authorized_keys' < "$LAB/ctl.pub";
 sed -e "s/@NET@/$net/g" -e 's/@USER@/lab/' -e "s/@PUBLIC@/$net.212/" -e 's/@CARD@/net0/' -e 's/@EDGE@/net0/' cluster.toml.in > "$LAB/cluster.toml"
 ./on -p ctl "$LAB/cluster.toml" node/target.sh node/install.sh
 ./on ctl "for a in 210 211 220 221; do ssh-keyscan $net.\$a >> ~/.ssh/known_hosts 2>/dev/null; done; bash target.sh $net.210 512G && bash install.sh"
+./on -p ctl ../deploy/ingress.nft; ./on ctl "sudo nft -D public=$net.212 -f ingress.nft"

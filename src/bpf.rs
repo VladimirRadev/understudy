@@ -1,6 +1,7 @@
-//! The two packet programs of a hold, and the few calls of bpf(2) they need.
+//! The two packet programs of a hold, and the few calls of bpf(2) this program needs.
 //!
-//! They are ten and six instructions long, so they are written here as instructions: no compiler for BPF, no object file.
+//! The programs are ten and six instructions long, so they are written here as instructions: no compiler for BPF, no object
+//! file.
 
 use std::ffi::CString;
 use std::io;
@@ -16,8 +17,10 @@ const SKB_MARK: i16 = 8;
 const REDIRECT: i32 = 23;
 const TCX_NEXT: i32 = -1;
 
+const MAP_UPDATE: i32 = 2;
 const PROG_LOAD: i32 = 5;
 const OBJ_PIN: i32 = 6;
+const OBJ_GET: i32 = 7;
 const OBJ_GET_INFO: i32 = 15;
 const PROG_QUERY: i32 = 16;
 const LINK_CREATE: i32 = 28;
@@ -130,7 +133,7 @@ impl First {
         put(&mut attr, 0, path.as_ptr().cast());
         attr[2] = link.as_raw_fd().cast_unsigned();
         bpf(OBJ_PIN, &mut attr)?;
-        Ok(Self { program: id(&program)?, device })
+        Ok(Self { program: info(&program)?[1], device })
     }
 
     pub fn into_the_hold(tap: u32, near: u32, pin: &Path) -> io::Result<Self> {
@@ -154,12 +157,40 @@ impl First {
     }
 }
 
-fn id(program: &OwnedFd) -> io::Result<u32> {
+/// A map another program pinned, whose keys and values are of these sizes.
+pub struct Map<const KEY: usize, const VALUE: usize>(OwnedFd);
+
+impl<const KEY: usize, const VALUE: usize> Map<KEY, VALUE> {
+    pub fn open(pin: &str) -> io::Result<Self> {
+        let path = CString::new(pin)?;
+        let mut attr: Attr = [0; 32];
+        put(&mut attr, 0, path.as_ptr().cast());
+        // SAFETY: as in `load`.
+        let map = unsafe { OwnedFd::from_raw_fd(bpf(OBJ_GET, &mut attr)?) };
+        let info = info(&map)?;
+        if (info[2] as usize, info[3] as usize) != (KEY, VALUE) {
+            return Err(io::Error::other(format!("its keys and values are of {} and {} bytes", info[2], info[3])));
+        }
+        Ok(Self(map))
+    }
+
+    pub fn set(&self, key: &[u8; KEY], value: &[u8; VALUE]) -> io::Result<()> {
+        let mut attr: Attr = [0; 32];
+        attr[0] = self.0.as_raw_fd().cast_unsigned();
+        put(&mut attr, 2, key.as_ptr().cast());
+        put(&mut attr, 4, value.as_ptr().cast());
+        bpf(MAP_UPDATE, &mut attr).map(|_| ())
+    }
+}
+
+/// The first words of what the kernel says of a program (its type, its id) or of a map (its type, its id, the sizes of
+/// its keys and of its values).
+fn info(of: &OwnedFd) -> io::Result<[u32; 64]> {
     let mut info = [0_u32; 64];
     let mut attr: Attr = [0; 32];
-    attr[0] = program.as_raw_fd().cast_unsigned();
+    attr[0] = of.as_raw_fd().cast_unsigned();
     attr[1] = size_of_val(&info) as u32;
     put(&mut attr, 2, info.as_mut_ptr().cast());
     bpf(OBJ_GET_INFO, &mut attr)?;
-    Ok(info[1])
+    Ok(info)
 }

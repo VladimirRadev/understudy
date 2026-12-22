@@ -4,17 +4,18 @@
 use std::collections::{HashMap, HashSet};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use tokio::net::UdpSocket;
-use tokio::time::{MissedTickBehavior, interval, sleep, timeout};
+use tokio::time::{interval, sleep, timeout};
 use virtax::{
-    Client, Conflict, Device, Error, HostTarget, Machine, MachineId, Member, Missing, NodeName, Phase, Point,
-    PointState, Target,
+    Client, Conflict, Device, DiskId, Error, Health, HostTarget, Machine, MachineHandle, MachineId, Member, Missing,
+    NodeName, Phase, Point, PointState, Target,
 };
 
+use crate::flows;
 use crate::hold::{Hold, tap_name};
 
 /// The label that asks for protection: `understudy=on`. A point has its machine's labels, and so has the machine made
@@ -45,59 +46,91 @@ struct Agent {
     settings: Settings,
     /// The machines a task of this agent looks after.
     busy: Mutex<HashSet<MachineId>>,
+    /// Where the agents of the other workers are, and when each was last heard.
+    others: Mutex<HashMap<NodeName, (SocketAddr, Instant)>>,
+    /// Since when the control node has answered without a break, and when it last did.
+    answered: Mutex<Option<(Instant, Instant)>>,
 }
 
-/// Where the agent of another worker is, and when it was last heard.
-type Others = HashMap<NodeName, (SocketAddr, Instant)>;
-
 pub async fn run(client: Client, settings: Settings) -> Result<()> {
-    let agent = Arc::new(Agent { client, settings, busy: Mutex::default() });
+    let agent = Arc::new(Agent {
+        client,
+        settings,
+        busy: Mutex::default(),
+        others: Mutex::default(),
+        answered: Mutex::default(),
+    });
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, PORT)).await?;
-    let mut others = Others::new();
-    let mut beat = interval(BEAT);
-    let mut look = interval(LOOK);
-    look.set_missed_tick_behavior(MissedTickBehavior::Delay);
-    let mut byte = [0; 1];
+    tokio::spawn(Arc::clone(&agent).beat(socket));
     loop {
-        tokio::select! {
-            _ = beat.tick() => {
-                for (at, _) in others.values() {
-                    let _ = socket.send_to(&[1], at).await;
-                }
-            }
-            heard = socket.recv_from(&mut byte) => {
-                if let Ok((_, from)) = heard {
-                    for (_, last) in others.values_mut().filter(|(at, _)| *at == from) {
-                        *last = Instant::now();
-                    }
-                }
-            }
-            _ = look.tick() => match timeout(ANSWER, agent.look(&mut others)).await {
-                Ok(Ok(())) => {}
-                Ok(Err(error)) => eprintln!("the control node does not answer: {error:#}"),
-                Err(_) => eprintln!("the control node does not answer in time"),
+        let began = Instant::now();
+        let looked = timeout(ANSWER, agent.look()).await.context("no answer in time").flatten();
+        let mut answered = lock(&agent.answered);
+        match looked {
+            Ok(()) => *answered = Some((answered.map_or(began, |(since, _)| since), Instant::now())),
+            Err(error) => {
+                eprintln!("the control node: {error:#}");
+                *answered = None;
             }
         }
+        drop(answered);
+        sleep(LOOK).await;
     }
 }
 
+fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
+    of.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 impl Agent {
-    async fn look(self: &Arc<Self>, others: &mut Others) -> Result<()> {
+    /// Tells the other agents that this one is there, and hears them. An agent that the control node does not answer says
+    /// nothing: it cannot let out what its machines send, so somebody else had better take them.
+    async fn beat(self: Arc<Self>, socket: UdpSocket) {
+        let mut beat = interval(BEAT);
+        let mut byte = [0; 1];
+        loop {
+            tokio::select! {
+                _ = beat.tick() => {
+                    if lock(&self.answered).is_some_and(|(_, last)| last.elapsed() < self.settings.patience) {
+                        let all: Vec<SocketAddr> = lock(&self.others).values().map(|(at, _)| *at).collect();
+                        for at in all {
+                            let _ = socket.send_to(&[1], at).await;
+                        }
+                    }
+                }
+                heard = socket.recv_from(&mut byte) => {
+                    if let Ok((_, from)) = heard {
+                        for (_, last) in lock(&self.others).values_mut().filter(|(at, _)| *at == from) {
+                            *last = Instant::now();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Whether the agent of `worker` has been silent for longer than it may, all of which time this one was connected.
+    fn silent(&self, worker: &NodeName) -> bool {
+        let patience = self.settings.patience;
+        lock(&self.answered).is_some_and(|(since, _)| since.elapsed() > patience)
+            && lock(&self.others).get(worker).is_some_and(|(_, last)| last.elapsed() > patience)
+    }
+
+    async fn look(self: &Arc<Self>) -> Result<()> {
         for member in self.client.nodes().await?.members {
             if let Member::Worker(worker) = member
                 && worker.name != self.settings.worker
-                && !others.contains_key(&worker.name)
             {
-                others.insert(worker.name, (SocketAddr::new(worker.at.parse()?, PORT), Instant::now()));
+                let at = SocketAddr::new(worker.at.parse()?, PORT);
+                lock(&self.others).entry(worker.name).or_insert((at, Instant::now())).0 = at;
             }
         }
         for machine in self.client.machines().list().label(LABEL, "on").await? {
             let Some(on) = machine.on.clone() else { continue };
-            let silent = others.get(&on).is_some_and(|(_, last)| last.elapsed() > self.settings.patience);
             let mine = on == self.settings.worker
                 && (machine.phase, machine.wanted) == (Phase::Running, Phase::Running)
                 && machine.shape.nets().count() > 0;
-            if !(silent || mine) || !self.take(&machine.id) {
+            if !(mine || self.silent(&on)) || !self.take(&machine.id) {
                 continue;
             }
             let agent = Arc::clone(self);
@@ -121,8 +154,8 @@ impl Agent {
         Ok(())
     }
 
-    fn busy(&self) -> std::sync::MutexGuard<'_, HashSet<MachineId>> {
-        self.busy.lock().unwrap_or_else(PoisonError::into_inner)
+    fn busy(&self) -> MutexGuard<'_, HashSet<MachineId>> {
+        lock(&self.busy)
     }
 
     /// Whether no task here looked after `machine`; from now on one does.
@@ -189,10 +222,10 @@ impl Agent {
     /// Starts `old`, whose worker is silent, again on this worker from its newest safe point, and guards it.
     async fn take_over(&self, old: Machine) -> Result<()> {
         let began = Instant::now();
-        if self.newest_safe(&old).await?.is_none() {
-            bail!("its worker is silent, and it has no safe point yet");
-        }
+        let mut point = self.newest_safe(&old).await?.context("its worker is silent, and it has no safe point yet")?;
         println!("{}: its worker is silent; taking it over", old.id);
+        // Copied before the fence, so that as little as possible is left to do while its public ports lead nowhere.
+        let mut disks = self.copy_disks(&old, &point).await?;
         // The fence. From here on nothing the old machine sends is ever let out (see `guard`), and its addresses are free.
         let handle = self.client.machine(old.id.clone());
         for net in nets(&old) {
@@ -205,26 +238,35 @@ impl Agent {
             sleep(Duration::from_millis(5)).await;
         }
         // Read after the fence, so that every point an epoch was let out for is there to be found.
-        let point = self.newest_safe(&old).await?.context("its safe point is gone")?;
+        let newest = self.newest_safe(&old).await?.context("its safe point is gone")?;
+        if newest.id != point.id {
+            point = newest;
+            disks = self.copy_disks(&old, &point).await?;
+        }
         // An earlier try may have got as far as the new machine.
         let protected = self.client.machines().list().label(LABEL, "on").await?;
         let new = match protected.into_iter().find(|machine| machine.from.as_ref() == Some(&point.id)) {
             Some(new) => new,
-            None => self.start(&old, &point).await?,
+            None => self.start(&old, &point, disks).await?,
         };
         self.take(&new.id);
-        let guarded = self.succeed(&old, &new, &point, began).await;
+        let guarded = self.succeed(&old, new.clone(), &point, began).await;
         self.busy().remove(&new.id);
         guarded
     }
 
-    /// A machine that carries on from `point` with the devices `old` had: its addresses, and copies of its disks.
-    async fn start(&self, old: &Machine, point: &Point) -> Result<Machine> {
+    /// Copies of the disks `point` froze, by the names it has for them.
+    async fn copy_disks(&self, old: &Machine, point: &Point) -> Result<HashMap<String, DiskId>> {
         let mut disks = HashMap::new();
         for disk in &point.disks {
             let copy = self.client.disk(disk.disk.clone()).copy().name(format!("{}-{}", old.name, disk.name)).await?;
             disks.insert(disk.name.clone(), copy.id);
         }
+        Ok(disks)
+    }
+
+    /// A machine that carries on from `point` with the devices `old` had: its addresses, and `disks`.
+    async fn start(&self, old: &Machine, point: &Point, mut disks: HashMap<String, DiskId>) -> Result<Machine> {
         let boot = disks.remove("boot").context("its point has no boot disk")?;
         let mut making = self.client.machines().create_from_point(point.id.clone(), boot);
         making = making.name(&old.name).on(self.settings.worker.clone());
@@ -245,19 +287,36 @@ impl Agent {
         Ok(making.await?)
     }
 
-    /// Gives `new` the place of `old`: its hold before its first packet, then its public ports and hosts.
-    async fn succeed(&self, old: &Machine, new: &Machine, point: &Point, began: Instant) -> Result<()> {
-        let taps: Vec<String> = nets(new).iter().map(|net| tap_name(new.id.as_ref(), net)).collect();
-        while !taps.iter().all(|tap| Path::new("/sys/class/net").join(tap).exists()) {
-            if began.elapsed() > Duration::from_secs(30) {
-                bail!("{} does not start on this worker", new.id);
-            }
-            sleep(Duration::from_millis(1)).await;
+    /// Gives `new` the place of `old`: its public ports, its hold before its first packet, and its callers.
+    async fn succeed(&self, old: &Machine, new: Machine, point: &Point, began: Instant) -> Result<()> {
+        let (ports, holds) = tokio::try_join!(self.lead_to(old, &new), self.close_early(&new))?;
+        let early = holds.iter().map(Hold::sent).sum::<Result<u64>>()?;
+        println!(
+            "{}: carries on as {} from epoch {}, its hold closed after {} ms and {early} packets",
+            old.id,
+            new.id,
+            epoch_of(point),
+            began.elapsed().as_millis()
+        );
+        // Its worker must not start the old machine again when it comes back.
+        let handle = self.client.machine(old.id.clone());
+        handle.stop().force().await?;
+        handle.update().label(LABEL, REPLACED).await?;
+        let handle = self.client.machine(new.id.clone());
+        handle.until(Phase::Running).await?;
+        if !ports.is_empty() {
+            let callers = self.carry_callers(&handle, &new, &ports).await;
+            println!("{}: runs after {} ms; its callers: {callers:?}", new.id, began.elapsed().as_millis());
         }
-        let holds = self.close_holds(new)?;
-        let early: u64 = holds.iter().map(Hold::sent).sum::<Result<u64>>()?;
+        self.guard(new, Some(holds)).await
+    }
+
+    /// Leads what is public of `old` to `new`. Answers the ports of the machine that public ports lead to.
+    async fn lead_to(&self, old: &Machine, new: &Machine) -> Result<Vec<u16>> {
+        let mut ports = Vec::new();
         for port in self.client.ports().list().await? {
             if let Some(to) = port.to.filter(|to| to.machine == old.id) {
+                ports.push(to.port);
                 self.client.port(port.id).point(Some(Target::new(new.id.clone(), to.net, to.port))).await?;
             }
         }
@@ -266,19 +325,36 @@ impl Agent {
                 self.client.host(host.id).point(HostTarget::new(new.id.clone(), to.port)).await?;
             }
         }
-        // Its worker must not start the old machine again when it comes back.
-        let handle = self.client.machine(old.id.clone());
-        handle.stop().force().await?;
-        handle.update().label(LABEL, REPLACED).await?;
-        println!(
-            "{}: carries on as {} from epoch {} after {} ms; {early} packets went out before its hold was closed",
-            old.id,
-            new.id,
-            epoch_of(point),
-            began.elapsed().as_millis()
-        );
-        self.client.machine(new.id.clone()).until(Phase::Running).await?;
-        self.guard(new.clone(), Some(holds)).await
+        Ok(ports)
+    }
+
+    /// Closes the holds of a machine that starts here, as soon as its taps are there.
+    async fn close_early(&self, new: &Machine) -> Result<Vec<Hold>> {
+        let began = Instant::now();
+        let taps: Vec<String> = nets(new).iter().map(|net| tap_name(new.id.as_ref(), net)).collect();
+        while !taps.iter().all(|tap| Path::new("/sys/class/net").join(tap).exists()) {
+            if began.elapsed() > Duration::from_secs(30) {
+                bail!("{} does not start on this worker", new.id);
+            }
+            sleep(Duration::from_millis(1)).await;
+        }
+        self.close_holds(new)
+    }
+
+    /// Tells this worker by which ingress node the callers of `new` came in. With several, one of them: the worker learns
+    /// the right one from a caller's next packet, and until then any of them writes the public address on an answer.
+    async fn carry_callers(&self, handle: &MachineHandle, new: &Machine, ports: &[u16]) -> Result<usize> {
+        let nodes = self.client.nodes().await?;
+        let ingress = nodes.members.into_iter().find_map(|member| match member {
+            Member::Ingress(ingress) if ingress.health == Health::Alive => Some(ingress.at),
+            _ => None,
+        });
+        let ingress = ingress.context("no ingress node is alive")?.parse()?;
+        let mut callers = 0;
+        for address in new.shape.nets().filter_map(|net| net.address.as_ref()) {
+            callers += flows::carry(handle, address.parse()?, ports, ingress).await?;
+        }
+        Ok(callers)
     }
 
     /// The points taken of `machine` here, and those of the machine it carries on from: until it has a safe point of its

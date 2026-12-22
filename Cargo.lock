@@ -1246,6 +1246,7 @@ dependencies = [
  "anyhow",
  "libc",
  "tokio",
+ "tokio-stream",
  "virtax",
 ]
 

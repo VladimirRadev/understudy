@@ -1,0 +1,5 @@
+{"what": "delay, unprotected", "writes": 20234, "p50_ms": 0.41, "p99_ms": 1.49}
+{"what": "delay, protected", "writes": 39, "p50_ms": 349.0, "p99_ms": 1244.91}
+{"what": "cut", "n": 1, "server": "worker-0", "confirmed": 21275, "redis_has": 21276, "lost": 0, "connection_kept": false, "wrong": "the connection ended: TimeoutError('timed out')", "pause_s": null}
+{"what": "cut", "n": 2, "server": "worker-1", "confirmed": 21293, "redis_has": 21293, "lost": 0, "connection_kept": false, "wrong": "the connection ended: ConnectionResetError(54, 'Connection reset by peer')", "pause_s": null}
+{"what": "all", "cuts": 2, "lost_confirmed_writes": 0, "cuts_with_loss": 0, "connections_kept": 0, "pause_s_median": null, "pause_s_worst": null}

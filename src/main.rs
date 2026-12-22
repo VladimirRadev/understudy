@@ -4,6 +4,7 @@ use anyhow::{Context, Result, bail};
 
 mod agent;
 mod bpf;
+mod flows;
 mod hold;
 #[cfg(test)]
 mod model;

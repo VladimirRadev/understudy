@@ -13,10 +13,7 @@ def shell(m, line): return vx(f"machine exec {m} -- sh -c '{line}'", check=False
 def goes_on(writer, since, limit=60): return until("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > since, limit)
 
 def main():
-    tag = time.strftime("%H%M%S"); net = vj(f"network create --name checks-{tag}")["id"]
-    boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name checks-{tag} --architecture {cuts.arch}")["id"]; vx(f"disk wait {boot}")
-    m = vj(f"machine create {boot} --name checks-{tag} --memory 256M --net eth0={net} --on worker-0 --label understudy=on -- redis-server --save '' --appendonly no --protected-mode no")["id"]
-    vx(f"machine wait {m} running"); port = vj(f"port allocate ports tcp --to {m}:eth0:6379 --name checks-{tag}")["port"]
+    m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on")
     writer = Writer(port); writer.start(); until("a safe point", safe)
 
     print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
@@ -38,7 +35,9 @@ def main():
     back = until("the takeover", lambda: (lambda x: x and x["on"] == "worker-0" and x)(machine()))["id"]; took = time.time() - cut; goes_on(writer, time.time())
     check("the machine is taken over", back != new, f"seen after {took:.1f} s"); check("the client goes on over its one connection", writer.wrong is None, writer.wrong or f"{writer.confirmed} confirmed")
     check("the old machine still runs beside the new one, unheard", "1" == on("w1", "ip -br link | grep -c virtax-x || true").strip())
-    heard = on("w1", "sudo timeout 8 tcpdump -ni virtax-net-tun -c 1 'src net 10.64.0.0/10' 2>/dev/null | wc -l").strip(); check("no packet of it leaves its server", heard == "0", heard)
+    address = vj(f"machine get {back}")["shape"]["devices"][1]["address"]
+    heard = on("w1", f"sudo timeout 8 tcpdump -lni any -Q out 'src host {address}' 2>/dev/null | grep -vE 'virtax-x|us[01]' || true").strip()
+    check("no packet of it leaves its server", heard == "", heard[:300])
     on("w1", f"for c in INPUT OUTPUT; do sudo iptables -D $c {rule}; sudo iptables -D $c {beat}; done"); before = writer.confirmed
     until("the old machine is gone", lambda: on("w1", "ip -br link | grep -c virtax-x || true").strip() == "0", 90); time.sleep(5)
     check("once the cut heals, its server ends it", True); check("the client noticed nothing", writer.wrong is None and writer.confirmed > before, writer.wrong or writer.confirmed - before)

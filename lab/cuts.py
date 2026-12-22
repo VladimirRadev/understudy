@@ -54,6 +54,20 @@ def safe():  # a point of the machine that runs now is safe
     now = machine()
     return now and any(p.get("ready") and p.get("of") == now["id"] for p in vj("point list").get("points", [])) and now
 
+def start(name, labels=""):
+    """A Redis that keeps everything in memory alone, on worker-0, and its public port. Three levels of virtualization deep a
+    guest's kernel sometimes hangs before it runs anything; then another machine is made."""
+    net = vj(f"network create --name {name}")["id"]
+    boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name {name} --architecture {arch}")["id"]; vx(f"disk wait {boot}")
+    for attempt in range(5):
+        disk = vj(f"disk copy {boot} --name {name}-{attempt}")["id"]; vx(f"disk wait {disk}")
+        m = vj(f"machine create {disk} --name {name} --memory 256M --net eth0={net} --on worker-0 {labels} -- redis-server --save '' --appendonly no --protected-mode no")["id"]
+        try: until("the machine runs", lambda: vj(f"machine get {m}")["phase"] == "running", 40)
+        except RuntimeError:
+            print(f"a guest hung at boot, attempt {attempt + 1}", flush=True); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}"); continue
+        return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
+    raise RuntimeError("no guest boots")
+
 def quantiles(seconds):
     ms = sorted(s * 1e3 for s in seconds)
     return {"writes": len(ms), "p50_ms": round(ms[len(ms) // 2], 2), "p99_ms": round(ms[len(ms) * 99 // 100], 2)} if ms else {"writes": 0}
@@ -64,10 +78,7 @@ def say(what, **more):
 
 def main():
     count = int(sys.argv[1]); random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else None)
-    tag = time.strftime("%H%M%S"); net = vj(f"network create --name cuts-{tag}")["id"]
-    boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name cuts-{tag} --architecture {arch}")["id"]; vx(f"disk wait {boot}")
-    m = vj(f"machine create {boot} --name cuts-{tag} --memory 256M --net eth0={net} --on worker-0 -- redis-server --save '' --appendonly no --protected-mode no")["id"]
-    vx(f"machine wait {m} running"); port = vj(f"port allocate ports tcp --to {m}:eth0:6379 --name cuts-{tag}")["port"]
+    m, port = start("cuts-" + time.strftime("%H%M%S"))
     writer = Writer(port); writer.start(); time.sleep(10); say("delay, unprotected", **quantiles(d for _, d in writer.replies))
     vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); start = len(writer.replies); time.sleep(15)
     say("delay, protected", **quantiles(d for _, d in writer.replies[start:])); results = []
