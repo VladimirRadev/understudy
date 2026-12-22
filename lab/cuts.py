@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the power of the server that runs a protected Redis, again and again, while one client outside every server writes
 to it without a pause over one TCP connection.
-usage: cuts.py COUNT [SEED]      one JSON line per cut in cuts.jsonl, and a summary"""
+usage: cuts.py COUNT [SEED]      one JSON line for each measurement, in cuts.jsonl too"""
 import json, os, platform, random, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
@@ -55,30 +55,38 @@ def safe():  # a point of the machine that runs now is safe
     now = machine()
     return now and any(p.get("ready") and p.get("of") == now["id"] for p in vj("point list").get("points", [])) and now
 
+def quantiles(seconds):
+    ms = sorted(s * 1e3 for s in seconds)
+    return {"writes": len(ms), "p50_ms": round(ms[len(ms) // 2], 2), "p99_ms": round(ms[len(ms) * 99 // 100], 2)} if ms else {"writes": 0}
+
+def say(what, **more):
+    line = json.dumps({"what": what, **more}); print(line, flush=True)
+    with open(f"{here}/cuts.jsonl", "a") as file: file.write(line + "\n")
+
 def main():
     tag = time.strftime("%H%M%S"); net = vj(f"network create --name cuts-{tag}")["id"]
     boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name cuts-{tag} --architecture {arch}")["id"]; vx(f"disk wait {boot}")
-    m = vj(f"machine create {boot} --name cuts-{tag} --memory 256M --net eth0={net} --on worker-0 --label understudy=on -- redis-server --save '' --appendonly no --protected-mode no")["id"]
+    m = vj(f"machine create {boot} --name cuts-{tag} --memory 256M --net eth0={net} --on worker-0 -- redis-server --save '' --appendonly no --protected-mode no")["id"]
     vx(f"machine wait {m} running"); port = vj(f"port allocate ports tcp --to {m}:eth0:6379 --name cuts-{tag}")["port"]
-    writer = Writer(port); writer.start(); results = []
+    writer = Writer(port); writer.start(); time.sleep(10); say("delay, unprotected", **quantiles(d for _, d in writer.replies))
+    vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); start = len(writer.replies); time.sleep(15)
+    say("delay, protected", **quantiles(d for _, d in writer.replies[start:])); results = []
     for n in range(1, count + 1):
-        now = until("a safe point", safe); on_ = now["on"]; vm = "w" + on_[-1]
-        time.sleep(random.uniform(2, 8)); before = writer.confirmed; replies = len(writer.replies)
-        cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True)
-        def on_again(): return writer.wrong or (writer.replies[-1][0] > cut + 0.5)
-        until("the client goes on or gives up", on_again, 90)
-        seen = int(until("Redis answers", lambda: ask(port, b"GET", b"n"), 90) or 0)
-        times = [t for t, _ in writer.replies]; after = next((t for t in times if t > cut + 0.5), None)
-        last = max((t for t in times if after is None or t < after), default=cut)
-        result = {"cut": n, "server": on_, "confirmed_at_cut": before, "seen_after": seen, "lost": max(0, writer.confirmed - seen) if writer.wrong else 0,
-                  "same_connection": writer.wrong is None, "wrong": writer.wrong, "pause_s": round(after - last, 2) if after else None}
-        results.append(result); print(json.dumps(result), flush=True); open(f"{here}/cuts.jsonl", "a").write(json.dumps(result) + "\n")
-        if writer.wrong: writer = Writer(port); writer.start()
+        server = until("a safe point", safe)["on"]; vm = "w" + server[-1]; time.sleep(random.uniform(2, 10))
+        cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True); confirmed = writer.confirmed
+        # A reply that was on its way still arrives after the cut. The pause is the longest silence from then on.
+        def next_reply(): return writer.wrong or time.time() - cut > 3 and writer.replies[-1][0] > cut + 1
+        until("the client goes on or gives up", next_reply, 90); kept = writer.wrong is None
+        times = [t for t, _ in writer.replies if t > cut - 5]; pause = max((b - a for a, b in zip(times, times[1:])), default=None) if kept else None
+        now = int(until("Redis answers", lambda: ask(port, b"GET", b"n"), 90))
+        lost = max(0, writer.confirmed - now) if not kept else 0
+        results.append((lost, kept, pause)); say("cut", n=n, server=server, confirmed=confirmed, redis_has=now, lost=lost, connection_kept=kept, wrong=writer.wrong, pause_s=pause and round(pause, 2))
+        if not kept: writer = Writer(port); writer.start()
         subprocess.run([f"{here}/power", "on", vm], check=True, capture_output=True)
-        until(f"{on_} is alive", lambda: any(k.get("name") == on_ and k.get("health") == "alive" for k in vj("node list")["members"]))
-        until("the agent is back", lambda: "active" in on(vm, "systemctl is-active understudy"))
-    writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"]); delays = sorted(d for _, d in writer.replies)
-    print(json.dumps({"cuts": count, "lost_confirmed_writes": sum(r["lost"] for r in results), "cuts_with_loss": sum(r["lost"] > 0 for r in results),
-        "connections_kept": sum(r["same_connection"] for r in results), "pause_s_median": statistics.median(pauses) if pauses else None, "pause_s_worst": max(pauses, default=None),
-        "delay_ms_p50": round(delays[len(delays)//2]*1e3, 1), "delay_ms_p99": round(delays[len(delays)*99//100]*1e3, 1), "writes": len(delays)}))
+        until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
+        until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
+    writer.stopping = True; pauses = sorted(p for _, _, p in results if p)
+    say("all", cuts=count, lost_confirmed_writes=sum(l for l, _, _ in results), cuts_with_loss=sum(l > 0 for l, _, _ in results), connections_kept=sum(k for _, k, _ in results),
+        pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=round(pauses[-1], 2) if pauses else None)
+
 if __name__ == "__main__": main()

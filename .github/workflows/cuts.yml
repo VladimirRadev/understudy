@@ -4,7 +4,7 @@ name: cuts
 on:
   push:
     paths: [lab/campaigns]
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
 jobs:
   campaigns:
     runs-on: ubuntu-26.04
@@ -33,7 +33,11 @@ jobs:
       - run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - run: |
           read -r count seed setting <<< "${{ matrix.line }}"
+          if [ "${setting:-}" = STOCK=1 ]; then setting=; else
+            run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+            gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; export WORKER=$PWD/worker/virtax-worker; fi
           chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting; timeout 100m lab/cuts.py "$count" "$seed"
+        env: {GH_TOKEN: "${{ github.token }}"}
       - if: always()
         run: for w in w0 w1; do echo "== $w"; lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
       - if: failure()
