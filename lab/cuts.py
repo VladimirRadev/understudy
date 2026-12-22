@@ -49,8 +49,8 @@ class Writer(threading.Thread):
                 self.confirmed = value; self.replies.append((now, now - sent))
         except (OSError, ValueError) as error: self.wrong = f"the connection ended: {error!r}"
 
-def ask(port, *words):
-    with socket.create_connection((public, port), 30) as s:
+def ask(port, *words, wait=30):
+    with socket.create_connection((public, port), wait) as s:
         s.sendall(b"*%d\r\n" % len(words) + b"".join(b"$%d\r\n%s\r\n" % (len(w), w) for w in words)); file = s.makefile("rb"); head = file.readline()
         return b"0" if head[:3] == b"$-1" else file.readline().strip() if head[:1] == b"$" else head[1:].strip()
 

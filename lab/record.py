@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """What the video shows: 100 clients that write without a pause, each over one connection that is never made again, and one
-power cut. Every 50 ms it writes down the time, the writes confirmed so far and the connections that are still open.
+power cut. Every 50 ms it writes down the time, the writes confirmed so far and the connections that are still open. After the cut
+a new connection asks Redis again and again what it has.
 usage: record.py NAME       record-NAME.jsonl"""
-import json, selectors, socket, subprocess, sys, time
+import json, selectors, socket, subprocess, sys, threading, time
 import cuts
 from cuts import on, safe, until, vj, vx
 
@@ -11,7 +12,13 @@ def main():
     chosen = selectors.DefaultSelector(); said = b"INCR n\r\n"
     for _ in range(100):
         s = socket.create_connection((cuts.public, port), 30); s.setblocking(False); chosen.register(s, selectors.EVENT_READ); s.send(said)
-    start = time.time(); confirmed = 0; open_ = 100; highest = 0; cut = None; next_ = 0.0; went_on = None; last = start
+    has = []
+    def ask():
+        while True:
+            try: has.append(int(cuts.ask(port, b"GET", b"n", wait=1)))
+            except (OSError, ValueError): pass
+            time.sleep(0.2)
+    start = time.time(); confirmed = 0; open_ = 100; highest = 0; cut = None; next_ = 0.0; went_on = None; back = False; last = start
     with open(f"{cuts.here}/record-{name}.jsonl", "w") as file:
         def note(**what): file.write(json.dumps({"t": round(time.time() - start, 3), **what}) + "\n")
         note(machine=safe()); end = start + 120
@@ -26,8 +33,12 @@ def main():
                 last = now; key.fileobj.send(said)
             now = time.time() - start
             if now >= next_: note(confirmed=confirmed, open=open_); next_ = now + 0.05
+            while has:
+                value = has.pop(0)
+                if time.time() - last > 1 or back: note(redis=value, highest=highest)
+                if time.time() - last > 1 and not back: back = True; end = min(end, time.time() + 12)
             if cut is None and now > 12:
-                cut = time.time(); note(cut="w0"); subprocess.Popen([f"{cuts.here}/power", "cut", "w0"])
+                cut = time.time(); note(cut="w0"); subprocess.Popen([f"{cuts.here}/power", "cut", "w0"]); threading.Thread(target=ask, daemon=True).start()
         redis = int(cuts.ask(port, b"GET", b"n")); note(confirmed=confirmed, highest_confirmed=highest, redis_has=redis, open=open_, machine=safe())
         print(json.dumps({"confirmed": confirmed, "highest_confirmed": highest, "redis_has": redis, "lost": max(0, highest - redis), "open": open_, "went_on_after": went_on and round(went_on - cut, 2)}))
         for vm in "ctl", "w1": file.write(json.dumps({"log": vm, "text": on(vm, "sudo journalctl -u understudy -o short-precise --no-pager -n 40 2>/dev/null || true")}) + "\n")
