@@ -5,6 +5,8 @@ use anyhow::{Context, Result, bail};
 mod agent;
 mod bpf;
 mod hold;
+#[cfg(test)]
+mod model;
 
 const USAGE: &str = "usage: understudy agent --worker NAME [--patience MS] [--rest MS]
        understudy forget TAP
