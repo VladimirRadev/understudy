@@ -35,7 +35,7 @@ def main():
                 now = time.time()
                 if not went_on and dead(): went_on = now; note(went_on=True); end = now + 12
                 key.fileobj.send(said)
-            now = time.time() - start
+            dead(); now = time.time() - start
             if now >= next_: note(confirmed=confirmed, open=open_); next_ = now + 0.05
             while has:
                 value = has.pop(0)

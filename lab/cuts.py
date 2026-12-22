@@ -87,6 +87,19 @@ def load(port, clients, flying, seconds=10):
     for key in list(chosen.get_map().values()): key.fileobj.close()
     return round(done / seconds)
 
+def traced(m, port, name):
+    """The packets of 100 clients for a few seconds, before the cluster and inside worker-0, and how often each side sent again."""
+    def again():
+        lines = [text.split("\nTcp:")[2].split() for text in (open("/proc/net/snmp").read(), vx(f"machine exec {m} -- cat /proc/net/snmp"))]
+        return [int(line[11]) for line in lines]
+    try:
+        before = again(); caught = []
+        for tool, where in (["sudo", "timeout", "9", "tcpdump", "-ttnni", "any", f"tcp port {port}"], "client"), ([f"{here}/on", "w0", "sudo timeout 9 tcpdump -ttnni any tcp port 6379"], "worker"):
+            caught.append(subprocess.Popen(tool, stdout=open(f"{here}/packets-{name}-{where}.log", "w"), stderr=subprocess.DEVNULL))
+        time.sleep(1); load(port, 100, 1, 7); [c.wait() for c in caught]; after = again()
+        say(f"packets sent again, {name}", by_the_clients=after[0] - before[0], by_the_machine=after[1] - before[1])
+    except (OSError, IndexError, RuntimeError, subprocess.SubprocessError) as error: say(f"no trace, {name}", why=str(error)[:200])
+
 def chat(port, seconds=10):
     """One client says something ten times a second, another one listens: how old a message is when it is heard."""
     with socket.create_connection((public, port), 30) as listener, socket.create_connection((public, port), 30) as speaker:
@@ -119,7 +132,7 @@ def main():
         say(f"one client, {what}", **quantiles(d for _, d in writer.replies)); 
         for clients, flying in (100, 1), (100, 50), (1, 1000): say(f"{clients} clients with {flying} writes on their way each, {what}", writes_per_s=load(port, clients, flying)); time.sleep(3)
         say(f"chat, {what}", **chat(port))
-    measure("unprotected"); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); measure("protected")
+    measure("unprotected"); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); measure("protected"); traced(m, port, "protected")
     writer = Writer(port); writer.start(); results = []
     for n in range(1, count + 1):
         result = {"n": n, "server": None, "lost": None, "connection_kept": False, "pause_s": None}; results.append(result)
@@ -146,7 +159,7 @@ def main():
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
-            assert result.get("disk_free_gb", 9) > 3, "this computer's disk is nearly full"
+            assert result.get("disk_free_gb", 9) > 1.5, "this computer's disk is nearly full"
         except (RuntimeError, AssertionError) as error: say("the lab itself failed", why=str(error)[:200]); break
         if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])

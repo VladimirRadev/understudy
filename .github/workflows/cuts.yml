@@ -37,7 +37,9 @@ jobs:
           # The results so far are kept outside this computer, as a check of the commit, after every measurement and every cut.
           results=repos/$GITHUB_REPOSITORY/check-runs/$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="so far: ${{ matrix.line }}" -f head_sha="$GITHUB_SHA" -f status=in_progress --jq .id)
           gh api -X PATCH "$results" -f status=completed -f conclusion=neutral -f 'output[title]=started' -f "output[summary]=$(lscpu | grep '^Model name')" --jq .output.title; echo "RESULTS=$results" >> "$GITHUB_ENV"
-          # The VMs' disks grow by many GB in a long campaign: they go where there is the most room.
+          # The pool grows by many GB in a long campaign: it goes where there is the most room, and the swap file's room is added.
+          for swap in $(swapon --show=NAME --noheadings); do [ -f "$swap" ] && sudo swapoff "$swap" && sudo truncate -s 0 "$swap" && echo "swap file $swap emptied"; done || true
+          df -h / | tail -1
           room=$(df --output=avail,target / /mnt | tail -n +2 | sort -n | tail -1 | awk '{print $2}'); sudo install -d -o "$USER" "${room%/}/lab"; echo "LAB=${room%/}/lab" >> "$GITHUB_ENV"
           if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; fi
         env: {GH_TOKEN: "${{ github.token }}"}

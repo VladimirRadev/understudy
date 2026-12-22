@@ -4,11 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"; LAB=${LAB:-$PWD/state}; mkdir -p "$LAB"
 net=172.30.0; u=https://cloud-images.ubuntu.com/releases/26.04/release
-case $(uname -m) in x86_64) arch=amd64 ;; *) echo "up.sh makes its VMs on x86-64 hosts; see lab/README.md for Apple silicon" >&2; exit 1 ;; esac
+case $(uname -m) in x86_64) arch=amd64 ;; *) echo "up.sh makes its VMs on x86-64 hosts only" >&2; exit 1 ;; esac
 
 type qemu-system-x86_64 qemu-img cloud-localds jq >/dev/null 2>&1 || {
     sudo apt-get update -q >/dev/null
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils jq >/dev/null; }
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils jq tcpdump >/dev/null; }
 sudo chmod 666 /dev/kvm
 [ -f "$LAB/base.img" ] || curl -fsSLo "$LAB/base.img" $u/ubuntu-26.04-server-cloudimg-$arch.img
 curl -fsSL $u/SHA256SUMS | sed -n "s| .*server-cloudimg-$arch.img\$|  $LAB/base.img|p" | sha256sum -c --quiet
@@ -28,8 +28,8 @@ vm() { # NAME MEMORY ADDRESS...
     printf '#cloud-config\nhostname: %s\nusers:\n- name: lab\n  sudo: ALL=(ALL) NOPASSWD:ALL\n  shell: /bin/bash\n  ssh_authorized_keys: ["%s"]\nssh_pwauth: false\n' "$name" "$(cat "$LAB/key.pub")" > "$LAB/$name.user"
     printf 'version: 2\nethernets:\n  net0:\n    match: {macaddress: "52:54:00:77:00:%02x"}\n    set-name: net0\n    addresses: [%s]\n    routes: [{to: default, via: %s.1}]\n    nameservers: {addresses: [1.1.1.1, 8.8.8.8]}\n' "$n" "${list%,}" $net > "$LAB/$name.net"
     cloud-localds -N "$LAB/$name.net" "$LAB/$name.seed" "$LAB/$name.user"
-    # virtax keeps copies on a worker's own disk until less than 20 GB of it are free; below that the machines' writes wait. So
-    # these 26 GB leave it 2 GB for copies, and a worker's file here stays below 4 GB.
+    # virtax keeps copies on a worker's own disk until less than 20 GB of it are free; below that the machines' writes wait. A
+    # worker's file stays near 1 GB here. What grows is ctl's, with the pool in it: 6 GB in a quarter of an hour.
     qemu-img create -q -f qcow2 -b "$LAB/base.img" -F qcow2 "$LAB/$name.img" "$([ "$name" = ctl ] && echo 40G || echo 26G)"
     sudo ip tuntap add "tap-$name" mode tap user "$USER" 2>/dev/null || true
     sudo ip link set "tap-$name" master lab0 up
