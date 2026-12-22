@@ -129,6 +129,7 @@ fn tend(
 async fn guard(client: &Client, settings: &Settings, machine: &Machine) -> Result<()> {
     let handle = client.machine(machine.id.clone());
     let nets = nets(machine);
+    let labels = machine.labels.clone();
     let holds =
         nets.iter().map(|net| Hold::close(&hold::tap_name(machine.id.as_ref(), net))).collect::<Result<Vec<_>>>()?;
     let sent = |holds: &[Hold]| holds.iter().map(Hold::sent).sum::<Result<u64>>();
@@ -149,7 +150,8 @@ async fn guard(client: &Client, settings: &Settings, machine: &Machine) -> Resul
             hold.mark()?;
         }
         let asked = Instant::now();
-        let point = handle.capture().label(EPOCH, epoch.to_string()).await?;
+        // Labels given to a point replace the machine's, so they are all given.
+        let point = handle.capture().labels(labels.clone()).label(EPOCH, epoch.to_string()).await?;
         client.point(point.id.clone()).ready().await?;
         // First the point, then the machine, on the same control node. A machine that has its nets now had them when the
         // point became ready, so a takeover, which begins by taking the nets away, finds this point.
@@ -203,6 +205,9 @@ async fn take_over(client: &Client, settings: &Settings, machine: &Machine) -> R
     let boot = disks.remove("boot").context("its point has no boot disk")?;
     let mut making =
         client.machines().create_from_point(point.id.clone(), boot).name(&machine.name).on(settings.worker.clone());
+    for (key, value) in &machine.labels {
+        making = making.label(key, value);
+    }
     for device in &point.shape.devices {
         making = match device {
             Device::Net(net) => making.net(net.clone()),

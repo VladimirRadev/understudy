@@ -30,9 +30,9 @@ class Writer(threading.Thread):
     def __init__(self, port):
         super().__init__(daemon=True); self.port = port; self.confirmed = 0; self.replies = []; self.wrong = None; self.stopping = False
         def connected():
-            try: return socket.create_connection((public, port), 2)
+            try: return socket.create_connection((public, port), 30)
             except OSError: return None
-        self.socket = until("the first connection", connected, 60); self.socket.settimeout(45)
+        self.socket = until("the first connection", connected, 120); self.socket.settimeout(45)
     def run(self):
         file = self.socket.makefile("rb")
         try:
@@ -44,7 +44,7 @@ class Writer(threading.Thread):
         except (OSError, ValueError) as error: self.wrong = f"the connection ended: {error!r}"
 
 def ask(port, *words):
-    with socket.create_connection((public, port), 5) as s:
+    with socket.create_connection((public, port), 30) as s:
         s.sendall(b"*%d\r\n" % len(words) + b"".join(b"$%d\r\n%s\r\n" % (len(w), w) for w in words)); file = s.makefile("rb"); head = file.readline()
         return file.readline().strip() if head[:1] == b"$" else head[1:].strip()
 
@@ -58,7 +58,7 @@ def safe():  # a point of the machine that runs now is safe
 def main():
     tag = time.strftime("%H%M%S"); net = vj(f"network create --name cuts-{tag}")["id"]
     boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name cuts-{tag} --architecture {arch}")["id"]; vx(f"disk wait {boot}")
-    m = vj(f"machine create {boot} --name cuts-{tag} --memory 256M --net eth0={net} --on worker-0 --label understudy=on -- redis-server --save \"''\" --appendonly no --protected-mode no")["id"]
+    m = vj(f"machine create {boot} --name cuts-{tag} --memory 256M --net eth0={net} --on worker-0 --label understudy=on -- redis-server --save '' --appendonly no --protected-mode no")["id"]
     vx(f"machine wait {m} running"); port = vj(f"port allocate ports tcp --to {m}:eth0:6379 --name cuts-{tag}")["port"]
     writer = Writer(port); writer.start(); results = []
     for n in range(1, count + 1):
