@@ -66,9 +66,13 @@ impl Hold {
             }
         };
         fs::create_dir_all(PINS)?;
-        let one = "numtxqueues 1 numrxqueues 1 mtu 65535 addrgenmode none";
+        let one = "numtxqueues 1 numrxqueues 1 mtu 65535";
         run(&format!("ip link add {near} {one} type veth peer name {far} {one}"))?;
         run(&format!("tc qdisc add dev {near} root plug limit {ROOM}"))?;
+        for end in [&far, &near] {
+            // No address of its own: the kernel would send packets of its own through the hold.
+            run(&format!("ip link set {end} addrgenmode none"))?;
+        }
         run(&format!("ip link set {far} up"))?;
         run(&format!("ip link set {near} up"))?;
         let device = index(tap)?;
