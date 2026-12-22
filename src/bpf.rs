@@ -78,8 +78,8 @@ type Attr = [u32; 32];
 
 fn put(attr: &mut Attr, word: usize, pointer: *const c_void) {
     let bytes = (pointer as u64).to_ne_bytes();
-    for (half, at) in bytes.chunks_exact(4).zip(word..) {
-        attr[at] = u32::from_ne_bytes([half[0], half[1], half[2], half[3]]);
+    for (half, at) in bytes.as_chunks().0.iter().zip(word..) {
+        attr[at] = u32::from_ne_bytes(*half);
     }
 }
 

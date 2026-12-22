@@ -24,6 +24,7 @@ async fn main() -> Result<()> {
         worker: worker.into(),
         patience: Duration::from_millis(1500),
         rest: Duration::from_millis(5000),
+        no_hold: std::env::var_os("UNDERSTUDY_NO_HOLD").is_some(),
     };
     for flag in flags.chunks(2) {
         let [name, value] = flag else { bail!(USAGE) };

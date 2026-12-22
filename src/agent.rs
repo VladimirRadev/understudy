@@ -32,6 +32,8 @@ pub struct Settings {
     pub patience: Duration,
     /// How long a machine that sends nothing goes without a new point.
     pub rest: Duration,
+    /// For the lab alone: take points but hold nothing, to see what the hold is for.
+    pub no_hold: bool,
 }
 
 pub async fn run(client: Client, settings: Settings) -> Result<()> {
@@ -136,7 +138,7 @@ async fn guard(client: &Client, settings: &Settings, machine: &Machine) -> Resul
     let mut before = None;
     loop {
         let rested = Instant::now();
-        while before == Some(sent(&holds)?) && rested.elapsed() < settings.rest {
+        while !settings.no_hold && before == Some(sent(&holds)?) && rested.elapsed() < settings.rest {
             sleep(Duration::from_millis(1)).await;
         }
         epoch += 1;
