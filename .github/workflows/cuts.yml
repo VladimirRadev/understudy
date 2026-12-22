@@ -30,9 +30,14 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with: {name: understudy-x86_64}
-      - run: lscpu | grep -E 'Model name|^CPU\(s\)'
-      - run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
+      # On one of the processors GitHub gives out, virtax's guests hang at boot three levels of virtualization deep.
       - run: |
+          lscpu | grep '^Model name'
+          if lscpu | grep -q 9V74; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::no campaign on this processor"; fi
+      - if: env.SKIP != '1'
+        run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
+      - if: env.SKIP != '1'
+        run: |
           read -r count seed setting <<< "${{ matrix.line }}"
           if [ "${setting:-}" = STOCK=1 ]; then setting=; else
             run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
@@ -40,7 +45,7 @@ jobs:
           chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting
           if [ "$count" = checks ]; then timeout 30m lab/checks.py; else timeout 100m lab/cuts.py "$count" "$seed"; fi
         env: {GH_TOKEN: "${{ github.token }}"}
-      - if: always()
+      - if: always() && env.SKIP != '1'
         run: for w in w0 w1; do echo "== $w"; lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done
       - if: failure()
         run: for w in w0 w1; do lab/on $w 'sudo journalctl -u virtax-worker -n 400 --no-pager -o cat | grep -E "WARN|ERROR" | tail -20 | cut -c1-400; ip -br link | grep -E "virtax-x|us[01]"; for d in $(ls /sys/class/net | grep ^us[01]-); do tc -s qdisc show dev $d; done' || true; done
