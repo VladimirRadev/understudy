@@ -3,7 +3,7 @@
 # and the workers w0 and w1. Needs root through sudo, 7 GB of memory and 15 GB of disk. State goes to $LAB (./state).
 set -euo pipefail
 cd "$(dirname "$0")"; LAB=${LAB:-$PWD/state}; mkdir -p "$LAB"
-net=10.77.0; u=https://cloud-images.ubuntu.com/releases/26.04/release
+net=172.30.0; u=https://cloud-images.ubuntu.com/releases/26.04/release
 case $(uname -m) in x86_64) arch=amd64 ;; *) echo "up.sh makes its VMs on x86-64 hosts; see lab/README.md for Apple silicon" >&2; exit 1 ;; esac
 
 type qemu-system-x86_64 qemu-img cloud-localds jq >/dev/null 2>&1 || {

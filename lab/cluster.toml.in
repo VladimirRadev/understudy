@@ -1,7 +1,7 @@
 # The lab: one server with the control node, the ingress node and the storage target, and two workers.
 [cluster]
 name_servers = ["1.1.1.1", "8.8.8.8"]
-dead_after = 3
+dead_after = 12
 raise_after = 0
 
 [release]

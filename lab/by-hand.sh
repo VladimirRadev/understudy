@@ -3,7 +3,7 @@
 # the worker's power cut, and a machine made from the point on the other worker with the same address.
 set -euo pipefail
 cd "$(dirname "$0")"
-[ "$(uname)" = Darwin ] && { public=192.168.64.212 api=192.168.104.210 arch=arm64; } || { public=10.77.0.212 api=10.77.0.210 arch=x86-64; }
+[ "$(uname)" = Darwin ] && { public=192.168.64.212 api=192.168.104.210 arch=arm64; } || { public=172.30.0.212 api=172.30.0.210 arch=x86-64; }
 vx() { ./on ctl "VIRTAX_API=$api VIRTAX_API_KEY=\$(cat ~/lab/.virtax-state/api-key) vx $*"; }
 id() { jq -r .id; }; ms() { echo $(($(date +%s%N) / 1000000)); }; say() { printf '%s  %s\n' "$(date +%T.%3N)" "$*"; }
 tag=$(date +%H%M%S)

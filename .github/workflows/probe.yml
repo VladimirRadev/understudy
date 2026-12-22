@@ -13,6 +13,6 @@ jobs:
       - run: lab/by-hand.sh
       - if: failure()
         run: |
-          lab/on ctl 'cd lab; export VIRTAX_API=10.77.0.210 VIRTAX_API_KEY=$(cat .virtax-state/api-key); vx node list; vx machine list; vx point list; sudo journalctl -u virtax-control -n 30 --no-pager -o cat | cut -c1-300' || true
+          lab/on ctl 'cd lab; export VIRTAX_API=172.30.0.210 VIRTAX_API_KEY=$(cat .virtax-state/api-key); vx node list; vx machine list; vx point list; sudo journalctl -u virtax-control -n 30 --no-pager -o cat | cut -c1-300' || true
           for w in w0 w1; do lab/on $w 'sudo journalctl -u virtax-worker -u virtax-storage -n 60 --no-pager -o cat | cut -c1-300' || true; done
           cat /tmp/hand-*.out || true
