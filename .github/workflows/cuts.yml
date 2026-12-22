@@ -46,7 +46,7 @@ jobs:
           case "$count" in
           checks) timeout 25m lab/checks.py ;;
           record) timeout 10m lab/record.py "$seed" ;;
-          *) timeout 80m lab/cuts.py "$count" "$seed" ;;
+          *) timeout 105m lab/cuts.py "$count" "$seed" ;;
           esac
         env: {GH_TOKEN: "${{ github.token }}"}
       - if: always() && env.SKIP != '1'
