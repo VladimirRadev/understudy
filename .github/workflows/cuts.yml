@@ -33,7 +33,9 @@ jobs:
         with: {name: understudy-x86_64}
       # Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts GitHub gives out, not on Intel's.
       - run: |
-          lscpu | grep '^Model name'
+          lscpu | grep '^Model name'; df -h / /mnt
+          # The VMs' disks grow by many GB in a long campaign: they go where there is the most room.
+          room=$(df --output=avail,target / /mnt | tail -n +2 | sort -n | tail -1 | awk '{print $2}'); sudo install -d -o "$USER" "${room%/}/lab"; echo "LAB=${room%/}/lab" >> "$GITHUB_ENV"
           if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; fi
       - if: env.SKIP != '1'
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
@@ -41,6 +43,7 @@ jobs:
         run: |
           run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; chmod +x understudy; failed=0
+          while sleep 120; do echo "-- disk: $(df -h --output=avail "$LAB" | tail -1) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
           while read -r count seed setting; do
             export WORKER=$PWD/worker/virtax-worker; [ "${setting:-}" = STOCK=1 ] && WORKER= setting=
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
