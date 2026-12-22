@@ -198,9 +198,7 @@ impl Agent {
             if machine.wanted != Phase::Stopped {
                 handle.stop().force().await?;
             } else if machine.phase == Phase::Stopped {
-                // Its worker is back and has ended it. virtax would take it away earlier, from a worker it calls dead. But a
-                // worker that comes back to nothing has nothing to report, and virtax 0.1.18 then waits for that report
-                // before it opens another disk there. Its disks stay: what it wrote after its last point is on them alone.
+                // Its worker is back and has ended it. Its disks stay: what it wrote after its last point is on them alone.
                 // A point of it that is left is some machine's last resort or nobody's.
                 for point in self.client.points().list().of(handle.id().clone()).await? {
                     let needed = protected

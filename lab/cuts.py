@@ -140,7 +140,9 @@ def main():
             until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
             until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
             back = time.time(); stood = returned(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]))
-            if stood: say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back))
+            if stood:  # the client feels it too: without the control node nothing is let go
+                time.sleep(3); times = [t for t, _ in writer.replies if t > back - 5]; results[-1]["control_restart_pause_s"] = round(max((b - a for a, b in zip(times, times[1:])), default=0), 2)
+                say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back), longest_silence_s=results[-1]["control_restart_pause_s"])
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
@@ -149,7 +151,8 @@ def main():
         if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
     say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
-        failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None)
+        failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None,
+        control_restarts=sum("control_restart_pause_s" in r for r in results), their_pauses_s=[r["control_restart_pause_s"] for r in results if "control_restart_pause_s" in r])
     sys.exit(any(r["lost"] != 0 or "failed" in r for r in results) or len(results) < count)
 
 if __name__ == "__main__": main()
