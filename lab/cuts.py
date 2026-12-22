@@ -31,7 +31,7 @@ class Writer(threading.Thread):
         def connected():
             try: return socket.create_connection((public, port), 2)
             except OSError: return None
-        self.socket = until("the first connection", connected, 60); self.socket.settimeout(45); self.name_ = self.socket.getsockname()
+        self.socket = until("the first connection", connected, 60); self.socket.settimeout(45)
     def run(self):
         file = self.socket.makefile("rb")
         try:
@@ -44,15 +44,13 @@ class Writer(threading.Thread):
 
 def ask(port, *words):
     with socket.create_connection((public, port), 5) as s:
-        s.settimeout(5); s.sendall(b"*%d\r\n" % len(words) + b"".join(b"$%d\r\n%s\r\n" % (len(w), w) for w in words)); return s.makefile("rb").readline() and s and None if False else _bulk(s)
-def _bulk(s):
-    f = s.makefile("rb"); head = f.readline()
-    return f.readline().strip() if head[:1] == b"$" else head[1:].strip()
+        s.sendall(b"*%d\r\n" % len(words) + b"".join(b"$%d\r\n%s\r\n" % (len(w), w) for w in words)); file = s.makefile("rb"); head = file.readline()
+        return file.readline().strip() if head[:1] == b"$" else head[1:].strip()
 
 def machine():
     found = [m for m in vj("machine list --label understudy=on").get("machines", []) if m.get("phase") == "running"]
     return found[0] if len(found) == 1 else None
-def safe(name):  # a point of the machine that runs now is safe
+def safe():  # a point of the machine that runs now is safe
     now = machine()
     return now and any(p.get("ready") and p.get("of") == now["id"] for p in vj("point list").get("points", [])) and now
 
@@ -63,10 +61,9 @@ def main():
     vx(f"machine wait {m} running"); port = vj(f"port allocate ports tcp --to {m}:eth0:6379 --name cuts-{tag}")["port"]
     writer = Writer(port); writer.start(); results = []
     for n in range(1, count + 1):
-        now = until("a safe point", lambda: safe(tag)); on_ = now["on"]; vm = "w" + on_[-1]
+        now = until("a safe point", safe); on_ = now["on"]; vm = "w" + on_[-1]
         time.sleep(random.uniform(2, 8)); before = writer.confirmed; replies = len(writer.replies)
         cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True)
-        settled = writer.replies[-1][0]
         def on_again(): return writer.wrong or (writer.replies[-1][0] > cut + 0.5)
         until("the client goes on or gives up", on_again, 90)
         seen = int(until("Redis answers", lambda: ask(port, b"GET", b"n"), 90) or 0)
