@@ -6,7 +6,7 @@ cd "$(dirname "$0")"; LAB=${LAB:-$PWD/state}; mkdir -p "$LAB"
 net=10.77.0; u=https://cloud-images.ubuntu.com/releases/26.04/release
 case $(uname -m) in x86_64) arch=amd64 ;; *) echo "up.sh makes its VMs on x86-64 hosts; see lab/README.md for Apple silicon" >&2; exit 1 ;; esac
 
-command -v qemu-system-x86_64 cloud-localds jq >/dev/null || {
+type qemu-system-x86_64 qemu-img cloud-localds jq >/dev/null 2>&1 || {
     sudo apt-get update -q >/dev/null
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils jq >/dev/null; }
 sudo chmod 666 /dev/kvm
