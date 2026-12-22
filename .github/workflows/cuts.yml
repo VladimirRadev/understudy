@@ -52,7 +52,8 @@ jobs:
       - if: always() && env.SKIP != '1'
         run: |
           for w in w0 w1; do
-            lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise' > lab/understudy-$w.log || true
+            lab/on $w 'sudo journalctl -u understudy --no-pager -o short-unix' > lab/understudy-$w.log || true
+            lab/on $w 'sudo journalctl -u virtax-storage --no-pager -o short-unix | grep "layer of memory is whole" | sed "s/\x1b\[[0-9;]*m//g" | grep -oE "^[0-9.]+|bytes=[0-9]+|took_[a-z_]*=[0-9]+" | paste -sd " " | sed "s/ \([0-9]*\.[0-9]*\)/\n\1/g"' > lab/memory-$w.log || true
             echo "== $w"; grep -vE 'epoch [0-9]+ safe' lab/understudy-$w.log | tail -40 | cut -c1-220; tail -3 lab/understudy-$w.log | cut -c1-200
           done
       - if: failure() && env.SKIP != '1'

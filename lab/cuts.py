@@ -68,15 +68,15 @@ def start(name, labels=""):
         return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
     raise RuntimeError("no guest boots")
 
-def load(port, clients=100, seconds=10):
-    """Many clients at once, each of which writes, waits for its answer and writes again: confirmed writes a second."""
+def load(port, clients, flying, seconds=10):
+    """Confirmed writes a second of `clients` that each always have `flying` writes on their way."""
     chosen = selectors.DefaultSelector(); done = 0
     for n in range(clients):
-        s = socket.create_connection((public, port), 30); s.setblocking(False); chosen.register(s, selectors.EVENT_READ, n); s.send(b"INCR load%d\r\n" % n)
+        s = socket.create_connection((public, port), 30); s.sendall(b"INCR load%d\r\n" % n * flying); chosen.register(s, selectors.EVENT_READ, n)
     end = time.time() + seconds
     while time.time() < end:
         for key, _ in chosen.select(1):
-            done += key.fileobj.recv(4096).count(b"\r\n"); key.fileobj.send(b"INCR load%d\r\n" % key.data)
+            got = key.fileobj.recv(65536).count(b"\n"); done += got; key.fileobj.sendall(b"INCR load%d\r\n" % key.data * got)
     for key in list(chosen.get_map().values()): key.fileobj.close()
     return round(done / seconds)
 
@@ -101,7 +101,7 @@ def quantiles(seconds):
     return {"writes": len(ms), "p50_ms": round(ms[len(ms) // 2], 2), "p99_ms": round(ms[len(ms) * 99 // 100], 2)} if ms else {"writes": 0}
 
 def say(what, **more):
-    line = json.dumps({"what": what, **more}); print(line, flush=True)
+    line = json.dumps({"at": round(time.time(), 1), "what": what, **more}); print(line, flush=True)
     with open(f"{here}/cuts.jsonl", "a") as file: file.write(line + "\n")
 
 def main():
@@ -109,7 +109,9 @@ def main():
     m, port = start("cuts-" + time.strftime("%H%M%S"))
     def measure(what):
         writer = Writer(port); writer.start(); time.sleep(12); writer.stopping = True; time.sleep(3)
-        say(f"one client, {what}", **quantiles(d for _, d in writer.replies)); say(f"100 clients, {what}", writes_per_s=load(port)); say(f"chat, {what}", **chat(port))
+        say(f"one client, {what}", **quantiles(d for _, d in writer.replies)); 
+        for clients, flying in (100, 1), (100, 50), (1, 1000): say(f"{clients} clients with {flying} writes on their way each, {what}", writes_per_s=load(port, clients, flying)); time.sleep(3)
+        say(f"chat, {what}", **chat(port))
     measure("unprotected"); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); measure("protected")
     writer = Writer(port); writer.start(); results = []
     for n in range(1, count + 1):
