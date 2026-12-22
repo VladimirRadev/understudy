@@ -1,3 +1,3 @@
 # COUNT SEED, "speed NAME", "protected NAME", "checks 0" or "record NAME", each with a [SETTING]; several in one job with ";" between them
-# 23 Dec: does it help to wait for the answer? The spans before, the new ones, and longer ones.
-protected old UNDERSTUDY_GATHER=0,8,25; protected new; protected longer UNDERSTUDY_GATHER=250,20,200
+# 23 Dec: all checks on the version that is handed in
+checks 0

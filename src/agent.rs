@@ -43,7 +43,7 @@ const SAFE: Duration = Duration::from_secs(20);
 /// machine held still for its point just as it begins to answer would make the client wait for one epoch more. So the
 /// epoch waits for the answer to begin, at most the first span, and then for a moment as long as the second one without
 /// a packet, at most the third.
-pub const GATHER: [u64; 3] = [250, 10, 100];
+const GATHER: [Duration; 3] = [Duration::from_millis(250), Duration::from_millis(10), Duration::from_millis(100)];
 /// How long this worker may take to begin or to end a machine before it counts as stuck.
 const STUCK: Duration = Duration::from_secs(30);
 /// What was wrong each time that happened (docs/correctness.md, "Two failures in a row").
@@ -61,8 +61,6 @@ pub struct Settings {
     /// For the lab alone: wait this long between the last look at the machine and the opening of the hold, the moment in
     /// which a cut is nastiest.
     pub late: Duration,
-    /// For the lab alone: other spans than `GATHER`.
-    pub gather: [u64; 3],
 }
 
 struct Agent {
@@ -283,7 +281,7 @@ impl Agent {
                 taps.iter().map(|tap| Hold::close(tap)).collect::<Result<_>>()?
             }
         };
-        let [think, quiet, longest] = self.settings.gather.map(Duration::from_millis);
+        let [think, quiet, longest] = GATHER;
         let mut opened = passed(&holds)?;
         let mut points = self.points_of(&machine).await?;
         let mut epoch = points.iter().map(epoch_of).max().unwrap_or(0);

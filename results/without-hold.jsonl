@@ -1,0 +1,14 @@
+{"at": 1797976068.2, "what": "one client, unprotected", "writes": 5095, "p50_ms": 1.58, "p99_ms": 9.28}
+{"at": 1797976078.5, "what": "100 clients with 1 writes on their way each, unprotected", "writes_per_s": 6150}
+{"at": 1797976091.9, "what": "100 clients with 50 writes on their way each, unprotected", "writes_per_s": 149700}
+{"at": 1797976104.9, "what": "1 clients with 1000 writes on their way each, unprotected", "writes_per_s": 160742}
+{"at": 1797976120.9, "what": "chat, unprotected", "writes": 100, "p50_ms": 3.94, "p99_ms": 14.41}
+{"at": 1797976141.1, "what": "one client, protected", "writes": 3229, "p50_ms": 1.61, "p99_ms": 12.97}
+{"at": 1797976151.9, "what": "100 clients with 1 writes on their way each, protected", "writes_per_s": 1900}
+{"at": 1797976165.5, "what": "100 clients with 50 writes on their way each, protected", "writes_per_s": 47940}
+{"at": 1797976178.5, "what": "1 clients with 1000 writes on their way each, protected", "writes_per_s": 46646}
+{"at": 1797976194.6, "what": "chat, protected", "writes": 100, "p50_ms": 11.04, "p99_ms": 571.52}
+{"at": 1797976203.2, "what": "cut", "n": 1, "server": "worker-0", "lost": 360, "connection_kept": false, "pause_s": null, "disk_free_gb": 4.9, "confirmed": 9312, "wrong": "the connection ended: ConnectionResetError(104, 'Connection reset by peer')", "redis_has": 8952}
+{"at": 1797976240.3, "what": "cut", "n": 2, "server": "worker-1", "lost": 109, "connection_kept": false, "pause_s": null, "disk_free_gb": 4.8, "confirmed": 10571, "wrong": "the connection ended: ConnectionResetError(104, 'Connection reset by peer')", "redis_has": 10462}
+{"at": 1797976278.5, "what": "cut", "n": 3, "server": "worker-0", "lost": 384, "connection_kept": false, "pause_s": null, "disk_free_gb": 4.5, "confirmed": 11317, "wrong": "the connection ended: ConnectionResetError(104, 'Connection reset by peer')", "redis_has": 10933}
+{"at": 1797976304.1, "what": "all", "cuts": 3, "lost_confirmed_writes": 853, "cuts_with_loss": 3, "connections_kept": 0, "failed": 0, "pause_s_median": null, "pause_s_worst": null}

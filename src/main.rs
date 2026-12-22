@@ -29,12 +29,6 @@ async fn main() -> Result<()> {
         rest: Duration::from_millis(5000),
         no_hold: lab("UNDERSTUDY_NO_HOLD"),
         late: lab("UNDERSTUDY_LATE").unwrap_or_default(),
-        gather: std::env::var("UNDERSTUDY_GATHER")
-            .ok()
-            .and_then(|spans| {
-                spans.split(',').map(|span| span.parse().ok()).collect::<Option<Vec<_>>>()?.try_into().ok()
-            })
-            .unwrap_or(agent::GATHER),
     };
     for flag in flags.chunks(2) {
         let [name, value] = flag else { bail!(USAGE) };

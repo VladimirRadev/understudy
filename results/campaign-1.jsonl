@@ -1,0 +1,18 @@
+{"what": "one client, unprotected", "writes": 5296, "p50_ms": 1.41, "p99_ms": 9.33}
+{"what": "100 clients, unprotected", "writes_per_s": 5758}
+{"what": "chat, unprotected", "writes": 100, "p50_ms": 3.92, "p99_ms": 10.35}
+{"what": "one client, protected", "writes": 11, "p50_ms": 1178.25, "p99_ms": 1646.72}
+{"what": "100 clients, protected", "writes_per_s": 28}
+{"what": "chat, protected", "writes": 96, "p50_ms": 3714.96, "p99_ms": 5548.94}
+{"what": "cut", "n": 1, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 5.87, "confirmed": 5308, "wrong": null, "redis_has": 5310}
+{"what": "cut", "n": 2, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 5.02, "confirmed": 5327, "wrong": null, "redis_has": 5330}
+{"what": "cut", "n": 3, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 17.56, "confirmed": 5347, "wrong": null, "redis_has": 5350}
+{"what": "cut", "n": 4, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 5.05, "confirmed": 5371, "wrong": null, "redis_has": 5373}
+{"what": "cut", "n": 5, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 8.97, "confirmed": 5391, "wrong": null, "redis_has": 5394}
+{"what": "cut", "n": 6, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 5.42, "confirmed": 5409, "wrong": null, "redis_has": 5412}
+{"what": "cut", "n": 7, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 10.5, "confirmed": 5427, "wrong": null, "redis_has": 5430}
+{"what": "cut", "n": 8, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 7.76, "confirmed": 5446, "wrong": null, "redis_has": 5449}
+{"what": "cut", "n": 9, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 6.67, "confirmed": 5468, "wrong": null, "redis_has": 5471}
+{"what": "cut", "n": 10, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 7.24, "confirmed": 5488, "wrong": null, "redis_has": 5491}
+{"what": "cut", "n": 11, "server": "worker-0", "lost": null, "connection_kept": false, "pause_s": null, "confirmed": 5506, "wrong": "the connection ended: TimeoutError('timed out')", "failed": "timed out"}
+{"what": "cut", "n": 12, "server": "worker-0", "lost": null, "connection_kept": false, "pause_s": null, "confirmed": 7, "wrong": "the connection ended: TimeoutError('timed out')", "failed": "timed out"}

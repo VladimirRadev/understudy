@@ -1,0 +1,18 @@
+{"at": 1797978830.2, "what": "one client, protected, old", "writes": 10, "p50_ms": 1245.09, "p99_ms": 1885.42}
+{"at": 1797978841.3, "what": "100 clients with 1 writes on their way each, protected, old", "writes_per_s": 7}
+{"at": 1797978855.9, "what": "100 clients with 50 writes on their way each, protected, old", "writes_per_s": 465}
+{"at": 1797978869.8, "what": "1 clients with 1000 writes on their way each, protected, old", "writes_per_s": 338}
+{"at": 1797978888.4, "what": "chat, protected, old", "writes": 100, "p50_ms": 3200.55, "p99_ms": 5262.42}
+{"at": 1797978905.7, "what": "packets sent again, old", "by_the_clients": 101, "by_the_machine": 49}
+{"at": 1797978950.1, "what": "one client, protected, new", "writes": 14, "p50_ms": 712.27, "p99_ms": 1717.9}
+{"at": 1797978961.8, "what": "100 clients with 1 writes on their way each, protected, new", "writes_per_s": 14}
+{"at": 1797978977.0, "what": "100 clients with 50 writes on their way each, protected, new", "writes_per_s": 850}
+{"at": 1797978991.3, "what": "1 clients with 1000 writes on their way each, protected, new", "writes_per_s": 828}
+{"at": 1797979009.8, "what": "chat, protected, new", "writes": 100, "p50_ms": 1112.61, "p99_ms": 2183.24}
+{"at": 1797979026.3, "what": "packets sent again, new", "by_the_clients": 1, "by_the_machine": 0}
+{"at": 1797979071.4, "what": "one client, protected, longer", "writes": 12, "p50_ms": 785.99, "p99_ms": 1947.82}
+{"at": 1797979081.9, "what": "100 clients with 1 writes on their way each, protected, longer", "writes_per_s": 18}
+{"at": 1797979096.4, "what": "100 clients with 50 writes on their way each, protected, longer", "writes_per_s": 750}
+{"at": 1797979110.6, "what": "1 clients with 1000 writes on their way each, protected, longer", "writes_per_s": 600}
+{"at": 1797979128.6, "what": "chat, protected, longer", "writes": 100, "p50_ms": 1150.05, "p99_ms": 1601.58}
+{"at": 1797979146.7, "what": "packets sent again, longer", "by_the_clients": 85, "by_the_machine": 0}
