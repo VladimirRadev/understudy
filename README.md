@@ -11,11 +11,29 @@ every worker that takes them over instead. Nothing changes inside the machine.
 vx machine update "$M" --label understudy=on     # that is all: the machine is protected (name its other labels too)
 ```
 
-<!-- NUMBERS: filled from lab/cuts.jsonl of the campaigns, never by hand from memory -->
+## What it costs, and what it is for
+
+<!-- NUMBERS: from results/, never by hand from memory -->
+
+**Every answer waits for a point.** [DELAY]
+
+**Every point takes room in the pool for good.** For each point virtax adds a layer to each disk of the machine. It never merges
+the layers of a disk, and each keeps at least one place of 64 MiB in the pool until the disk is removed. At about [RATE] points a
+minute, which is what a busy machine gets here, a pool of 512 GiB is full after about [HOURS] (calculated: 8,192 places). An idle
+machine gets a point every 5 seconds, which makes about 11 hours. What would solve this is merging disk layers inside virtax, as it
+merges those of memory. An agent cannot do it from outside.
+
+So today Understudy is for **a short protection in a risky time**: a host's update, work on its power or network, a job of an hour
+that cannot be repeated. Put the label on before and take it off after. It is not for a machine that runs for weeks.
+
+It suits programs that keep something in memory that must not be lost and that talk to people or to many clients at once: chat and
+game servers, agents' sandboxes and long sessions, stores and queues in memory, a worker that reports a job when it is done. It does
+not suit programs that go back and forth many times for one result, such as a database client that asks a hundred small questions in
+a row, or anything that counts in microseconds.
 
 ## How it works
 
-A protected machine is captured as a virtax **point** several times a second. What it sends is held on its own server
+A protected machine is captured as a virtax **point** again and again, about [RATE] times a minute here. What it sends is held on its own server
 until the point that covers it is safe in the pool. So whatever the outside has seen, another server can continue from.
 
 ```text
@@ -60,15 +78,6 @@ running copies to checkpoint less often. New here:
 - the release rule and its counterexamples are checked exhaustively.
 
 Everything in this repository was written during the hackathon (22 December 2026 on).
-
-## What it costs, and for what it is worth it
-
-Every answer waits for a point, so protection adds that wait to each round trip. It does not divide the throughput by it: the
-answers of all clients that wait leave together. So it fits programs that hold something in memory that must not be lost and
-that talk to people or to many clients at once: chat and game servers, agents' sandboxes and long sessions, in-memory stores
-and queues, control programs, a worker that reports a job when it is done. It does not fit programs that go back and forth many
-times for one result, such as a database client that asks a hundred small questions in a row, or anything that counts in
-microseconds.
 
 ## Limits
 
