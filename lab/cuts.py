@@ -5,7 +5,6 @@ usage: cuts.py COUNT [SEED]      one JSON line for each measurement, in cuts.jso
 import json, os, platform, random, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
-count = int(sys.argv[1]); random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else None)
 
 def on(vm, line, check=True):
     done = subprocess.run([f"{here}/on", vm, line], capture_output=True, text=True, timeout=180)
@@ -64,6 +63,7 @@ def say(what, **more):
     with open(f"{here}/cuts.jsonl", "a") as file: file.write(line + "\n")
 
 def main():
+    count = int(sys.argv[1]); random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else None)
     tag = time.strftime("%H%M%S"); net = vj(f"network create --name cuts-{tag}")["id"]
     boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name cuts-{tag} --architecture {arch}")["id"]; vx(f"disk wait {boot}")
     m = vj(f"machine create {boot} --name cuts-{tag} --memory 256M --net eth0={net} --on worker-0 -- redis-server --save '' --appendonly no --protected-mode no")["id"]
