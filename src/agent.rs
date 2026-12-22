@@ -39,6 +39,9 @@ pub struct Settings {
     pub rest: Duration,
     /// For the lab alone: hold nothing and take a point this often, to see what the hold is for.
     pub no_hold: Option<Duration>,
+    /// For the lab alone: wait this long between the last look at the machine and the opening of the hold, the moment in
+    /// which a cut is nastiest.
+    pub late: Duration,
 }
 
 struct Agent {
@@ -65,15 +68,10 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
     loop {
         let began = Instant::now();
         let looked = timeout(ANSWER, agent.look()).await.context("no answer in time").flatten();
-        let mut answered = lock(&agent.answered);
-        match looked {
-            Ok(()) => *answered = Some((answered.map_or(began, |(since, _)| since), Instant::now())),
-            Err(error) => {
-                eprintln!("the control node: {error:#}");
-                *answered = None;
-            }
+        if let Err(error) = &looked {
+            eprintln!("the control node: {error:#}");
         }
-        drop(answered);
+        agent.note(looked.is_ok(), began);
         sleep(LOOK).await;
     }
 }
@@ -107,6 +105,12 @@ impl Agent {
                 }
             }
         }
+    }
+
+    /// Notes whether the control node answered a look that `began` then.
+    fn note(&self, answered: bool, began: Instant) {
+        let mut noted = lock(&self.answered);
+        *noted = answered.then(|| (noted.map_or(began, |(since, _)| since), Instant::now()));
     }
 
     /// Whether the agent of `worker` has been silent for longer than it may, all of which time this one was connected.
@@ -211,6 +215,10 @@ impl Agent {
             let now = handle.get().await?;
             if self::nets(&now) != nets || now.on.as_ref() != Some(&self.settings.worker) {
                 bail!("another worker has its place; what it sent after epoch {} is never let out", epoch - 1);
+            }
+            if !self.settings.late.is_zero() {
+                println!("{}: epoch {epoch} confirmed, let out in {:?}", machine.id, self.settings.late);
+                sleep(self.settings.late).await;
             }
             for hold in &holds {
                 hold.let_go()?;

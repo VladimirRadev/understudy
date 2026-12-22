@@ -25,9 +25,10 @@ async fn main() -> Result<()> {
     };
     let mut settings = agent::Settings {
         worker: worker.into(),
-        patience: Duration::from_millis(1500),
+        patience: Duration::from_millis(1000),
         rest: Duration::from_millis(5000),
-        no_hold: std::env::var("UNDERSTUDY_NO_HOLD").ok().and_then(|ms| ms.parse().ok()).map(Duration::from_millis),
+        no_hold: lab("UNDERSTUDY_NO_HOLD"),
+        late: lab("UNDERSTUDY_LATE").unwrap_or_default(),
     };
     for flag in flags.chunks(2) {
         let [name, value] = flag else { bail!(USAGE) };
@@ -39,4 +40,9 @@ async fn main() -> Result<()> {
         }
     }
     agent::run(virtax::Client::from_env().await?, settings).await
+}
+
+/// A setting of the lab's tests, in milliseconds.
+fn lab(name: &str) -> Option<Duration> {
+    std::env::var(name).ok()?.parse().ok().map(Duration::from_millis)
 }

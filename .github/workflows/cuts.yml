@@ -43,7 +43,7 @@ jobs:
             run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
             gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; export WORKER=$PWD/worker/virtax-worker; fi
           chmod +x understudy; lab/deploy.sh "$PWD/understudy" $setting
-          if [ "$count" = checks ]; then timeout 30m lab/checks.py; else timeout 100m lab/cuts.py "$count" "$seed"; fi
+          if [ "$count" = checks ]; then timeout 15m lab/checks.py; else timeout 80m lab/cuts.py "$count" "$seed"; fi
         env: {GH_TOKEN: "${{ github.token }}"}
       - if: always() && env.SKIP != '1'
         run: for w in w0 w1; do echo "== $w"; lab/on $w 'sudo journalctl -u understudy --no-pager -o short-precise | tail -60 | cut -c1-220' || true; done

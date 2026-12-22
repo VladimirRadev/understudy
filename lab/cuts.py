@@ -2,7 +2,7 @@
 """Cuts the power of the server that runs a protected Redis, again and again, while one client outside every server writes
 to it without a pause over one TCP connection.
 usage: cuts.py COUNT [SEED]      one JSON line for each measurement, in cuts.jsonl too"""
-import json, os, platform, random, socket, statistics, subprocess, sys, threading, time
+import json, os, platform, random, selectors, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
 
@@ -68,6 +68,34 @@ def start(name, labels=""):
         return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
     raise RuntimeError("no guest boots")
 
+def load(port, clients=100, seconds=10):
+    """Many clients at once, each of which writes, waits for its answer and writes again: confirmed writes a second."""
+    chosen = selectors.DefaultSelector(); done = 0
+    for n in range(clients):
+        s = socket.create_connection((public, port), 30); s.setblocking(False); chosen.register(s, selectors.EVENT_READ, n); s.send(b"INCR load%d\r\n" % n)
+    end = time.time() + seconds
+    while time.time() < end:
+        for key, _ in chosen.select(1):
+            done += key.fileobj.recv(4096).count(b"\r\n"); key.fileobj.send(b"INCR load%d\r\n" % key.data)
+    for key in list(chosen.get_map().values()): key.fileobj.close()
+    return round(done / seconds)
+
+def chat(port, seconds=10):
+    """One client says something ten times a second, another one listens: how old a message is when it is heard."""
+    with socket.create_connection((public, port), 30) as listener, socket.create_connection((public, port), 30) as speaker:
+        listener.settimeout(20); listener.sendall(b"SUBSCRIBE room\r\n"); heard = listener.makefile("rb")
+        for _ in range(6): heard.readline()
+        ages = []
+        def listen():
+            try:
+                while True:
+                    line = heard.readline()
+                    if line.startswith(b"said:"): ages.append(time.time() - float(line[5:]))
+            except (OSError, ValueError): pass
+        threading.Thread(target=listen, daemon=True).start(); end = time.time() + seconds
+        while time.time() < end: speaker.sendall(b"PUBLISH room said:%.4f\r\n" % time.time()); time.sleep(0.1)
+        time.sleep(3); return quantiles(ages)
+
 def quantiles(seconds):
     ms = sorted(s * 1e3 for s in seconds)
     return {"writes": len(ms), "p50_ms": round(ms[len(ms) // 2], 2), "p99_ms": round(ms[len(ms) * 99 // 100], 2)} if ms else {"writes": 0}
@@ -79,25 +107,35 @@ def say(what, **more):
 def main():
     count = int(sys.argv[1]); random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else None)
     m, port = start("cuts-" + time.strftime("%H%M%S"))
-    writer = Writer(port); writer.start(); time.sleep(10); say("delay, unprotected", **quantiles(d for _, d in writer.replies))
-    vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); protected = len(writer.replies); time.sleep(15)
-    say("delay, protected", **quantiles(d for _, d in writer.replies[protected:])); results = []
+    def measure(what):
+        writer = Writer(port); writer.start(); time.sleep(12); writer.stopping = True; time.sleep(3)
+        say(f"one client, {what}", **quantiles(d for _, d in writer.replies)); say(f"100 clients, {what}", writes_per_s=load(port)); say(f"chat, {what}", **chat(port))
+    measure("unprotected"); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2); measure("protected")
+    writer = Writer(port); writer.start(); results = []
     for n in range(1, count + 1):
-        server = until("a safe point", safe)["on"]; vm = "w" + server[-1]; time.sleep(random.uniform(2, 10))
-        cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True); confirmed = writer.confirmed
-        # A reply that was on its way still arrives after the cut. The pause is the longest silence from then on.
-        def next_reply(): return writer.wrong or time.time() - cut > 3 and writer.replies[-1][0] > cut + 1
-        until("the client goes on or gives up", next_reply, 90); kept = writer.wrong is None
-        times = [t for t, _ in writer.replies if t > cut - 5]; pause = max((b - a for a, b in zip(times, times[1:])), default=None) if kept else None
-        now = int(until("Redis answers", lambda: ask(port, b"GET", b"n"), 90))
-        lost = max(0, writer.confirmed - now) if not kept else 0
-        results.append((lost, kept, pause)); say("cut", n=n, server=server, confirmed=confirmed, redis_has=now, lost=lost, connection_kept=kept, wrong=writer.wrong, pause_s=pause and round(pause, 2))
-        if not kept: writer = Writer(port); writer.start()
-        subprocess.run([f"{here}/power", "on", vm], check=True, capture_output=True)
-        until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
-        until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
-    writer.stopping = True; pauses = sorted(p for _, _, p in results if p)
-    say("all", cuts=count, lost_confirmed_writes=sum(l for l, _, _ in results), cuts_with_loss=sum(l > 0 for l, _, _ in results), connections_kept=sum(k for _, k, _ in results),
-        pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=round(pauses[-1], 2) if pauses else None)
+        result = {"n": n, "server": None, "lost": None, "connection_kept": False, "pause_s": None}; results.append(result)
+        try:
+            server = result["server"] = until("a safe point", safe)["on"]; vm = "w" + server[-1]; time.sleep(random.uniform(2, 10))
+            cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True); result["confirmed"] = writer.confirmed
+            # A reply that was on its way still arrives after the cut. The pause is the longest silence from then on.
+            until("the client goes on or gives up", lambda: writer.wrong or time.time() - cut > 3 and writer.replies[-1][0] > cut + 1, 90)
+            result["connection_kept"] = writer.wrong is None; result["wrong"] = writer.wrong
+            times = [t for t, _ in writer.replies if t > cut - 5]
+            if writer.wrong is None: result["pause_s"] = round(max(b - a for a, b in zip(times, times[1:])), 2)
+            now = result["redis_has"] = int(until("Redis answers", lambda: ask(port, b"GET", b"n"), 60)); result["lost"] = max(0, writer.confirmed - now) if writer.wrong else 0
+        except (RuntimeError, OSError) as error: result["failed"] = str(error)[:200]
+        say("cut", **result)
+        try:
+            on_host = subprocess.run([f"{here}/power", "on", vm], capture_output=True, text=True); assert on_host.returncode == 0, on_host.stderr
+            until(f"{server} is alive", lambda: any(k["name"] == server and k["health"] == "alive" for k in vj("node list")["members"]))
+            until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
+            if "failed" in result:  # so that one failure does not hide what the next cuts would show
+                for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
+                m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
+        except (RuntimeError, AssertionError) as error: say("the lab itself failed", why=str(error)[:200]); break
+        if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
+    writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
+    say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
+        failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None)
 
 if __name__ == "__main__": main()
