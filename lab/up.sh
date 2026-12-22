@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes a virtax cluster of three VMs on one Linux host with nested KVM: ctl (control node, ingress node, storage target)
-# and the workers w0 and w1. Needs root through sudo, 7 GB of memory and 15 GB of disk. State goes to $LAB (./state).
+# and the workers w0 and w1. Needs root through sudo, 7 GB of memory and 35 GB of disk. State goes to $LAB (./state).
 set -euo pipefail
 cd "$(dirname "$0")"; LAB=${LAB:-$PWD/state}; mkdir -p "$LAB"
 net=172.30.0; u=https://cloud-images.ubuntu.com/releases/26.04/release
@@ -28,7 +28,8 @@ vm() { # NAME MEMORY ADDRESS...
     printf '#cloud-config\nhostname: %s\nusers:\n- name: lab\n  sudo: ALL=(ALL) NOPASSWD:ALL\n  shell: /bin/bash\n  ssh_authorized_keys: ["%s"]\nssh_pwauth: false\n' "$name" "$(cat "$LAB/key.pub")" > "$LAB/$name.user"
     printf 'version: 2\nethernets:\n  net0:\n    match: {macaddress: "52:54:00:77:00:%02x"}\n    set-name: net0\n    addresses: [%s]\n    routes: [{to: default, via: %s.1}]\n    nameservers: {addresses: [1.1.1.1, 8.8.8.8]}\n' "$n" "${list%,}" $net > "$LAB/$name.net"
     cloud-localds -N "$LAB/$name.net" "$LAB/$name.seed" "$LAB/$name.user"
-    qemu-img create -q -f qcow2 -b "$LAB/base.img" -F qcow2 "$LAB/$name.img" 40G
+    # virtax keeps copies on a worker's own disk until that is short of room, so its size is what it takes of this computer's.
+    qemu-img create -q -f qcow2 -b "$LAB/base.img" -F qcow2 "$LAB/$name.img" "$([ "$name" = ctl ] && echo 40G || echo 12G)"
     sudo ip tuntap add "tap-$name" mode tap user "$USER" 2>/dev/null || true
     sudo ip link set "tap-$name" master lab0 up
     printf 'Host %s\n HostName %s\n User lab\n IdentityFile %s\n StrictHostKeyChecking no\n UserKnownHostsFile /dev/null\n LogLevel ERROR\n ConnectTimeout 5\n' "$name" "$1" "$LAB/key" >> "$LAB/ssh.config"

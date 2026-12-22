@@ -2,7 +2,7 @@
 """Cuts the power of the server that runs a protected Redis, again and again, while one client outside every server writes
 to it without a pause over one TCP connection.
 usage: cuts.py COUNT [SEED]      one JSON line for each measurement, in cuts.jsonl too"""
-import json, os, platform, random, selectors, socket, statistics, subprocess, sys, threading, time
+import json, os, platform, random, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
 
@@ -125,6 +125,7 @@ def main():
         result = {"n": n, "server": None, "lost": None, "connection_kept": False, "pause_s": None}; results.append(result)
         try:
             server = result["server"] = until("a safe point", safe)["on"]; vm = "w" + server[-1]; time.sleep(random.uniform(2, 10))
+            result["disk_free_gb"] = round(shutil.disk_usage(os.environ.get("LAB", here)).free / 1e9, 1)
             cut = time.time(); subprocess.run([f"{here}/power", "cut", vm], check=True); result["confirmed"] = writer.confirmed
             # A reply that was on its way still arrives after the cut. The pause is the longest silence from then on.
             until("the client goes on or gives up", lambda: writer.wrong or time.time() - cut > 3 and writer.replies[-1][0] > cut + 1, 90)
@@ -143,6 +144,7 @@ def main():
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
+            assert result.get("disk_free_gb", 9) > 1.5, "this computer's disk is nearly full"
         except (RuntimeError, AssertionError) as error: say("the lab itself failed", why=str(error)[:200]); break
         if writer.wrong or "failed" in result: writer = Writer(port); writer.start()
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])

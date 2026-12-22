@@ -96,7 +96,7 @@ microseconds.
 
 ## Run it
 
-You need a virtax cluster with two workers, or one Linux computer with nested KVM, 7 GB of memory and 15 GB of disk:
+You need a virtax cluster with two workers, or one Linux computer with nested KVM, 7 GB of memory and 35 GB of disk:
 
 ```sh
 lab/up.sh                                   # a virtax cluster of three VMs on this computer
