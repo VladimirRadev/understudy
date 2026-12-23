@@ -13,8 +13,6 @@ vx machine update "$M" --label understudy=on     # that is all: the machine is p
 
 ## What it costs, and what it is for
 
-<!-- NUMBERS: from results/, never by hand from memory -->
-
 **Every answer waits for a point.** Measured in the lab, a cluster of three VMs that is itself inside a VM of GitHub's
 ([`results/`](results/), `speed`):
 
@@ -35,8 +33,9 @@ every point at best.
 **Every point takes room in the pool for good.** For each point virtax adds a layer to each disk of the machine. It never merges
 the layers of a disk, and each keeps at least one place of 64 MiB in the pool until the disk is removed. A busy machine gets 65 to
 85 points a minute here, so it alone would fill a pool of 512 GiB (8,192 places) in about two hours. An idle one gets a point every
-5 seconds, which makes about 11 hours. This is calculated from the places we saw taken; we have not filled a pool. What would solve
-it is merging disk layers inside virtax, as it merges those of memory. An agent cannot do it from outside.
+5 seconds, which makes about 11 hours. This is calculated from the places we saw taken; we have not filled a pool. When it is full,
+no point gets ready any more, and by its own rule a protected machine is then not heard until its label is taken off. What would
+solve it is merging disk layers inside virtax, as it merges those of memory. An agent cannot do it from outside.
 
 So today Understudy is for **a short protection in a risky time**: a host's update, work on its power or network, a job of an hour
 that cannot be repeated. Put the label on before and take it off after. It is not for a machine that runs for weeks.
@@ -59,9 +58,9 @@ server is cut, and so on. [`lab/cuts.py`](lab/cuts.py) does it, `.github/workflo
 | `ffe86d6` | on | 12 | 0 in 10, unknown in 2 | 10 | 7.0 s (5.0 to 17.6) |
 | `3343786`, a point every second | **off** | 3 | **853** | 0 | |
 
-The last row is the reason for the hold: without it the same cuts lose what Redis had confirmed. In cuts 11 and 12 of `ffe86d6`
-nobody took the machine over ([why](docs/correctness.md#two-failures-in-a-row)). [`results/`](results/) has every single cut, and
-the starts that ended without a result.
+The last row is the reason for the hold: without it a cut loses what Redis had confirmed. In cuts 11 and 12 of `ffe86d6` nobody took
+the machine over ([why](docs/correctness.md#two-failures-in-a-row)). [Every single cut](results/campaign-3.md) of this version is in
+[`results/`](results/), and so are the starts that ended without a result.
 
 52 cuts without a loss do not prove that there is none. They only say that a loss in more than 6 of 100 cuts would be a surprise.
 That none can happen is the claim of the [argument](docs/correctness.md) and of the [model](src/model.rs); the cuts look for what
@@ -71,7 +70,8 @@ both have overlooked.
 in its place, and the rest until its first point is safe and TCP on both sides sends again.
 
 **The control node.** After 7 of the 52 cuts the returned worker stood still until the lab started `virtax-control` again (see
-"Limits"). [RESTART]
+"Limits"). While that starts nothing is let out, because a point gets ready only through it. The client then waited about 1 to 10
+seconds. That is calculated from the points made between the restart and the next cut.
 
 ## How it works
 
@@ -154,11 +154,12 @@ You need a virtax cluster with two workers, or one Linux computer with nested KV
 lab/up.sh                                   # a virtax cluster of three VMs on this computer
 cargo zigbuild --release --target x86_64-unknown-linux-musl
 WORKER=virtax-worker lab/deploy.sh target/x86_64-unknown-linux-musl/release/understudy
-lab/cuts.py 5                               # five power cuts under a client that writes without a pause
+lab/cuts.py 5 1                             # five power cuts under a client that writes; 1 is the seed of their moments
 lab/checks.py                               # the promises of docs/correctness.md on the running cluster
 ```
 
-`.github/workflows/cuts.yml` does the same on GitHub's own runners, which is where the numbers above come from.
+`virtax-worker` is the one with the patch; `.github/workflows/worker.yml` shows how it is built, in about 16 minutes.
+`.github/workflows/cuts.yml` does all of this on GitHub's own runners, which is where the numbers above come from.
 Those hosts are unmodified. During development the lab also ran on an Apple silicon Mac, nested in Lima. That needed two
 workarounds in the lab's own VMs, a small kernel module that answers a cache instruction KVM refuses there, and the boot option
 `kvm-arm.vgic_v3_group1_trap=1`. No number here comes from that machine.

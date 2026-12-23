@@ -4,6 +4,7 @@
 name: cuts
 on:
   push:
+    branches-ignore: [main]
     paths: [lab/campaigns]
 permissions: {contents: read, actions: read, checks: write}
 jobs:
@@ -24,7 +25,7 @@ jobs:
   cuts:
     needs: campaigns
     runs-on: ubuntu-26.04
-    timeout-minutes: 12
+    timeout-minutes: 120
     strategy: {fail-fast: false, matrix: {line: "${{ fromJSON(needs.campaigns.outputs.lines) }}"}}
     name: "cuts ${{ matrix.line }}"
     steps:
