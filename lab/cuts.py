@@ -5,6 +5,7 @@ point takes room in the pool for good (README, "Limits").
 usage: cuts.py COUNT SEED        COUNT cuts at the moments that SEED gives
        cuts.py speed NAME        how fast clients are served, first unprotected, then protected
        cuts.py protected NAME    the second part of that alone
+       cuts.py restarts COUNT    what a client feels when virtax-control is started again, with no server cut
 Every result is one JSON line, in cuts.jsonl too."""
 import json, os, platform, random, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
@@ -137,6 +138,11 @@ def say(what, **more):
     line = json.dumps({"at": round(time.time(), 1), "what": what, **more}); print(line, flush=True)
     with open(f"{here}/cuts.jsonl", "a") as file: file.write(line + "\n")
 
+def silence(writer, since):
+    """The longest time without an answer after `since`, once the client has gone on for some answers."""
+    until("the client goes on or gives up", lambda: writer.wrong or sum(t > since + 4 for t, _ in writer.replies) > 5, 120)
+    times = [t for t, _ in writer.replies]; return None if writer.wrong else round(max(b - a for a, b in zip(times, times[1:]) if b > since), 2)
+
 def end(m):
     """Leaves the lab as it was, for what comes next."""
     vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
@@ -152,7 +158,12 @@ def main():
     if count == "speed": measure("unprotected")
     vx(f"machine update {m} --label understudy=on"); until("a safe point", safe); time.sleep(2)
     if count in ("speed", "protected"): measure(f"protected, {seed}"); traced(m, port, seed); end(m); return
-    count = int(count); random.seed(int(seed)); writer = Writer(port); writer.start(); results = []
+    writer = Writer(port); writer.start(); results = []
+    if count == "restarts":
+        for n in range(int(seed)):
+            time.sleep(8); at = time.time(); on("ctl", "sudo systemctl restart virtax-control"); say("virtax-control was started again", n=n + 1, longest_silence_s=silence(writer, at), wrong=writer.wrong)
+        writer.stopping = True; end(m); return
+    count = int(count); random.seed(int(seed))
     for n in range(1, count + 1):
         result = {"n": n, "server": None, "lost": None, "connection_kept": False, "pause_s": None}; results.append(result)
         try:
@@ -174,7 +185,7 @@ def main():
             until("its agent is back", lambda: on(vm, "systemctl is-active understudy").strip() == "active")
             back = time.time(); stood = returned(f"{server} has ended its old machine", lambda: not any(k.get("on") == server for k in vj("machine list --label understudy=replaced")["machines"]), full_pace)
             if stood:  # the client feels it too: without the control node nothing is let go
-                time.sleep(3); times = [t for t, _ in writer.replies]; result["control_restart_pause_s"] = round(max((b - a for a, b in zip(times, times[1:]) if b > restart[0]), default=0), 2)
+                result["control_restart_pause_s"] = silence(writer, restart[0])
                 say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back), longest_silence_s=result["control_restart_pause_s"])
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
                 for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")

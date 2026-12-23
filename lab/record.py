@@ -18,7 +18,7 @@ def main():
             try: has.append(int(cuts.ask(port, b"GET", b"n", wait=1)))
             except (OSError, ValueError): pass
             time.sleep(0.2)
-    start = time.time(); confirmed = 0; open_ = 100; highest = 0; cut = None; next_ = 0.0; went_on = None; back = False; off = None; gone = None
+    start = time.time(); confirmed = 0; open_ = 100; told = []; cut = None; next_ = 0.0; went_on = None; back = False; off = None; gone = None
     def dead():  # the server has been without power for long enough that nothing it sent is still on its way
         nonlocal gone
         if gone is None and off and off.poll() is not None: gone = time.time()
@@ -31,7 +31,7 @@ def main():
                 try: got = key.fileobj.recv(4096)
                 except OSError: got = b""
                 if not got: open_ -= 1; chosen.unregister(key.fileobj); continue
-                for line in got.split(): highest = max(highest, int(line[1:])); confirmed += 1
+                for line in got.split(): told.append(int(line[1:])); confirmed += 1
                 now = time.time()
                 if not went_on and dead(): went_on = now; note(went_on=True); end = now + 12
                 key.fileobj.send(said)
@@ -39,11 +39,13 @@ def main():
             if now >= next_: note(confirmed=confirmed, open=open_); next_ = now + 0.05
             while has:
                 value = has.pop(0)
-                if dead(): note(redis=value, highest=highest); end = min(end, time.time() + 12) if not back else end; back = True
+                if dead(): note(redis=value, lost=sum(n > value for n in told) if not back else None); end = min(end, time.time() + 12) if not back else end; back = True
             if cut is None and now > 12:
                 cut = time.time(); note(cut="w0"); off = subprocess.Popen([f"{cuts.here}/power", "cut", "w0"]); threading.Thread(target=ask, daemon=True).start()
-        redis = int(cuts.ask(port, b"GET", b"n")); note(confirmed=confirmed, highest_confirmed=highest, redis_has=redis, open=open_, machine=safe())
-        print(json.dumps({"confirmed": confirmed, "highest_confirmed": highest, "redis_has": redis, "lost": max(0, highest - redis), "open": open_, "went_on_after": went_on and round(went_on - cut, 2)}))
+        # A number told twice was given twice, so one write of the two is gone. A number above what Redis has is gone too.
+        redis = int(cuts.ask(port, b"GET", b"n")); lost = len(told) - len(set(told)) + sum(n > redis for n in set(told))
+        note(confirmed=confirmed, redis_has=redis, lost_at_the_end=lost, open=open_, machine=safe())
+        print(json.dumps({"confirmed": confirmed, "redis_has": redis, "lost": lost, "open": open_, "went_on_after": went_on and round(went_on - cut, 2)}))
         for vm in "ctl", "w1": file.write(json.dumps({"log": vm, "text": on(vm, "sudo journalctl -u understudy -o short-precise --no-pager -n 40 2>/dev/null || true")}) + "\n")
         file.write(json.dumps({"machines": vj("machine list")["machines"]}) + "\n")
     # The lab is left as it was, for what comes next.
