@@ -3,15 +3,14 @@
 power cut. Every 50 ms it writes down the time, the writes confirmed so far and the connections that are still open. After the cut
 a new connection asks Redis again and again what it has.
 usage: record.py NAME       record-NAME.jsonl"""
-import json, selectors, socket, subprocess, sys, threading, time
+import json, subprocess, sys, threading, time
 import cuts
 from cuts import on, safe, until, vj, vx
 
 def main():
     name = sys.argv[1]; m, port = cuts.start("record-" + time.strftime("%H%M%S")); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe)
-    chosen = selectors.DefaultSelector(); said = b"INCR n\r\n"
-    for _ in range(100):
-        s = socket.create_connection((cuts.public, port), 30); s.setblocking(False); chosen.register(s, selectors.EVENT_READ); s.send(said)
+    chosen = cuts.connect(port, 100); said = b"INCR n\r\n"
+    for key in list(chosen.get_map().values()): key.fileobj.send(said)
     has = []
     def ask():
         while True:

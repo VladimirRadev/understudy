@@ -52,9 +52,26 @@ A client outside the cluster writes to a Redis that keeps everything in memory, 
 At a random moment the server under the Redis loses its power: its VM is killed at once, nothing is written out. Then the next
 server is cut, and so on. [`lab/cuts.py`](lab/cuts.py) does it, `.github/workflows/cuts.yml` runs it on GitHub's x86-64 hosts.
 
-[TABLE]
+| Agent | Hold | Cuts | Confirmed writes lost | Connections that went on | Pause: median (range) |
+| - | - | - | - | - | - |
+| this version (`7db5ac8`) | on | **52** | **0** | **52** | **4.3 s** (3.3 to 7.4) |
+| `3343786`, where an answer waited for two points | on | 6 | 0 | 6 | 7.6 s (6.4 to 11.1) |
+| `ffe86d6` | on | 12 | 0 in 10, unknown in 2 | 10 | 7.0 s (5.0 to 17.6) |
+| `3343786`, a point every second | **off** | 3 | **853** | 0 | |
 
-[PAUSE]
+The last row is the reason for the hold: without it the same cuts lose what Redis had confirmed. In cuts 11 and 12 of `ffe86d6`
+nobody took the machine over ([why](docs/correctness.md#two-failures-in-a-row)). [`results/`](results/) has every single cut, and
+the starts that ended without a result.
+
+52 cuts without a loss do not prove that there is none. They only say that a loss in more than 6 of 100 cuts would be a surprise.
+That none can happen is the claim of the [argument](docs/correctness.md) and of the [model](src/model.rs); the cuts look for what
+both have overlooked.
+
+**The pause.** One second passes until the other agent calls the server silent, about 2 seconds (1.5 to 3) until the new machine is
+in its place, and the rest until its first point is safe and TCP on both sides sends again.
+
+**The control node.** After 7 of the 52 cuts the returned worker stood still until the lab started `virtax-control` again (see
+"Limits"). [RESTART]
 
 ## How it works
 

@@ -71,6 +71,7 @@ def safe():  # a point of the machine that runs now is safe
 def start(name, labels=""):
     """A Redis that keeps everything in memory alone, on worker-0, and its public port. Three levels of virtualization deep a
     guest's kernel sometimes hangs before it runs anything; then another machine is made."""
+    for old in vj("machine list --label understudy=on").get("machines", []): vx(f"machine update {old['id']} --label understudy=failed")
     net = vj(f"network create --name {name}")["id"]
     boot = vj(f"disk from-image docker.io/library/redis:8-alpine --name {name} --architecture {arch}")["id"]; vx(f"disk wait {boot}")
     for attempt in range(5):
@@ -82,16 +83,21 @@ def start(name, labels=""):
         return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
     raise RuntimeError("no guest boots")
 
-def load(port, clients, flying, seconds=10, meanwhile=None):
-    """Confirmed writes a second of `clients` that each always have `flying` writes on their way."""
-    chosen = selectors.DefaultSelector(); done = 0; ready = 0
-    for n in range(clients):  # all at once: one after the other they would wait for an epoch each
-        s = socket.socket(); s.setblocking(False); s.connect_ex((public, port)); chosen.register(s, selectors.EVENT_WRITE, n)
+def connect(port, clients):
+    """That many connections, made at once: one after the other they would wait for an epoch each."""
+    Writer(port).socket.close(); chosen = selectors.DefaultSelector(); ready = 0  # Redis answers from here on
+    for n in range(clients): s = socket.socket(); s.setblocking(False); s.connect_ex((public, port)); chosen.register(s, selectors.EVENT_WRITE, n)
     while ready < clients:
         for key, _ in chosen.select(1):
-            s = key.fileobj; error = s.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
+            error = key.fileobj.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
             if error: raise OSError(error, os.strerror(error))
-            s.settimeout(30); s.sendall(b"INCR load%d\r\n" % key.data * flying); chosen.modify(s, selectors.EVENT_READ, key.data); ready += 1
+            chosen.modify(key.fileobj, selectors.EVENT_READ, key.data); ready += 1
+    return chosen
+
+def load(port, clients, flying, seconds=10, meanwhile=None):
+    """Confirmed writes a second of `clients` that each always have `flying` writes on their way."""
+    chosen = connect(port, clients); done = 0
+    for key in list(chosen.get_map().values()): key.fileobj.settimeout(30); key.fileobj.sendall(b"INCR load%d\r\n" % key.data * flying)
     if meanwhile: meanwhile()
     end = time.time() + seconds
     while time.time() < end:
@@ -188,7 +194,6 @@ def main():
                 result["control_restart_pause_s"] = silence(writer, restart[0])
                 say("the returned worker stood still until virtax-control was started again", n=n, server=server, seconds=round(time.time() - back), longest_silence_s=result["control_restart_pause_s"])
             if "failed" in result:  # so that one failure does not hide what the next cuts would show
-                for old in vj("machine list --label understudy=on")["machines"]: vx(f"machine update {old['id']} --label understudy=failed")
                 m, port = start(f"cuts-{time.strftime('%H%M%S')}", "--label understudy=on")
             assert result.get("disk_free_gb", 9) > 1.5, "this computer's disk is nearly full"
         except (RuntimeError, AssertionError) as error:

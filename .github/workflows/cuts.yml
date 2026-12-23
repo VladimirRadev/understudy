@@ -24,7 +24,7 @@ jobs:
   cuts:
     needs: campaigns
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 12
     strategy: {fail-fast: false, matrix: {line: "${{ fromJSON(needs.campaigns.outputs.lines) }}"}}
     name: "cuts ${{ matrix.line }}"
     steps:
