@@ -1,0 +1,86 @@
+# Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
+# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "record NAME" lab/record.py. A ";"
+# puts several into one job, one after the other. Changing the file starts them.
+name: cuts
+on:
+  push:
+    branches-ignore: [main]
+    paths: [lab/campaigns]
+permissions: {contents: read, actions: read, checks: write}
+jobs:
+  campaigns:
+    runs-on: ubuntu-26.04
+    outputs: {lines: "${{ steps.read.outputs.lines }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with: {path: "~/.cargo/registry\n~/.cargo/git\ntarget", key: "zig-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}", restore-keys: "zig-${{ hashFiles('Cargo.lock') }}-\nzig-"}
+      - run: rustup toolchain install stable --profile minimal -t x86_64-unknown-linux-musl --no-self-update && rustup default stable
+      - run: pip install --quiet --user --break-system-packages cargo-zigbuild ziglang && echo ~/.local/bin >> "$GITHUB_PATH"
+      - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
+      - uses: actions/upload-artifact@v6
+        with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
+      - id: read
+        run: echo "lines=$(grep -v '^#' lab/campaigns | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+  cuts:
+    needs: campaigns
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {line: "${{ fromJSON(needs.campaigns.outputs.lines) }}"}}
+    name: "cuts ${{ matrix.line }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: {name: understudy-x86_64}
+      # Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts GitHub gives out, not on Intel's.
+      - run: |
+          lscpu | grep '^Model name'; df -h / /mnt
+          # The results so far are kept outside this computer, as a check of the commit, after every measurement and every cut.
+          results=repos/$GITHUB_REPOSITORY/check-runs/$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="so far: ${{ matrix.line }}" -f head_sha="$GITHUB_SHA" -f status=in_progress --jq .id)
+          gh api -X PATCH "$results" -f status=completed -f conclusion=neutral -f 'output[title]=started' -f "output[summary]=$(lscpu | grep '^Model name')" --jq .output.title; echo "RESULTS=$results" >> "$GITHUB_ENV"
+          # The pool grows by many GB in a long campaign: it goes where there is the most room, and the swap file's room is added.
+          for swap in $(swapon --show=NAME --noheadings); do [ -f "$swap" ] && sudo swapoff "$swap" && sudo truncate -s 0 "$swap" && echo "swap file $swap emptied"; done || true
+          df -h / | tail -1
+          room=$(df --output=avail,target / /mnt | tail -n +2 | sort -n | tail -1 | awk '{print $2}'); sudo install -d -o "$USER" "${room%/}/lab"; echo "LAB=${room%/}/lab" >> "$GITHUB_ENV"
+          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; fi
+        env: {GH_TOKEN: "${{ github.token }}"}
+      - if: env.SKIP != '1'
+        run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
+      - if: env.SKIP != '1'
+        run: |
+          run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; chmod +x understudy; failed=0
+          free() { df -h --output=avail "$LAB" | tail -1; }
+          while sleep 60; do echo "-- disk:$(free) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
+          while sleep 5; do
+            now=$(cat lab/*.jsonl 2>/dev/null | wc -c); [ "$now" = "${before:-0}" ] && continue
+            gh api -X PATCH "$RESULTS" -f "output[title]=disk:$(free) free" -f "output[summary]=$(cd "$LAB" && du -h *.img)" -f "output[text]=$(tail -c 60000 lab/cuts.jsonl 2>/dev/null)" --jq .id > /dev/null && before=$now
+          done &
+          while read -r count seed setting; do
+            export WORKER=$PWD/worker/virtax-worker; [ "${setting:-}" = STOCK=1 ] && WORKER= setting=
+            lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
+            case "$count" in
+            checks) timeout 25m lab/checks.py ;;
+            record) timeout 10m lab/record.py "$seed" ;;
+            *) timeout 105m lab/cuts.py "$count" "$seed" ;;
+            esac < /dev/null || failed=1
+          done <<< "$(sed 's/ *; */\n/g' <<< "${{ matrix.line }}")"
+          exit $failed
+        env: {GH_TOKEN: "${{ github.token }}"}
+      - if: always() && env.SKIP != '1'
+        run: |
+          for w in w0 w1; do
+            lab/on $w 'sudo journalctl -u understudy --no-pager -o short-unix' > lab/understudy-$w.log || true
+            lab/on $w 'sudo journalctl -u virtax-storage --no-pager -o short-unix | grep "layer of memory is whole" | sed "s/\x1b\[[0-9;]*m//g" | grep -oE "^[0-9.]+|bytes=[0-9]+|took_[a-z_]*=[0-9]+" | paste -sd " " | sed "s/ \([0-9]*\.[0-9]*\)/\n\1/g"' > lab/memory-$w.log || true
+            echo "== $w"; grep -vE 'epoch [0-9]+ safe' lab/understudy-$w.log | tail -40 | cut -c1-220; tail -3 lab/understudy-$w.log | cut -c1-200
+          done
+      - if: failure() && env.SKIP != '1'
+        run: |
+          for w in w0 w1; do
+            lab/on $w 'for d in $(ls /sys/class/net | grep ^us[01]-); do tc -s qdisc show dev $d; done; ip -br link | grep -E "virtax-x|us[01]"' || true
+            lab/on $w 'sudo journalctl -b -u virtax-worker -u virtax-storage --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/$w.log || true
+          done
+          lab/on ctl 'sudo journalctl -u virtax-control --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/ctl.log || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: {name: "cuts-${{ strategy.job-index }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}

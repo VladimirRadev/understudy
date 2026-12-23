@@ -1,0 +1,18 @@
+{"at": 1797977134.9, "what": "one client, unprotected", "writes": 4184, "p50_ms": 2.53, "p99_ms": 11.36}
+{"at": 1797977145.2, "what": "100 clients with 1 writes on their way each, unprotected", "writes_per_s": 6791}
+{"at": 1797977158.5, "what": "100 clients with 50 writes on their way each, unprotected", "writes_per_s": 187240}
+{"at": 1797977171.5, "what": "1 clients with 1000 writes on their way each, unprotected", "writes_per_s": 137470}
+{"at": 1797977187.6, "what": "chat, unprotected", "writes": 100, "p50_ms": 3.95, "p99_ms": 18.08}
+{"at": 1797977208.9, "what": "one client, protected", "writes": 11, "p50_ms": 1107.27, "p99_ms": 1711.71}
+{"at": 1797977337.4, "what": "100 clients with 1 writes on their way each, protected", "writes_per_s": 60}
+{"at": 1797977495.1, "what": "100 clients with 50 writes on their way each, protected", "writes_per_s": 2285}
+{"at": 1797977509.6, "what": "1 clients with 1000 writes on their way each, protected", "writes_per_s": 593}
+{"at": 1797977529.1, "what": "chat, protected", "writes": 98, "p50_ms": 2441.45, "p99_ms": 3658.18}
+{"at": 1797977720.3, "what": "packets sent again, protected", "by_the_clients": 133, "by_the_machine": 131}
+{"at": 1797977734.4, "what": "cut", "n": 1, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 7.66, "disk_free_gb": 4.3, "confirmed": 4196, "wrong": null, "redis_has": 4199}
+{"at": 1797977804.7, "what": "cut", "n": 2, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 11.1, "disk_free_gb": 3.9, "confirmed": 4215, "wrong": null, "redis_has": 4218}
+{"at": 1797977923.7, "what": "the returned worker stood still until virtax-control was started again", "n": 2, "server": "worker-1", "seconds": 71, "longest_silence_s": 2.5}
+{"at": 1797977938.2, "what": "cut", "n": 3, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 7.52, "disk_free_gb": 2.8, "confirmed": 4274, "wrong": null, "redis_has": 4277}
+{"at": 1797978004.5, "what": "cut", "n": 4, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 6.44, "disk_free_gb": 2.4, "confirmed": 4298, "wrong": null, "redis_has": 4300}
+{"at": 1797978077.3, "what": "cut", "n": 5, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 9.87, "disk_free_gb": 1.9, "confirmed": 4319, "wrong": null, "redis_has": 4322}
+{"at": 1797978151.9, "what": "cut", "n": 6, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 6.53, "disk_free_gb": 1.3, "confirmed": 4342, "wrong": null, "redis_has": 4345}

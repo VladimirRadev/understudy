@@ -1,0 +1,24 @@
+#!/bin/bash
+# power cut VM                   ends a lab VM at once, with nothing written out: what a server does when its power goes
+# power on VM [MEMORY NUMBER]    starts it again (on Linux, with the memory in MiB and address number up.sh gave it)
+set -eu
+cd "$(dirname "$0")"; LAB=${LAB:-$PWD/state}; what=$1 vm=$2
+if [ "$(uname)" = Darwin ]; then
+    case $what in
+    cut) kill -9 "$(cat "$HOME/.lima/vx-$vm/vz.pid")" ;;
+    on) limactl start --tty=false "vx-$vm" ;;
+    esac
+    exit
+fi
+case $what in
+cut)
+    pid=$(cat "$LAB/$vm.pid"); kill -9 "$pid"
+    while kill -0 "$pid" 2>/dev/null; do sleep 0.05; done ;;
+on)
+    [ $# = 2 ] || echo "$3 $4" > "$LAB/$vm.size"
+    read -r memory number < "$LAB/$vm.size"
+    # cache=unsafe: a cut loses nothing of the host's page cache here, and what a worker must not lose is in the pool.
+    qemu-system-x86_64 -name "$vm" -enable-kvm -cpu host -smp 2 -m "$memory" -display none -daemonize -pidfile "$LAB/$vm.pid" \
+        -serial "file:$LAB/$vm.serial" -drive "file=$LAB/$vm.img,if=virtio,cache=unsafe,discard=unmap,detect-zeroes=unmap" -drive "file=$LAB/$vm.seed,if=virtio,format=raw" \
+        -netdev "tap,id=n,ifname=tap-$vm,script=no,downscript=no" -device "virtio-net-pci,netdev=n,mac=52:54:00:77:00:$(printf %02x "$number")" ;;
+esac

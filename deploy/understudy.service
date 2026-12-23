@@ -1,0 +1,13 @@
+[Unit]
+Description=Understudy: fault tolerance for virtax machines
+After=virtax-worker.service
+
+[Service]
+# UNDERSTUDY_WORKER, VIRTAX_API and VIRTAX_API_KEY
+EnvironmentFile=/etc/understudy.env
+ExecStart=/usr/local/bin/understudy agent --worker ${UNDERSTUDY_WORKER}
+Restart=always
+RestartSec=100ms
+
+[Install]
+WantedBy=multi-user.target

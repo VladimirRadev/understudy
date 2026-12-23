@@ -1,0 +1,19 @@
+[package]
+name = "understudy"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Fault tolerance for virtax machines: a machine carries on, with its memory and its connections, when its server dies"
+repository = "https://github.com/VladimirRadev/understudy"
+
+[dependencies]
+anyhow = "1"
+libc = "0.2"
+tokio = { version = "1", features = ["fs", "macros", "process", "rt", "signal", "sync", "time"] }
+tokio-stream = "0.1"
+virtax = "=0.1.18"
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "abort"

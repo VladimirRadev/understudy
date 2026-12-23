@@ -1,0 +1,11 @@
+#!/usr/sbin/nft -f
+# For every ingress node:  nft -D public=203.0.113.10 -f ingress.nft
+# During a takeover a public port leads nowhere for some milliseconds. A packet of a caller that arrives just then goes to
+# the node's own kernel, which knows no such connection and would reset it. It says nothing instead, and the caller sends
+# again.
+table inet understudy {
+    chain silent_ports {
+        type filter hook output priority filter; policy accept;
+        ip saddr $public tcp sport 1024-65535 tcp flags & rst == rst drop
+    }
+}

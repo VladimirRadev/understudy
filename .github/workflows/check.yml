@@ -1,0 +1,17 @@
+name: check
+on:
+  push:
+    paths: [src/**, Cargo.toml, Cargo.lock, .github/workflows/check.yml]
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with: {path: "~/.cargo/registry\n~/.cargo/git\ntarget", key: "build-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}", restore-keys: "build-${{ hashFiles('Cargo.lock') }}-\nbuild-"}
+      - run: rustup toolchain install stable --profile minimal -c clippy,rustfmt -t x86_64-unknown-linux-musl,aarch64-unknown-linux-musl --no-self-update && rustup default stable && rustc --version
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: pipx run ruff check --select F,PLE lab && bash -n lab/up.sh lab/on lab/power lab/deploy.sh

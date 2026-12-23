@@ -1,0 +1,51 @@
+# The lab: one server with the control node, the ingress node and the storage target, and two workers.
+[cluster]
+name_servers = ["1.1.1.1", "8.8.8.8"]
+dead_after = 12
+raise_after = 0
+
+[release]
+version = "0.1.18"
+
+[[cluster.ranges]]
+name = "ports"
+use = "ports"
+blocks = ["@PUBLIC@/32"]
+
+[[control]]
+name = "ctl-0"
+ssh = "@USER@@@NET@.210"
+at = "@NET@.210"
+
+[cluster.worker]
+outside = "@CARD@"
+
+[cluster.worker.storage.target]
+paths = ["@NET@.210:4420"]
+subsystem = "nqn.2026-12.lab:pool"
+
+[cluster.worker.storage.pools.shared]
+nguid = "ce523a37-6d45-4c82-8c87-26be7a23ffe0"
+
+[[worker]]
+name = "worker-0"
+ssh = "@USER@@@NET@.220"
+at = "@NET@.220"
+[worker.storage.target]
+host_nqn = "nqn.2026-12.lab:worker-0"
+host_id = "9927973b-576a-4b2a-a9dc-46476fbd21e1"
+
+[[worker]]
+name = "worker-1"
+ssh = "@USER@@@NET@.221"
+at = "@NET@.221"
+[worker.storage.target]
+host_nqn = "nqn.2026-12.lab:worker-1"
+host_id = "4b1f0c2e-8d7a-4e95-b3c6-1a2d9e8f7c60"
+
+[[ingress]]
+name = "ingress-0"
+ssh = "@USER@@@NET@.211"
+at = "@NET@.211"
+addresses = ["@PUBLIC@"]
+edge = ["@EDGE@"]
