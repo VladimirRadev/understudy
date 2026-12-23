@@ -135,7 +135,8 @@ Everything in this repository was written during the hackathon (22 December 2026
 - After a power cut virtax 0.1.18 sometimes does not bring the returned worker up to date. That worker then takes no machines, and
   the agent says so in its log. We do not know the cause inside virtax. Starting `virtax-worker` again did not help, starting
   `virtax-control` again did: the lab does that when a returned worker stands still for a minute, and counts it
-  ([what we saw](docs/correctness.md#two-failures-in-a-row)).
+  ([what we saw](docs/correctness.md#two-failures-in-a-row)). virtax 0.1.19, released on 23 December, fixes a fault that fits
+  this ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). We have not measured with it.
 - What leaves through virtax's own channel (`exec`, `logs`, `console`, `fs`) is not held.
 - Connections that came in through a public port go on, for a machine whose image has `cat`: the agent asks it for its
   connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for
