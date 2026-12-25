@@ -6,7 +6,7 @@ usage: cuts.py COUNT SEED        COUNT cuts at the moments that SEED gives
        cuts.py speed NAME        how fast clients are served, first unprotected, then protected
        cuts.py protected NAME    the second part of that alone
        cuts.py restarts COUNT    what a client feels when virtax-control is started again, with no server cut
-       cuts.py pool POINTS       what so many points take of the pool, first with nothing written to the machine's disk, then with writes
+       cuts.py pool POINTS       what so many points take of the pool, for a Redis that keeps its data in memory and for one that writes all to its disk
 Every result is one JSON line, in cuts.jsonl too."""
 import base64, json, os, platform, random, re, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
@@ -145,15 +145,20 @@ def write_blocks(m):
 
 def pool(points):
     """How many places of 64 MiB the pool has given away, every 10 s until the machine has had that many points. A client writes at full
-    pace all the time, so that the points come as fast as they can."""
+    pace all the time, so that the points come as fast as they can. The second Redis syncs each write to its append-only file."""
     def places(): return sum(int(v["used"]) for v in vj("cluster pool")["volumes"]) >> 26
     def epoch(): return max(int(p["labels"]["understudy.epoch"]) for p in vj("point list")["points"])
-    for what in "nothing is written to its disk", "its disk is written all the time":
-        m, port = start("pool-" + time.strftime("%H%M%S")); say("pool, before the first point", machine=what, places=places()); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe)
-        if what != "nothing is written to its disk": write_blocks(m)
+    def layers():  # the frozen layers of all disks on this worker so far, and how many hold something
+        log = re.sub(r"\x1b\[[0-9;]*m", "", on("w0", "sudo journalctl -u virtax-storage --no-pager -o cat | grep 'a frozen layer is whole in the pool' || true")); held = re.findall(r"extents=(\d+)", log)
+        return {"layers": len(held), "layers_with_data": sum(n != "0" for n in held)}
+    def disk_writes(m): return [int(line.split()[7]) for line in vx(f"machine exec {m} -- cat /proc/diskstats").splitlines() if line.split()[2] == "vda"]
+    for what in "keeps its data in memory", "writes all to its disk":
+        m, port = start("pool-" + time.strftime("%H%M%S")); say("pool, before the first point", machine=what, places=places(), guest_writes=disk_writes(m), **layers()); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe)
+        if what == "writes all to its disk": [ask(port, b"CONFIG", b"SET", *words) for words in ((b"appendfsync", b"always"), (b"appendonly", b"yes"))]
         writer = Writer(port); writer.start(); time.sleep(5); first = until("a point", epoch); had = 0
-        while had < points and writer.wrong is None: had = until("a point", epoch) - first; say("pool", machine=what, points=had, places=places(), worker_disk_mb=int(on("w0", "df -BM --output=used /var/lib/virtax | tail -1").strip(" M\n"))); time.sleep(10)
-        writer.stopping = True; vx(f"machine update {m} --label understudy=off"); until("no point is left", lambda: vj("point list").get("points", []) == []); time.sleep(20); say("pool, 20 s after the last point is gone", machine=what, places=places(), wrong=writer.wrong); end(m)
+        while had < points and writer.wrong is None: had = until("a point", epoch) - first; say("pool", machine=what, points=had, places=places(), worker_disk_mb=int(on("w0", "df -BM --output=used /var/lib/virtax | tail -1").strip(" M\n")), **layers()); time.sleep(10)
+        writer.stopping = True; vx(f"machine update {m} --label understudy=off"); until("no point is left", lambda: vj("point list").get("points", []) == []); time.sleep(20)
+        say("pool, 20 s after the last point is gone", machine=what, places=places(), guest_writes=disk_writes(m), wrong=writer.wrong, **layers()); end(m)
 
 def quantiles(seconds):
     ms = sorted(s * 1e3 for s in seconds)
@@ -170,12 +175,13 @@ def silence(writer, since):
 
 def frozen_early():
     """Of the captures in the workers' logs, how many froze a disk before its machine was held still for them, so that the
-    point's disk is older than its memory. virtax 0.1.11 to 0.1.19 did that now and then (its issue 1987)."""
-    held, alone = set(), set()
+    point's disk is older than its memory. virtax 0.1.11 to 0.1.19 did that now and then (its issue 1987). From 0.1.21 on a disk that
+    was not written is not frozen at all."""
+    held, alone, kept = set(), set(), 0
     for vm in "w0", "w1":
-        log = on(vm, "sudo journalctl -u virtax-worker --no-pager -o cat | grep -E 'names a newer live layer|machine.capture.*Freeze' || true"); log = re.sub(r"\x1b\[[0-9;]*m", "", log)
-        held |= set(re.findall(r'machine\.capture.*Freeze.*LayerName\("(\w+)"\)', log)); alone |= set(re.findall(r"names a newer live layer .*live=(\w+)", log))
-    return {"captures": len(held), "disks_frozen_early": len(held & alone)}
+        log = on(vm, "sudo journalctl -u virtax-worker --no-pager -o cat | grep -E 'names a newer live layer|machine.capture.*(Freeze|kept as they are)' || true"); log = re.sub(r"\x1b\[[0-9;]*m", "", log)
+        held |= set(re.findall(r'machine\.capture.*Freeze.*LayerName\("([\w.]+)"\)', log)); alone |= set(re.findall(r"names a newer live layer .*live=([\w.]+)", log)); kept += len(re.findall(r"machine\.capture.* kept=1 ", log))
+    return {"captures": len(held), "disks_not_written": kept, "disks_frozen_early": len(held & alone)}
 
 def end(m):
     """Leaves the lab as it was, for what comes next. The agent removes the points of a machine that runs, not of one that is gone."""

@@ -77,7 +77,7 @@ jobs:
         run: |
           for w in w0 w1; do
             lab/on $w 'for d in $(ls /sys/class/net | grep ^us[01]-); do tc -s qdisc show dev $d; done; ip -br link | grep -E "virtax-x|us[01]"' || true
-            lab/on $w 'sudo journalctl -b -u virtax-worker -u virtax-storage --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/$w.log || true
+            lab/on $w 'sudo journalctl -u virtax-worker -u virtax-storage --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/$w.log || true
           done
           lab/on ctl 'sudo journalctl -u virtax-control --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/ctl.log || true
       - uses: actions/upload-artifact@v6
