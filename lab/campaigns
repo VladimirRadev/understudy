@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: what the points of a machine take of the pool, on virtax 0.1.21. The branch control/virtax-0.1.20 does the same on 0.1.20.
-pool 300
-pool 301
-pool 302
+# 25 Dec: campaign 5, on virtax 0.1.21 as it is released: 51 cuts with the seeds of campaigns 3 and 4, and the speed.
+speed final; 17 2027
+17 2028
+17 2029
