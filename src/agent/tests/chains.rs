@@ -288,6 +288,22 @@ async fn a_takeover_is_finished_before_the_machine_is_heard() {
     assert_eq!(control.port().as_deref(), Some("m2"));
 }
 
+/// Until its hold is closed, virtax lets nothing of a new machine out to where its callers are.
+#[tokio::test]
+async fn a_new_machine_is_shut_until_its_hold_is_closed() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let egress = |machine: &Machine| machine.shape.nets().next().unwrap().egress.clone();
+    let answer = control.gate("B create p1", 0, true, false);
+    let dies = go(&b, seen(&a, "m1").await);
+    answer.reached().await;
+    dies.abort();
+    assert_eq!(egress(&seen(&a, "m2").await), Egress::Nothing);
+    look(&agent("N", "w1").await, &[]).await;
+    has_let_out(&control, "m2").await;
+    assert_eq!(egress(&seen(&a, "m2").await), Egress::Everything);
+}
+
 /// The same, but it is the server that dies and comes back. What the machine said is gone with its memory in any case, and what
 /// the one before it said is not, as long as nobody lets it go on from its disks.
 #[tokio::test]

@@ -267,6 +267,18 @@ impl api::machine::machine_server::Machine for Served {
         }
         Ok(Response::new(self.0.change(&asked.machine, |m| m.shape.as_mut().unwrap().devices.retain(|d| !named(d)))?))
     }
+    async fn egress(&self, request: Request<api::machine::EgressRequest>) -> Answer<cp::Placed> {
+        let asked = request.into_inner();
+        Ok(Response::new(self.0.change(&asked.machine, |m| {
+            for device in &mut m.shape.as_mut().unwrap().devices {
+                if let Some(mp::device::Kind::Net(net)) = &mut device.kind
+                    && net.name == asked.net
+                {
+                    net.egress = asked.egress.clone();
+                }
+            }
+        })?))
+    }
     async fn stop(&self, request: Request<api::machine::StopRequest>) -> Answer<cp::Wanted> {
         let agent = who(&request);
         let id = request.into_inner().machine;

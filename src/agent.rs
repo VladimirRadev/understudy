@@ -12,8 +12,8 @@ use anyhow::{Context, Result, bail};
 use tokio::net::UdpSocket;
 use tokio::time::{interval, sleep, timeout};
 use virtax::{
-    Client, Conflict, Device, DiskId, Doing, Error, Health, HostTarget, Machine, MachineHandle, MachineId, Member,
-    Missing, NodeName, Overcommit, Phase, Point, PointId, PointState, Shape, Target, Worker,
+    Client, Conflict, Device, DiskId, Doing, Egress, Error, Health, HostTarget, Machine, MachineHandle, MachineId,
+    Member, Missing, NodeName, Overcommit, Phase, Point, PointId, PointState, Shape, Target, Worker,
 };
 
 use crate::flows;
@@ -573,7 +573,8 @@ impl Agent {
         making = making.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot);
         for device in &point.shape.devices {
             making = match device {
-                Device::Net(net) => making.net(net.clone()),
+                // It keeps the address for itself, but what it says to the outside goes nowhere until its hold is closed.
+                Device::Net(net) => making.net(net.clone().egress(Egress::Nothing)),
                 Device::Block(block) if block.is_boot() => making,
                 Device::Block(block) => {
                     let mut block = block.clone();
@@ -615,6 +616,17 @@ impl Agent {
                 }
                 println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
                 held = (early == 0).then_some(holds);
+            }
+            if !was_held {
+                // From here on the hold keeps what it says. Each net gets back what it may send, as the newest point has it.
+                let mut points = self.points_of(new).await?;
+                points.sort_by_key(epoch_of);
+                for net in new.shape.nets() {
+                    if let Some(had) = points.iter().rev().find_map(|p| p.shape.nets().find(|had| had.name == net.name))
+                    {
+                        handle.egress(&net.name, had.egress.clone()).await?;
+                    }
+                }
             }
             if early > 0 {
                 // Not before it runs: a machine that has not started stops when its point is gone.
