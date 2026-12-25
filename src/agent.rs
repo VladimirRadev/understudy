@@ -473,12 +473,18 @@ impl Agent {
         Ok(all)
     }
 
-    /// Waits until it is certain that `new` can never start.
+    /// Waits until it is certain that `new` can never start. Fails when another machine has its place.
     async fn is_stranded(&self, new: &Machine) -> Result<()> {
-        while !can_never_start(&self.client.machine(new.id.clone()).get().await?) {
+        loop {
+            let now = self.client.machine(new.id.clone()).get().await?;
+            if nets(&now).is_empty() {
+                bail!("another machine has its place already");
+            }
+            if can_never_start(&now) {
+                return Ok(());
+            }
             sleep(LOOK).await;
         }
-        Ok(())
     }
 
     /// The fence: takes the nets of `machine` away. From here on nothing it sends is ever let out (see `guard`), and its

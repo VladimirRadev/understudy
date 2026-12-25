@@ -212,6 +212,23 @@ async fn a_port_that_was_led_to_a_dead_machine_is_led_on() {
     assert_eq!((control.heard()[0].0.clone(), control.port()), (m3.clone(), Some(m3)));
 }
 
+/// B waits for m2 to run when A takes it over, and A dies then. B has to go on, and not to wait any longer.
+#[tokio::test]
+async fn an_agent_does_not_wait_for_a_machine_that_was_taken_over() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    lock(&control.world).slow_start = true;
+    look(&b, &["w0"]).await;
+    wait_for("m2 is held", || control.machine("m2").is_ok_and(|m2| m2.labels.contains_key(HELD))).await;
+    let create = control.gate("A create", 0, false, false);
+    let dies = go(&a, seen(&a, "m2").await);
+    create.reached().await;
+    dies.abort();
+    lock(&control.world).slow_start = false;
+    looks(&b, &b, 6).await;
+    assert!(after(&control, "m2").is_some(), "nobody goes on");
+}
+
 /// A server that is well is judged wrongly, and its machine has two nets. The guard looks between the two unpluggings.
 #[tokio::test]
 async fn half_a_fence_costs_no_point() {
