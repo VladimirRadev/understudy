@@ -246,27 +246,44 @@ async fn half_a_fence_costs_no_point() {
     assert_eq!(addresses(&m2.shape), ["10.0.0.2", "10.0.0.3"]);
 }
 
-/// The second unplugging takes long, and the machine is guarded with the net that is left. What it says then is not lost.
+/// The agent dies between the two unpluggings. Nobody asked for a machine with one net, so it goes on with both.
 #[tokio::test]
-async fn what_is_said_during_half_a_fence_is_not_lost() {
+async fn a_fence_that_stops_half_way_costs_no_net() {
     let (control, _running) = no_port(&[("eth0", "10.0.0.2"), ("eth1", "10.0.0.3")]).await;
     let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
     look(&a, &[]).await;
     has_let_out(&control, "m1").await;
     let second = control.gate("B unplug m1", 1, false, false);
-    go(&b, seen(&b, "m1").await);
+    let dies = go(&b, seen(&b, "m1").await);
     second.reached().await;
-    let before = epoch(&control, "m1") + 5;
+    let let_out = epoch(&control, "m1") - 1;
+    dies.abort();
     for _ in 0..12 {
         sleep(LOOK).await;
         look(&a, &[]).await;
     }
-    wait_for("it lets something out with one net", || epoch(&control, "m1") > before).await;
-    let let_out = epoch(&control, "m1") - 1;
-    second.open();
-    wait_for("m2", || after(&control, "m1").is_some()).await;
-    let from = epoch_of_point(&control, &made_from(&control));
-    assert!(from >= let_out, "it goes on from epoch {from}, and {let_out} was let out");
+    let m2 = control.machine(&after(&control, "m1").expect("nobody went on")).unwrap();
+    assert_eq!(addresses(&m2.shape), ["10.0.0.2", "10.0.0.3"]);
+    let from = control.heard()[0].1.clone();
+    let made = m2.labels.get(FROM).map(String::as_str);
+    assert_eq!(made, Some("m1"), "made from {from}, and epoch {let_out} was let out");
+}
+
+/// A point with one net that was taken in the middle of a fence is newer than the one with both, and no better.
+#[tokio::test]
+async fn a_point_with_all_nets_is_taken_first() {
+    let (control, _running) = no_port(&[("eth0", "10.0.0.2"), ("eth1", "10.0.0.3")]).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let capture = control.gate("B capture", 0, false, false);
+    go(&b, seen(&a, "m1").await);
+    capture.reached().await;
+    let handle = a.client.machine(MachineId::from("m2".to_owned()));
+    handle.unplug("eth0").await.unwrap();
+    capture.open();
+    wait_for("a point with one net", || control.points().iter().any(|(_, of, ready)| of == "m2" && *ready)).await;
+    sleep(LOOK).await;
+    let point = a.newest_safe(&seen(&a, "m2").await).await.unwrap();
+    assert_eq!(point.map(|point| point.id.to_string()), Some("p1".into()));
 }
 
 /// The agent dies when it has asked for the machine and has not closed its hold. That machine may say anything.
@@ -300,6 +317,12 @@ async fn a_takeover_is_finished_before_the_machine_is_heard() {
     }
     ports.reached().await;
     assert_eq!(epoch(&control, "m2"), 0, "it has begun to let something out");
+    let m2 = seen(&a, "m2").await;
+    assert_eq!(
+        m2.shape.nets().next().unwrap().egress,
+        Egress::Nothing,
+        "the one before it could still speak with its address"
+    );
     ports.open();
     has_let_out(&control, "m2").await;
     assert_eq!(control.port().as_deref(), Some("m2"));
