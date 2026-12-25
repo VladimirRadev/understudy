@@ -1,7 +1,7 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: what 1000 points take of the pool on virtax 0.1.21, the length that also fits on 0.1.20 (branch control/virtax-0.1.20).
-pool 1000
-pool 1001
-pool 1002
-pool 1003
+# 25 Dec: all checks on virtax 0.1.21 with the agent that is fixed for chained takeovers.
+checks 0
+checks 1
+checks 2
+checks 3
