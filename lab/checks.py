@@ -27,6 +27,10 @@ def power(vm, what):
     if what == "on":
         until(f"{vm} answers", lambda: on(vm, "systemctl is-active virtax-worker").strip() == "active"); time.sleep(5)
         until(f"{vm} is alive", lambda: any(k["name"] == f"worker-{vm[-1]}" and k["health"] == "alive" for k in vj("node list")["members"]))
+def next_writer(writer, port):
+    """Another client in the place of `writer`, once that has its last answer. It may have sent that question long ago, before a power
+    cut, and asked between two questions of the new one it would look like a write too many."""
+    writer.stopping = True; writer.join(60); writer = Writer(port); writer.start(); return writer
 def has(port): return int(until("Redis answers", lambda: cuts.ask(port, b"GET", b"n"), 90))
 
 def main():
@@ -78,12 +82,12 @@ def main():
     power("w0", "on"); stood = cuts.returned("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); print(f"      virtax-control had to be started again: {stood}")
 
     print("\n5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.")
-    writer.stopping = True; writer = Writer(port); writer.start(); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); power("w1", "cut"); known = writer.confirmed; power("w1", "on")
+    writer = next_writer(writer, port); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); power("w1", "cut"); known = writer.confirmed; power("w1", "on")
     stood = cuts.returned("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known); print(f"      virtax-control had to be started again: {stood}"); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
 
     print("\n6. The label is taken off.")
-    until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); m = machine()["id"]; vx(f"machine update {m} --label understudy=off"); time.sleep(6)
-    quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), f"{slow} writes in 3 s before, {quick} after"); left = [(p["of"], p["labels"]) for p in vj("point list")["points"]]; check("no point is left", left == [], left)
+    until("a safe point", safe); writer = next_writer(writer, port); time.sleep(3); slow = len(writer.replies); m = machine()["id"]; vx(f"machine update {m} --label understudy=off"); time.sleep(6)
+    quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), writer.wrong or f"{slow} writes in 3 s before, {quick} after"); left = [(p["of"], p["labels"]) for p in vj("point list")["points"]]; check("no point is left", left == [], left)
     writer.stopping = True
 
     print("\n7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.")

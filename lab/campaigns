@@ -1,6 +1,7 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: all checks on virtax 0.1.20, once more on the final version of the lab. Campaign 4 is the commit 9540f22, with the same agent.
+# 25 Dec: all checks on virtax 0.1.20 on the final version of the lab. Campaign 4 is the commit 9540f22, with the same agent.
 checks 0
 checks 1
 checks 2
+checks 3
