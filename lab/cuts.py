@@ -7,7 +7,7 @@ usage: cuts.py COUNT SEED        COUNT cuts at the moments that SEED gives
        cuts.py protected NAME    the second part of that alone
        cuts.py restarts COUNT    what a client feels when virtax-control is started again, with no server cut
 Every result is one JSON line, in cuts.jsonl too."""
-import json, os, platform, random, selectors, shutil, socket, statistics, subprocess, sys, threading, time
+import json, os, platform, random, re, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
 
@@ -149,6 +149,15 @@ def silence(writer, since):
     until("the client goes on or gives up", lambda: writer.wrong or sum(t > since + 4 for t, _ in writer.replies) > 5, 120)
     times = [t for t, _ in writer.replies]; return None if writer.wrong else round(max(b - a for a, b in zip(times, times[1:]) if b > since), 2)
 
+def frozen_early():
+    """Of the captures in the workers' logs, how many froze a disk before its machine was held still for them, so that the
+    point's disk is older than its memory. virtax 0.1.11 to 0.1.19 did that now and then (its issue 1987)."""
+    held, alone = set(), set()
+    for vm in "w0", "w1":
+        log = on(vm, "sudo journalctl -u virtax-worker --no-pager -o cat | grep -E 'names a newer live layer|machine.capture.*Freeze' || true"); log = re.sub(r"\x1b\[[0-9;]*m", "", log)
+        held |= set(re.findall(r'machine\.capture.*Freeze.*LayerName\("(\w+)"\)', log)); alone |= set(re.findall(r"names a newer live layer .*live=(\w+)", log))
+    return {"captures": len(held), "disks_frozen_early": len(held & alone)}
+
 def end(m):
     """Leaves the lab as it was, for what comes next."""
     vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
@@ -203,7 +212,7 @@ def main():
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
     say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
         failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None,
-        control_restarts=sum("control_restart_pause_s" in r for r in results), their_pauses_s=[r["control_restart_pause_s"] for r in results if "control_restart_pause_s" in r])
+        control_restarts=sum("control_restart_pause_s" in r for r in results), their_pauses_s=[r["control_restart_pause_s"] for r in results if "control_restart_pause_s" in r], **frozen_early())
     sys.exit(any(r["lost"] != 0 or "failed" in r for r in results) or len(results) < count)
 
 if __name__ == "__main__": main()

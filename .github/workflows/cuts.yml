@@ -83,4 +83,4 @@ jobs:
           lab/on ctl 'sudo journalctl -u virtax-control --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/ctl.log || true
       - uses: actions/upload-artifact@v6
         if: always()
-        with: {name: "cuts-${{ strategy.job-index }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}
+        with: {name: "cuts-${{ strategy.job-index }}-${{ github.run_attempt }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}

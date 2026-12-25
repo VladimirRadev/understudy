@@ -82,8 +82,25 @@ def main():
     stood = cuts.returned("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known); print(f"      virtax-control had to be started again: {stood}"); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
 
     print("\n6. The label is taken off.")
-    until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); vx(f"machine update {machine()['id']} --label understudy=off"); time.sleep(6)
+    until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); m = machine()["id"]; vx(f"machine update {m} --label understudy=off"); time.sleep(6)
     quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), f"{slow} writes in 3 s before, {quick} after"); left = [(p["of"], p["labels"]) for p in vj("point list")["points"]]; check("no point is left", left == [], left)
-    writer.stopping = True; print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
+    writer.stopping = True; cuts.end(m)
+
+    print("\n7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.")
+    m, port = cuts.start("disk-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe)
+    # Each number has a block of its own, which is never written again. Redis tells it once it is synced.
+    blocks = base64.b64encode(b'i=0; while :; do i=$((i+1)); printf "%4095s\\n" $i >> /data/blocks; sync; redis-cli set n $i > /dev/null; sleep 0.01; done').decode()
+    shell(m, f"echo {blocks} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &")
+    # The agent dies when virtax freezes a disk too early, so that this very point is the last one, or after 170 s without that.
+    seen = on("w0", "sudo timeout 170 sh -c \"journalctl -fu virtax-worker -n0 -o cat | grep -m1 'names a newer live layer'\"; sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy")
+    new = taken_by("worker-1"); told = has(port); vx(f"machine stop {new} --force --wait"); print(f"      taken over from a point whose disk was frozen too early: {bool(seen)}")
+    def from_disk():
+        vx(f"machine start {new}")
+        try: return until("it runs", lambda: vj(f"machine get {new}")["phase"] == "running", 40)
+        except RuntimeError: vx(f"machine stop {new} --force --wait"); raise  # a guest hung at boot
+    until("it starts from its disk", from_disk, 200); there = set(shell(new, 'tr -cd "0-9\\n" < /data/blocks').split())
+    missing = [n for n in range(1, told + 1) if str(n) not in there]; check("every number it told is on its disk", told > 100 and missing == [], f"{told} told, {len(missing)} missing")
+    froze = cuts.frozen_early(); check("no disk is frozen before its machine is held still", froze["captures"] > 100 and froze["disks_frozen_early"] == 0, froze); agent("w0", "start")
+    print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()
