@@ -1,9 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 26 Dec: the final agent. Forced chains.
-chains 101:60
-chains 102:60
-chains 103:60 UNDERSTUDY_LATE=300
-chains 104:60 UNDERSTUDY_LATE=300
-chains 105:60 UNDERSTUDY_LATE=1000
-chains 106:60 UNDERSTUDY_LATE=1000
+# 26 Dec: the final agent. The cuts.
+17 2027
+17 2028
+17 2029
