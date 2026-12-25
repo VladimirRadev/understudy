@@ -5,12 +5,13 @@ boot, three levels of virtualization deep). `lab/table.py FILE...` makes a table
 
 ## virtax 0.1.20 as it is released, 25 December
 
-The agent is the same in all of them: `src/` has not changed since `5e79c3f`.
+The agent is the same in all rows for 0.1.20: `src/` has not changed since `5e79c3f`. On the branch `control/virtax-0.1.18` it is
+the agent of campaign 3 with the SDK of 0.1.18.
 
 | File | Lab | What |
 | - | - | - |
 | [`campaign-4.md`](campaign-4.md) | `9540f22` | the 51 cuts of the README as a table |
-| `campaign-4-job-1.jsonl`, `-2`, `-3` | `9540f22` | the same cuts in three jobs of 17, with the seeds of campaign 3 (2027, 2028, 2029). Job 1 begins with the speed in the README. `...-agents.txt` is what the agents logged. The last line of each job counts the captures in the workers' logs and those that froze a disk too early (virtax issue 1987) |
+| `campaign-4-job-1.jsonl`, `-2`, `-3` | `9540f22` | the same cuts in three jobs of 17, with the seeds of campaign 3 (2027, 2028, 2029). Job 1 begins with the speed in the README. `...-agents.txt` is what the agents logged. The last line of each job counts the captures in the workers' logs and those that froze a disk too early (virtax issue 1987). These logs are incomplete: a cut takes the last captures before it from them, and among these every point that a machine went on from. They have 695 captures, 167 of the speed part and 528 of the 1,317 points of the cuts |
 | `campaign-4-speed-host-2.jsonl`, `-3` | `94bdfb2` | the speed on two more hosts |
 | `campaign-4-speed-virtax-0.1.18-host-1.jsonl`, `-2` | branch `control/virtax-0.1.18` | the speed of virtax 0.1.18 with our patch on the same day. All five speeds were measured on the same model of processor (Xeon 6975P-C) |
 | `checks.txt` | `0347360` | `lab/checks.py`, the promises of `docs/correctness.md` |
@@ -25,13 +26,16 @@ All starts of that day:
 - `lab/checks.py` on 0.1.18 ran to its end in two jobs: `checks-virtax-0.1.18.txt`, and one before it in a cluster without other changes,
   which passed all 22 with 0 of 328 captures too early. That is why the check now makes such changes.
 - Campaign 4 and the speed: every job that ran is in the files above, and none failed.
-- About two of three jobs met an AMD host (50 of 77). They end at once and were started again.
+- 50 of the 78 jobs up to there met an AMD host. They end at once and were started again. One job of a diagnosis was cancelled.
+
+The runs behind the counts of too early disks: none of 4,602 captures in the 14 jobs of `lab/checks.py` on 0.1.20 (runs 51754552562,
+51756201445, 51756403532, 51758187237, 51761960465 and 51761965838), 2 of 290 on 0.1.18 in a busy cluster (51756400106), none of 328 on
+0.1.18 in a quiet one (51754460272), and 2 of 360 on 0.1.18 in the old log of 23 December (51208534939).
 
 ## virtax 0.1.18 with a patch of ours, 22 and 23 December
 
-The patch let virtax capture a machine more than 63 times. virtax has fixed that since, and the patch is in the history of this
-repository (`patches/` in `3ccc725`). Every point of these runs could have a disk older than its memory
-(`docs/correctness.md`, "A point's disk, and our numbers before 25 December").
+The patch in `patches/` let virtax capture a machine more than 63 times. virtax has fixed that since. Every point of these runs
+could have a disk older than its memory (`docs/correctness.md`, "A point's disk, and our numbers before 25 December").
 
 | File | Agent | What |
 | - | - | - |
