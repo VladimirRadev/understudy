@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: what 2500 points take of the pool on virtax 0.1.20. Not to be merged.
-pool 2500
-pool 2501
-pool 2502
+# 25 Dec: what 1000 points take of the pool on virtax 0.1.20. Not to be merged.
+pool 1000
+pool 1001
+pool 1002
