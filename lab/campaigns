@@ -1,7 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 26 Dec: a third try of the forced chains.
+# 26 Dec: control, the agent of 1270937. Not to be merged.
 chains 1:25
 chains 2:25 UNDERSTUDY_LATE=1000
 chains 3:25 UNDERSTUDY_LATE=300
-checks 0
