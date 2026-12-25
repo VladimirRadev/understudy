@@ -11,15 +11,18 @@ Principle: output commit, as in Remus (Xen, 2008) and COLO (QEMU). It is not our
   layer, whatever part of it reached the pool, is not in that copy's chain.
 - So a write that was fsynced after point n is gone after a takeover from n. That is correct only because nobody outside was
   told about it: see (c).
-- That the disks and the memory of a point are of one instant is virtax's promise. From 0.1.11 to 0.1.19 it did not always keep it
-  ([issue 1987](https://github.com/boxd-sh/virtax/issues/1987)), so Understudy needs 0.1.20. What that means for our older numbers
-  is [below](#a-points-disk-and-our-numbers-before-25-december).
+- That the disks and the memory of a point are of one instant is virtax's promise, and so is that every worker reads the same disk from the
+  pool. Releases before 0.1.21 did not always keep the two ([issues 1987](https://github.com/boxd-sh/virtax/issues/1987) and
+  [2009](https://github.com/boxd-sh/virtax/issues/2009)), so Understudy needs 0.1.21. What that means for our older numbers is
+  [below](#a-points-disk-and-our-numbers-before-25-december).
 - Test A (`lab/checks.py`, part 1): write marker file 1, wait for a safe point, write and sync marker file 2, cut the server. The takeover machine
   must have marker 1 and must not have marker 2.
 
 - Test F (`lab/checks.py`, part 7): a program writes numbers to its disk, syncs each and then gives it to Redis. The machine is taken
   over, a client asks Redis for the newest number, and the machine is stopped by force and started again, so that it has only its disk.
   That number and all before it must be there. Each run tests one point.
+- Test G (`lab/checks.py`, part 8): the same program runs, the server loses its power, comes back and takes the machine again. The machine is
+  made to forget what it has in memory of its disk, and reads all numbers from it. Each run tests one return.
 
 ## (b) The old server must never act beside the new one when it is only cut off
 Three layers, the first alone is enough for what the outside sees:
@@ -62,6 +65,8 @@ The nasty moments:
   the takeover finish, heal the cut, keep the client running. No packet of the old machine leaves its server, both write to disks
   of their own, and the old process ends. Then the same with the opening of the hold stretched to 8 seconds, so that the cut
   falls between the answers and the opening: the late epoch does go out beside the new machine, and the client notices nothing.
+- Test H (`lab/checks.py`, part 9): a server is cut off ten times, for 1 to 5 s, so that both agents can be wrong about each other. After
+  each cut one machine must be left, with a safe point, and the client must go on over its one connection.
 - Test C: `src/model.rs` has the rule for one takeover as a small model and goes through every order of cut, heal, late report, crash of the
   agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing.
 
@@ -95,6 +100,17 @@ Only to one after which nothing it said was heard without a hold. A point is not
 - A machine that took another one's place goes on from that one's point until it has a safe one of its own, because until then it
   has let nothing out: its hold is closed before its first packet. So a second failure right after a takeover loses nothing
   either (part 4 of `lab/checks.py`).
+- And later nobody may go back to that one's points. An agent can be late: it has read an old point, and wants to start the old machine from
+  it when others have long gone on. All that would stop it is the address, which is free for a moment during every takeover. So before a
+  machine lets out its first epoch, its agent takes four steps, once the machine's first own point is ready:
+  1. It looks whether the machine still has its net. If so, whoever takes the machine over later will find its own point, and nobody needs an
+     older one.
+  2. It removes all points of the machines before it. From then on nobody can start from one.
+  3. It looks once more. If the net is still there, the address was never free until now, so nobody has started from one either.
+  4. It opens the hold.
+
+  `src/model.rs` has this as a second model. Each shorter or other order fails there: without the last look, or with the removal after the
+  opening, an old state can come back, and with the removal before the first look a rightful successor loses the point it was started from.
 - One case is the other way round. A server that loses its power and comes back before anybody took its machine starts it from its
   disks, with an empty memory. A point says which start of the server it belongs to. If that start is over, the agent takes the
   machine back to its point (part 5). Between the start from the disks and that moment, the machine speaks as if it were new.
@@ -137,6 +153,50 @@ had confirmed are missing. Nothing in the point tells.
   early. The last captures before each cut were lost from the logs with the server's power. The agents' logs show 49 of the 51 takeovers,
   and none of the points that these went on from is in the logs.
 
+## What virtax 0.1.21 fixed, and our runs before it
+Three more faults that 0.1.21 fixes could have touched us. We have seen none of them, and mostly because we had not looked.
+
+- **A server that comes back read half-written copies** ([issue 2009](https://github.com/boxd-sh/virtax/issues/2009)). A worker keeps copies of
+  disk layers on its own disk. After a power loss it took a copy that it had not finished writing for the whole layer, and what was right in
+  the pool read as zeros there. In our cuts every server comes back and soon takes the machine again, so this could have met us at every second
+  takeover. The cuts could not show it, because their Redis never reads its disk again. So what the machine answered from memory was measured, and
+  what its disk held on a server that had lost its power before was not. Test G looks at that now. It passed in both runs on 0.1.20 and in
+  all 18 on 0.1.21. So we have not seen the fault in our own case, but two runs do not show that 0.1.20 was safe.
+- **A capture while the storage server starts again** ([2017](https://github.com/boxd-sh/virtax/issues/2017),
+  [2057](https://github.com/boxd-sh/virtax/issues/2057)) could become ready without the last writes to the disk. Our agent takes a point about twice a
+  second, so on a server that lives, a restart of `virtax-storage` alone would probably have met this. We have never tried that. In our cuts the
+  whole server goes.
+- **A point asked for just before a device changes** ([2058](https://github.com/boxd-sh/virtax/issues/2058)) could become ready and start no machine.
+  Our fence is such a change: it unplugs the old machine's net, and the takeover then goes on from the newest point. If the old server still
+  lives and a point waits at that very moment, the takeover could have chosen one that starts no machine. We conclude that from the
+  report. We have not seen a machine that did not start for this reason; those that did not were our own fault (next section). 0.1.21 takes a waiting point before it makes the change.
+
+## A fault of our own, found on 25 December
+Until `c138c74` the agent did two things wrong when a server was cut off for a short time.
+
+- **It judged others by a time in which it had heard nothing itself.** When the cut healed after a few seconds, its question to the control node was
+  answered late, and it called the other agent silent at once. So it took a machine away from a server that was well. That costs a pause and
+  no data. Now it begins to listen anew after a second without an answer.
+- **It did not finish a chain.** When both agents were wrong about each other at the same moment, a machine was taken over again before its
+  successor was done. The first machine of the chain then stayed marked as protected, with a safe point, and both agents tried again and again to
+  start it from there. Its public port still led to it, so the client was cut off. Only the address, which was in use, kept them from it. A later
+  takeover frees the address for a moment, and then an old state could have come back, and confirmed writes would have been lost. We have not seen
+  that last step, but nothing excluded it. The argument and the model had covered one takeover, not a chain of them.
+
+We found it when we repeated part 2 of the checks many times. Test H (`lab/checks.py`, part 9) now cuts a server off ten times, for 1 to 5
+s. The agent before the fix failed it in 2 of 3 jobs. Our first fix (`c138c74`) passed it in 4 of 4, and it was still wrong: it removed
+the old points before the first look. In longer jobs of the same it failed after 7 and after 32 short cuts, because a rightful successor
+had lost its point. The second fix (`b0979e5`) is the four steps in (d). It passed Test H in all jobs that ran it, 5 of 5. In two long
+jobs it went through 400 short cuts, and none went wrong.
+
+The campaigns up to number 6 ran with one or both of these faults. None of their cuts met them. A server without power has no agent that
+could be wrong, and each of those cuts ended with one machine and the right counter.
+
+Two cases remain that we have not tested. If the agents cannot hear each other for long and both still reach the control node, each will
+take the other's machines again and again. By the rule above nothing is lost, but the machines hardly get on. And a request to make a
+machine that is on its way for so long that a successor has come and gone meanwhile could get the address with a point that is then
+removed. Such a machine says nothing wrong, but it stands in the way until somebody removes it.
+
 ## Two failures in a row
 A server that has just come back can take a machine as soon as its worker follows the cluster again, usually a second or two after
 its start. With virtax 0.1.18 it sometimes never did: after 7 of 52 cuts. In one of our logs the worker's copy of the Raft log stood at
@@ -145,6 +205,7 @@ and the agent said so in its log. Starting `virtax-control` again brought the wo
 worker stands still for a minute, and it counts it and measures what the client feels of it. Until then the cluster has one server less
 to take machines, but nothing is lost: the points are in the pool.
 
-virtax 0.1.19 fixed a fault that fits what we saw: a leader that waited for the answer of a node could send it nothing more once that
-node had lost its power ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). On 0.1.20 no worker stood still, in 51 cuts and in
-15 runs of `lab/checks.py` with two power cuts each. We have not shown that 1903 was the cause of what we saw.
+virtax 0.1.19 fixed a fault that fits what we saw: a leader that waited for the answer of a node could send it nothing more once
+that node had lost its power ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). On 0.1.20 and 0.1.21 no worker stood
+still, in 204 cuts and in 35 runs of `lab/checks.py` with two or three power cuts each. We have not shown that 1903 was the cause
+of what we saw.
