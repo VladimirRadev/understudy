@@ -6,8 +6,9 @@ usage: cuts.py COUNT SEED        COUNT cuts at the moments that SEED gives
        cuts.py speed NAME        how fast clients are served, first unprotected, then protected
        cuts.py protected NAME    the second part of that alone
        cuts.py restarts COUNT    what a client feels when virtax-control is started again, with no server cut
+       cuts.py pool POINTS       what so many points take of the pool, first with nothing written to the machine's disk, then with writes
 Every result is one JSON line, in cuts.jsonl too."""
-import json, os, platform, random, re, selectors, shutil, socket, statistics, subprocess, sys, threading, time
+import base64, json, os, platform, random, re, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
 
@@ -136,6 +137,24 @@ def chat(port, seconds=10):
         while time.time() < end: speaker.sendall(b"PUBLISH room said:%.4f\r\n" % time.time()); time.sleep(0.1)
         time.sleep(3); return quantiles(ages)
 
+def write_blocks(m):
+    """The machine writes to its disk from now on, a number at a time. Each has a block of its own, which is never written again, and
+    Redis gets it as `disk` once it is synced."""
+    script = base64.b64encode(b'i=0; while :; do i=$((i+1)); printf "%4095s\\n" $i >> /data/blocks; sync; redis-cli set disk $i > /dev/null; sleep 0.01; done').decode()
+    vx(f"machine exec {m} -- sh -c 'echo {script} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &'")
+
+def pool(points):
+    """How many places of 64 MiB the pool has given away, every 10 s until the machine has had that many points. A client writes at full
+    pace all the time, so that the points come as fast as they can."""
+    def places(): return sum(int(v["used"]) for v in vj("cluster pool")["volumes"]) >> 26
+    def epoch(): return max(int(p["labels"]["understudy.epoch"]) for p in vj("point list")["points"])
+    for what in "nothing is written to its disk", "its disk is written all the time":
+        m, port = start("pool-" + time.strftime("%H%M%S")); say("pool, before the first point", machine=what, places=places()); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe)
+        if what != "nothing is written to its disk": write_blocks(m)
+        writer = Writer(port); writer.start(); time.sleep(5); first = until("a point", epoch); had = 0
+        while had < points and writer.wrong is None: had = until("a point", epoch) - first; say("pool", machine=what, points=had, places=places(), worker_disk_mb=int(on("w0", "df -BM --output=used /var/lib/virtax | tail -1").strip(" M\n"))); time.sleep(10)
+        writer.stopping = True; vx(f"machine update {m} --label understudy=off"); until("no point is left", lambda: vj("point list").get("points", []) == []); time.sleep(20); say("pool, 20 s after the last point is gone", machine=what, places=places(), wrong=writer.wrong); end(m)
+
 def quantiles(seconds):
     ms = sorted(s * 1e3 for s in seconds)
     return {"writes": len(ms), "p50_ms": round(ms[len(ms) // 2], 2), "p99_ms": round(ms[len(ms) * 99 // 100], 2)} if ms else {"writes": 0}
@@ -164,6 +183,8 @@ def end(m):
 
 def main():
     count, seed = sys.argv[1:3]
+    say("the lab", cluster=vj("cluster version"), processor=re.search(r"model name\s*: (.*)", open("/proc/cpuinfo").read())[1] if not mac else "Apple")
+    if count == "pool": pool(int(seed)); return
     m, port = start("cuts-" + time.strftime("%H%M%S"))
     def measure(what):
         writer = Writer(port); writer.start(); time.sleep(12); writer.stopping = True; time.sleep(3)

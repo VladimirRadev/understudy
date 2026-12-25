@@ -5,7 +5,7 @@ dead_after = 12
 raise_after = 0
 
 [release]
-version = "0.1.20"
+version = "0.1.21"
 
 [[cluster.ranges]]
 name = "ports"

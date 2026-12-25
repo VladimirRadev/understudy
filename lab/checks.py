@@ -31,10 +31,13 @@ def next_writer(writer, port):
     """Another client in the place of `writer`, once that has its last answer. It may have sent that question long ago, before a power
     cut, and asked between two questions of the new one it would look like a write too many."""
     writer.stopping = True; writer.join(60); writer = Writer(port); writer.start(); return writer
-def has(port): return int(until("Redis answers", lambda: cuts.ask(port, b"GET", b"n"), 90))
+def has(port, key=b"n"): return int(until("Redis answers", lambda: cuts.ask(port, b"GET", key), 90))
+def missing(m, told):
+    """The numbers up to `told` that are not on the disk of the machine (cuts.write_blocks)."""
+    there = set(shell(m, 'tr -cd "0-9\\n" < /data/blocks').split()); return [n for n in range(1, told + 1) if str(n) not in there]
 
 def main():
-    m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
+    print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
 
     print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
     until("the early file is written", lambda: "early" in shell(m, "echo early > /data/early; sync; ls /data")); time.sleep(5); address = address_of(m)
@@ -92,22 +95,26 @@ def main():
 
     print("\n7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.")
     other = m; m, port = cuts.start("disk-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe)
-    # Each number has a block of its own, which is never written again. Redis tells it once it is synced.
-    blocks = base64.b64encode(b'i=0; while :; do i=$((i+1)); printf "%4095s\\n" $i >> /data/blocks; sync; redis-cli set n $i > /dev/null; sleep 0.01; done').decode()
-    shell(m, f"echo {blocks} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &")
+    cuts.write_blocks(m)
     # A cluster in which much happens: the labels of another machine change all the time. That made virtax before 0.1.20 freeze disks too early.
     busy = f"for n in 1 2 3 4; do (for i in $(seq 9999); do vx machine update {other} --label noise$n=$i; sleep 0.05; done) & done; wait"
     threading.Thread(target=on, args=("ctl", f"export VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key); timeout 170 bash -c '{busy}' > /dev/null 2>&1", False), daemon=True).start()
     # The agent dies when that happens, so that this very point is the last one, or after 170 s without it.
     seen = on("w0", "sudo timeout 170 sh -c \"journalctl -fu virtax-worker -n0 -o cat | grep -m1 'names a newer live layer'\"; sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy")
-    new = taken_by("worker-1"); told = has(port); vx(f"machine stop {new} --force --wait"); print(f"      taken over from a point whose disk was frozen too early: {bool(seen)}")
+    new = taken_by("worker-1"); told = has(port, b"disk"); vx(f"machine stop {new} --force --wait"); print(f"      taken over from a point whose disk was frozen too early: {bool(seen)}")
     def from_disk():
         vx(f"machine start {new}")
         try: return until("it runs", lambda: vj(f"machine get {new}")["phase"] == "running", 40)
         except RuntimeError: vx(f"machine stop {new} --force --wait"); raise  # a guest hung at boot
-    until("it starts from its disk", from_disk, 200); there = set(shell(new, 'tr -cd "0-9\\n" < /data/blocks').split())
-    missing = [n for n in range(1, told + 1) if str(n) not in there]; check("every number it told is on its disk", told > 100 and missing == [], f"{told} told, {len(missing)} missing")
+    until("it starts from its disk", from_disk, 200); lost = missing(new, told); check("every number it told is on its disk", told > 100 and lost == [], f"{told} told, {len(lost)} missing")
     froze = cuts.frozen_early(); check("no disk is frozen before its machine is held still", froze["captures"] > 100 and froze["disks_frozen_early"] == 0, froze); agent("w0", "start")
+
+    print("\n8. The server loses its power, comes back, and later takes the machine again. It has the disk whole, not only what it had written out before the cut.")
+    m, port = cuts.start("again-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); cuts.write_blocks(m); time.sleep(20)
+    power("w0", "cut"); taken_by("worker-1"); power("w0", "on"); stood = cuts.returned("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); print(f"      virtax-control had to be started again: {stood}")
+    until("a safe point", safe); time.sleep(6); agent("w1", "stop"); again = taken_by("worker-0"); told = has(port, b"disk")
+    # What the machine knows of its disk from before is forgotten, so that it reads the disk itself.
+    print("      memory of the disk dropped:", shell(again, "sync; echo 3 > /proc/sys/vm/drop_caches && echo yes").strip()); lost = missing(again, told); check("every number it told is on the disk that the returned server reads", told > 100 and lost == [], f"{told} told, {len(lost)} missing"); agent("w1", "start")
     print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()

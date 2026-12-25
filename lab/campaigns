@@ -1,4 +1,7 @@
-# COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
+# COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: the commands of the README's "Run it" in their order, on the last version of the lab.
-5 1; checks 0
+# 25 Dec: virtax 0.1.21. All checks with the new part 8, and what the points of a machine take of the pool. The control on 0.1.20 is the
+# branch control/virtax-0.1.20.
+checks 0
+checks 1
+pool 300
