@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The promises of docs/correctness.md, one after the other, on the cluster of the lab. Every line must say "pass".
 usage: checks.py"""
-import base64, re, subprocess, sys, threading, time
+import base64, random, re, subprocess, sys, threading, time
 import cuts
 from cuts import Writer, machine, on, safe, until, vj, vx
 
@@ -115,6 +115,18 @@ def main():
     until("a safe point", safe); time.sleep(6); agent("w1", "stop"); again = taken_by("worker-0"); told = has(port, b"disk")
     # What the machine knows of its disk from before is forgotten, so that it reads the disk itself.
     print("      memory of the disk dropped:", shell(again, "sync; echo 3 > /proc/sys/vm/drop_caches && echo yes").strip()); lost = missing(again, told); check("every number it told is on the disk that the returned server reads", told > 100 and lost == [], f"{told} told, {len(lost)} missing"); agent("w1", "start")
+
+    print("\n9. A server is cut off from the control node and the other agent for a moment, ten times, for 1 to 5 s. Both agents may be wrong about each other then.")
+    m, port = cuts.start("short-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); lengths = random.Random(1); wrong = None; moved = 0
+    for n in range(10):
+        try:
+            server = until("a safe point", safe)["on"]; vm = "w" + server[-1]; time.sleep(1.5); length = lengths.uniform(1, 5)
+            cut_off(vm, True); time.sleep(length); cut_off(vm, False); healed = time.time(); time.sleep(3)
+            until("one machine is left and has a safe point", lambda: len(vj("machine list --label understudy=on")["machines"]) == 1 and not vj("machine list --label understudy=replaced")["machines"] and safe(), 60)
+            goes_on(writer, healed + 2); moved += machine()["on"] != server
+        except RuntimeError as error: wrong = f"cut {n + 1}, {length:.1f} s: {error}"
+        if wrong or writer.wrong: break
+    check("after each cut one machine is left, and the client goes on over its one connection", not wrong and writer.wrong is None, wrong or writer.wrong or f"the machine was on the other server after {moved} of 10, {writer.confirmed} confirmed")
     print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()
