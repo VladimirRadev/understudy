@@ -1,12 +1,9 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 26 Dec: a fourth try of the forced chains.
-chains 1:25
-chains 4:25
-chains 5:25
-chains 2:25 UNDERSTUDY_LATE=1000
-chains 6:25 UNDERSTUDY_LATE=1000
-chains 7:25 UNDERSTUDY_LATE=1000
-chains 3:25 UNDERSTUDY_LATE=300
-chains 8:25 UNDERSTUDY_LATE=300
-chains 9:25 UNDERSTUDY_LATE=300
+# 26 Dec: the final agent. Forced chains.
+chains 101:60
+chains 102:60
+chains 103:60 UNDERSTUDY_LATE=300
+chains 104:60 UNDERSTUDY_LATE=300
+chains 105:60 UNDERSTUDY_LATE=1000
+chains 106:60 UNDERSTUDY_LATE=1000
