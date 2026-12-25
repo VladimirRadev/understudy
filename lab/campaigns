@@ -1,9 +1,15 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 26 Dec: the final agent. The speed.
-speed host-1
-speed host-2
-speed host-3
-speed host-4
-speed host-5
-speed host-6
+# 26 Dec: forced chains after the fixes of 3 faults in 180 rounds.
+chains 101:30
+chains 102:30
+chains 107:30
+chains 108:30
+chains 103:30 UNDERSTUDY_LATE=300
+chains 104:30 UNDERSTUDY_LATE=300
+chains 109:30 UNDERSTUDY_LATE=300
+chains 110:30 UNDERSTUDY_LATE=300
+chains 105:30 UNDERSTUDY_LATE=1000
+chains 106:30 UNDERSTUDY_LATE=1000
+chains 111:30 UNDERSTUDY_LATE=1000
+chains 112:30 UNDERSTUDY_LATE=1000
