@@ -1,7 +1,8 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# Diagnosis of "its hold is opened: 1 writes in 3 s before, 0 after" (campaign 4, first start of its checks). Not to be merged.
+# Diagnosis: the checks with the old order of the two clients, which now say why the second one stopped. Not to be merged.
 checks 1
 checks 2
 checks 3
 checks 4
+checks 5
