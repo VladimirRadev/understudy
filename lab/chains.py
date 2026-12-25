@@ -7,7 +7,7 @@ and no point of another machine, and the client must go on over its one connecti
 usage: chains.py SEED [ROUNDS]"""
 import random, re, subprocess, sys, threading, time
 import cuts
-from checks import power
+from checks_all import power
 from cuts import Writer, on, say, start, until, vj
 
 def drop(flag, *rules): return "; ".join(f"for c in INPUT OUTPUT; do sudo iptables -{flag} $c {rule} -j DROP; done" for rule in rules)
