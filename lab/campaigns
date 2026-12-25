@@ -1,7 +1,5 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: the speed of virtax 0.1.21 on more hosts, until two have the processor (Xeon 6975P-C) of the measurements on 0.1.20.
-speed host-5
-speed host-6
-speed host-7
-speed host-8
+# 25 Dec: the commands of the README's "Run it" in their order, on virtax 0.1.21 and the last version of the lab.
+5 1; checks 0
+5 2; checks 0
