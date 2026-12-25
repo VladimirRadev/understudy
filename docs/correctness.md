@@ -11,8 +11,14 @@ Principle: output commit, as in Remus (Xen, 2008) and COLO (QEMU). It is not our
   layer, whatever part of it reached the pool, is not in that copy's chain.
 - So a write that was fsynced after point n is gone after a takeover from n. That is correct only because nobody outside was
   told about it: see (c).
+- That the disks and the memory of a point are of one instant is virtax's promise. From 0.1.11 to 0.1.19 it did not always keep it
+  ([issue 1987](https://github.com/boxd-sh/virtax/issues/1987)), so Understudy needs 0.1.20. What that means for our older numbers
+  is [below](#a-points-disk-and-our-numbers-before-25-december).
 - Test A (`lab/checks.py`, part 1): write marker file 1, wait for a safe point, write and sync marker file 2, cut the server. The takeover machine
   must have marker 1 and must not have marker 2.
+
+- Test F (`lab/checks.py`, part 7): a program writes numbers to its disk, syncs each and then lets Redis tell it. The machine is taken
+  over, stopped by force and started again, so that it has only its disk. Every number the client was told must be there.
 
 ## (b) The old server must never act beside the new one when it is only cut off
 Three layers, the first alone is enough for what the outside sees:
@@ -109,11 +115,32 @@ server. Connections of virtax's own proxy (hosts on 80 and 443) are the proxy's,
 - What virtax calls ready is in the pool, and the pool survives.
 - The agents' heartbeats decide when a takeover is tried, never whether it is safe.
 
+## A point's disk, and our numbers before 25 December
+From 0.1.11 to 0.1.19 a virtax worker now and then froze a disk for a point shortly before it held the machine still. What the machine
+wrote in between is then in the point's memory, and not on its disk. A machine that goes on from such a point answers correctly, because
+it answers from its memory. But when it is later stopped by force, or loses its power and is started from its disks, writes that it
+had confirmed are missing. Nothing in the point tells.
+
+- Everything we measured before 25 December 2026 ran on 0.1.18, so with this fault. In the one long log of a worker that we have kept
+  from then, 2 of 360 captures had it. Both disks were frozen 0.19 s too early.
+- Our cuts and checks could not see it. The Redis in them keeps everything in memory, and none of them started a machine that had been
+  taken over from its disk. So "no confirmed write lost" was true of what the machine answered after a takeover. For what a program had
+  written to its disk we had not tested it, and after about one point in 200 it could be false.
+- Test F shows it. On 0.1.18, with the labels of another machine changing all the time, 2 of 290 captures froze a disk too early. After the
+  takeover from one of them and a forced stop, 1 of the 228 numbers that the client had been told was not on the disk. In a quiet cluster
+  the same test found nothing on 0.1.18 (0 of 328 captures), so it needs the changes.
+- On 0.1.20 no number was missing in 14 runs of the test, eleven of them with those changes, and none of 4,602 captures froze a disk too
+  early. The same holds for the 695 captures of the 51 cuts. If the fault were still as frequent as in our old log, we would expect
+  about 30 in so many.
+
 ## Two failures in a row
 A server that has just come back can take a machine as soon as its worker follows the cluster again, usually a second or two after
-its start. With virtax 0.1.18 it sometimes never does. In one of our logs the worker's copy of the Raft log stood at entry 2597
-over three starts of `virtax-worker`, while the cluster went on and heartbeats arrived. It then begins and ends no machine, and the
-agent says so in its log. We have not found the cause; our guess is that the power cut took the last entries of that copy, and the
-control node believes they are there. Starting `virtax-control` again brought the worker up to date. `lab/cuts.py` does that when a
-returned worker stands still for a minute, and it counts it and measures what the client feels of it. Until then the cluster has
-one server less to take machines, but nothing is lost: the points are in the pool.
+its start. With virtax 0.1.18 it sometimes never did: after 7 of 52 cuts. In one of our logs the worker's copy of the Raft log stood at
+entry 2597 over three starts of `virtax-worker`, while the cluster went on and heartbeats arrived. It then began and ended no machine,
+and the agent said so in its log. Starting `virtax-control` again brought the worker up to date. `lab/cuts.py` does that when a returned
+worker stands still for a minute, and it counts it and measures what the client feels of it. Until then the cluster has one server less
+to take machines, but nothing is lost: the points are in the pool.
+
+virtax 0.1.19 fixed a fault that fits what we saw: a leader that waited for the answer of a node could send it nothing more once that
+node had lost its power ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). On 0.1.20 no worker stood still, in 51 cuts and in
+14 runs of `lab/checks.py` with two power cuts each. We have not shown that 1903 was the cause of what we saw.

@@ -3,12 +3,41 @@
 One JSON line for each measurement, as `lab/cuts.py` wrote it on GitHub's x86-64 runners (Intel; on the AMD ones virtax's guests hang at
 boot, three levels of virtualization deep). `lab/table.py FILE...` makes a table of them.
 
+## virtax 0.1.20 as it is released, 25 December
+
+The agent is the same in all of them: `src/` has not changed since `5e79c3f`.
+
+| File | Lab | What |
+| - | - | - |
+| [`campaign-4.md`](campaign-4.md) | `9540f22` | the 51 cuts of the README as a table |
+| `campaign-4-job-1.jsonl`, `-2`, `-3` | `9540f22` | the same cuts in three jobs of 17, with the seeds of campaign 3 (2027, 2028, 2029). Job 1 begins with the speed in the README. `...-agents.txt` is what the agents logged. The last line of each job counts the captures in the workers' logs and those that froze a disk too early (virtax issue 1987) |
+| `campaign-4-speed-host-2.jsonl`, `-3` | `94bdfb2` | the speed on two more hosts |
+| `campaign-4-speed-virtax-0.1.18-host-1.jsonl`, `-2` | branch `control/virtax-0.1.18` | the speed of virtax 0.1.18 with our patch on the same day. All five speeds were measured on the same model of processor (Xeon 6975P-C) |
+| `checks.txt` | `0347360` | `lab/checks.py`, the promises of `docs/correctness.md` |
+| `checks-virtax-0.1.18.txt` | branch `control/virtax-0.1.18` | the same checks on virtax 0.1.18 with our patch, where the two of part 7 must fail and do. The third failure is a mistake of the lab: the command that writes the early file failed without a word, on a machine that nobody had taken over yet |
+
+All starts of that day:
+
+- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs. Ten passed all 22 checks, among them all four on the last version of the lab
+  (`0347360`). The other four, on versions before it, failed in "its hold is opened" and nowhere else. The mistake was in the check: the
+  last write of the client before came between two writes of the new one, which then stopped (`413 after 411`). In 140 rounds of taking
+  the label off alone, on the branch `diagnose/label-off`, no silence was longer than 0.75 s.
+- `lab/checks.py` on 0.1.18 ran to its end in two jobs: `checks-virtax-0.1.18.txt`, and one before it in a cluster without other changes,
+  which passed all 22 with 0 of 328 captures too early. That is why the check now makes such changes.
+- Campaign 4 and the speed: every job that ran is in the files above, and none failed.
+- About two of three jobs met an AMD host (50 of 77). They end at once and were started again.
+
+## virtax 0.1.18 with a patch of ours, 22 and 23 December
+
+The patch let virtax capture a machine more than 63 times. virtax has fixed that since, and the patch is in the history of this
+repository (`patches/` in `3ccc725`). Every point of these runs could have a disk older than its memory
+(`docs/correctness.md`, "A point's disk, and our numbers before 25 December").
+
 | File | Agent | What |
 | - | - | - |
-| [`campaign-3.md`](campaign-3.md) | `7db5ac8` | the 52 cuts of the README as a table |
+| [`campaign-3.md`](campaign-3.md) | `7db5ac8` | the 52 cuts as a table |
 | `campaign-3-job-1.jsonl`, `-2`, `-3` | `7db5ac8` | 51 of them, in three jobs, because a runner has disk space for the pool of about 20 cuts. `...-agents.txt` is what the agents logged |
-| `campaign-3-job-1-first-start.jsonl` | `7db5ac8` | the speed in the README, and one cut. Then the lab failed: the agent's files had been installed 30 seconds before the cut and not written out, so the server came back without an agent |
-| `checks.txt` | `7db5ac8` | `lab/checks.py`, the promises of `docs/correctness.md` |
+| `campaign-3-job-1-first-start.jsonl` | `7db5ac8` | the speed at that time, and one cut. Then the lab failed: the agent's files had been installed 30 seconds before the cut and not written out, so the server came back without an agent |
 | `trial-wait-for-answer.jsonl` | between `3343786` and `7db5ac8` | an epoch as before (`old`), with a wait for the machine's answer (`new`, kept), with a longer one |
 | `campaign-2.jsonl` | `3343786`, but for a comment | 6 cuts, then stopped by hand, because the runner's disk was nearly full |
 | `without-hold.jsonl` | `3343786` | 3 cuts with the hold switched off and a point every second. It is meant to lose writes |
