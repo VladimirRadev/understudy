@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: all checks on virtax 0.1.21, with the lab of campaign 5.
-checks 0
-checks 1
-checks 2
+# 25 Dec: what 2500 points take of the pool on virtax 0.1.21. The branch control/virtax-0.1.20 does the same on 0.1.20.
+pool 2500
+pool 2501
+pool 2502
