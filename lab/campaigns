@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 26 Dec: 200 short cuts in each job with the final agent, seeds 11 to 14. Not to be merged.
+# 26 Dec: 200 short cuts in each job with the final agent (8a26d79). Not to be merged.
 checks 11
 checks 12
 checks 13
