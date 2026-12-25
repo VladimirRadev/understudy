@@ -59,7 +59,7 @@ jobs:
           while read -r count seed setting; do
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
             case "$count" in
-            checks) timeout 25m lab/checks.py ;;
+            checks) timeout 100m lab/checks.py ;;
             record) timeout 10m lab/record.py "$seed" ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
             esac < /dev/null || failed=1

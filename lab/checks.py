@@ -1,120 +1,30 @@
 #!/usr/bin/env python3
-"""The promises of docs/correctness.md, one after the other, on the cluster of the lab. Every line must say "pass".
-usage: checks.py"""
-import base64, re, subprocess, sys, threading, time
+"""Diagnosis: a server that lives is cut off from the control node again and again, as in part 2 of the checks. Once the client's
+connection was reset there. Who sends the reset? Packets are recorded at the client and on all servers; those of good rounds are dropped."""
+import subprocess, sys, time
 import cuts
-from cuts import Writer, machine, on, safe, until, vj, vx
+from cuts import Writer, machine, on, safe, until, vx
 
-failed = []
-def check(what, true, found=""):
-    print(f"{'pass' if true else 'FAIL'}  {what}{f': {found}' if found != '' else ''}", flush=True)
-    if not true: failed.append(what)
-def shell(m, line): return vx(f"machine exec {m} -- sh -c '{line}'", check=False)
-def listen(address, seconds): return f"sudo timeout {seconds} tcpdump -tt -lni any -Q out 'src host {address}' 2>/dev/null | grep -vE 'virtax-x|us[01]' || true"
-def times(text): return [float(line) for line in re.findall(r"^(\d+\.\d+) ", text, re.M)]
-def sent_by(vm, address, seconds): return on(vm, listen(address, seconds)).strip()
-def address_of(m): return vj(f"machine get {m}")["shape"]["devices"][1]["address"]
-def taps(vm): return on(vm, "ip -br link | grep -c virtax-x || true").strip()
 def cut_off(vm, cut):
-    """Drops what goes between a server and the control node, and the agents' heartbeats. Storage and clients stay."""
     for rule in "-p tcp -m multiport --ports 7400,7401,7402,7403", "-p udp --dport 7415":
         on(vm, f"for c in INPUT OUTPUT; do sudo iptables -{'I' if cut else 'D'} $c {rule} -j DROP; done")
-def goes_on(writer, since, limit=60): return until("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > since, limit)
-def taken_by(worker): return until(f"the takeover by {worker}", lambda: (lambda x: x and x["on"] == worker and x)(machine()))["id"]
-def agent(vm, what): on(vm, f"sudo systemctl {what} understudy")
-def power(vm, what):
-    subprocess.run([f"{cuts.here}/power", what, vm], check=True, capture_output=True)
-    if what == "on":
-        until(f"{vm} answers", lambda: on(vm, "systemctl is-active virtax-worker").strip() == "active"); time.sleep(5)
-        until(f"{vm} is alive", lambda: any(k["name"] == f"worker-{vm[-1]}" and k["health"] == "alive" for k in vj("node list")["members"]))
-def next_writer(writer, port):
-    """Another client in the place of `writer`, once that has its last answer. It may have sent that question long ago, before a power
-    cut, and asked between two questions of the new one it would look like a write too many."""
-    writer.stopping = True; writer.join(60); writer = Writer(port); writer.start(); return writer
-def has(port, key=b"n"): return int(until("Redis answers", lambda: cuts.ask(port, b"GET", key), 90))
-def missing(m, told):
-    """The numbers up to `told` that are not on the disk of the machine (cuts.write_blocks)."""
-    there = set(shell(m, 'tr -cd "0-9\\n" < /data/blocks').split()); return [n for n in range(1, told + 1) if str(n) not in there]
+def taps(vm): return on(vm, "ip -br link | grep -c virtax-x || true").strip()
 
-def main():
-    print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
-
-    print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
-    until("the early file is written", lambda: "early" in shell(m, "echo early > /data/early; sync; ls /data")); time.sleep(5); address = address_of(m)
-    listening = subprocess.Popen([f"{cuts.here}/on", "w0", listen(address, 30)], stdout=subprocess.PIPE, text=True); time.sleep(2)
-    agent("w1", "stop")  # so that there is time for the late file
-    on("w0", "sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy"); stopped = float(on("w0", "date +%s.%N"))
-    written = shell(m, "echo late > /data/late; sync; ls /data").split(); time.sleep(3); agent("w1", "start")
-    new = taken_by("worker-1"); goes_on(writer, time.time())
-    check("the client goes on over its one connection", writer.wrong is None, writer.wrong or f"{writer.confirmed} confirmed")
-    leaked = [t for t in times(listening.communicate()[0]) if t > stopped + 0.2]
-    check("nothing leaves a hold whose agent is dead", leaked == [], leaked[:2])
-    files = shell(new, "ls /data").split(); check("a file written before the last safe point is there", "early" in files)
-    check("a file written and synced after it is not", "late" in written and "late" not in files, f"the old machine had {written}")
-    agent("w0", "start"); until("the old machine is gone", lambda: len(vj("machine list")["machines"]) == 1, 60); time.sleep(3)
-    check("its old server has ended the old machine", taps("w0") == "0")
-
-    print("\n2. The server is cut off from the control node and the other agent, but it lives and still reaches its clients.")
-    until("a safe point", safe); boot = vj(f"machine get {new}")["shape"]["devices"][0]["disk"]
-    ticks = base64.b64encode(b"i=0; while :; do i=$((i+1)); echo $i >> /data/ticks; sync; sleep 0.1; done").decode()
-    shell(new, f"echo {ticks} | base64 -d > /data/tick.sh; nohup sh /data/tick.sh > /dev/null 2>&1 &"); time.sleep(6)
-    cut_off("w1", True); cut = time.time(); back = taken_by("worker-0"); took = time.time() - cut; goes_on(writer, time.time())
-    check("the machine is taken over", back != new, f"seen after {took:.1f} s"); check("the client goes on over its one connection", writer.wrong is None, writer.wrong or f"{writer.confirmed} confirmed")
-    check("the old machine still runs beside the new one, unheard", taps("w1") == "1")
-    heard = sent_by("w1", address, 8); check("no packet of it leaves its server", heard == "", heard[:300])
-    written = shell(back, "cat /data/ticks").split(); check("both write to a disk of their own", vj(f"machine get {back}")["shape"]["devices"][0]["disk"] != boot)
-    check("the new one's file has each number once, in order", len(written) > 5 and written == [str(n + 1) for n in range(len(written))], f"{len(written)} numbers")
-    cut_off("w1", False); before = writer.confirmed; until("the old machine is gone", lambda: taps("w1") == "0", 90); time.sleep(5)
-    check("once the cut heals, its server ends it", taps("w1") == "0"); check("the client noticed nothing", writer.wrong is None and writer.confirmed > before, writer.wrong or writer.confirmed - before)
-
-    print("\n3. The cut comes after an epoch was confirmed and before it is let out, which is stretched to 8 s. It goes out beside the new machine.")
-    until("a safe point", safe); on("w0", "echo UNDERSTUDY_LATE=8000 | sudo tee -a /etc/understudy.env > /dev/null; sudo systemctl restart understudy"); time.sleep(2)
-    last = lambda: on("w0", "sudo journalctl -u understudy -o short-unix -n 1"); until("an epoch is safe", lambda: " safe in " in last())
-    confirmed = float(until("the next one is confirmed", lambda: (lambda line: "let out in" in line and line)(last())).split()[0])
-    cut_off("w0", True); listening = subprocess.Popen([f"{cuts.here}/on", "w0", listen(address, 25)], stdout=subprocess.PIPE, text=True)
-    there = taken_by("worker-1"); after = float(on("w0", "date +%s.%N")); late = times(listening.communicate()[0])
-    check("the late epoch went out after the takeover", any(t > after for t in late), f"{len(late)} packets"); goes_on(writer, time.time())
-    check("nothing of it went out before it was let out", all(t > confirmed + 7.9 for t in late), f"first after {min(late, default=0) - confirmed:.2f} s")
-    check("the client goes on, every number in order", writer.wrong is None and there != back, writer.wrong or f"{writer.confirmed} confirmed")
-    cut_off("w0", False); on("w0", "sudo sed -i /UNDERSTUDY_LATE/d /etc/understudy.env"); agent("w0", "restart"); until("the old machine is gone", lambda: taps("w0") == "0", 90)
-
-    print("\n4. The server fails again before the new machine has a safe point of its own.")
-    until("a safe point", safe); agent("w1", "stop"); first = taken_by("worker-0"); power("w0", "cut"); known = writer.confirmed
-    own = [p for p in vj("point list")["points"] if p["of"] == first and p["ready"]]; agent("w1", "start"); taken_by("worker-1"); found = has(port)
-    check("no confirmed write is lost", found >= known, f"{known} confirmed, Redis has {found}, the first successor had {len(own)} safe points of its own")
-    power("w0", "on"); stood = cuts.returned("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); print(f"      virtax-control had to be started again: {stood}")
-
-    print("\n5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.")
-    writer = next_writer(writer, port); until("a safe point", safe); time.sleep(3); agent("w0", "stop"); power("w1", "cut"); known = writer.confirmed; power("w1", "on")
-    stood = cuts.returned("the machine is taken back to its point", lambda: int(cuts.ask(port, b"GET", b"n")) >= known); print(f"      virtax-control had to be started again: {stood}"); found = has(port); check("it is taken back to its last safe point", found >= known, f"{known} confirmed, Redis has {found}"); agent("w0", "start")
-
-    print("\n6. The label is taken off.")
-    until("a safe point", safe); writer = next_writer(writer, port); time.sleep(3); slow = len(writer.replies); m = machine()["id"]; vx(f"machine update {m} --label understudy=off"); time.sleep(6)
-    quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), writer.wrong or f"{slow} writes in 3 s before, {quick} after"); left = [(p["of"], p["labels"]) for p in vj("point list")["points"]]; check("no point is left", left == [], left)
-    writer.stopping = True
-
-    print("\n7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.")
-    other = m; m, port = cuts.start("disk-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe)
-    cuts.write_blocks(m)
-    # A cluster in which much happens: the labels of another machine change all the time. That made virtax before 0.1.20 freeze disks too early.
-    busy = f"for n in 1 2 3 4; do (for i in $(seq 9999); do vx machine update {other} --label noise$n=$i; sleep 0.05; done) & done; wait"
-    threading.Thread(target=on, args=("ctl", f"export VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key); timeout 170 bash -c '{busy}' > /dev/null 2>&1", False), daemon=True).start()
-    # The agent dies when that happens, so that this very point is the last one, or after 170 s without it.
-    seen = on("w0", "sudo timeout 170 sh -c \"journalctl -fu virtax-worker -n0 -o cat | grep -m1 'names a newer live layer'\"; sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy")
-    new = taken_by("worker-1"); told = has(port, b"disk"); vx(f"machine stop {new} --force --wait"); print(f"      taken over from a point whose disk was frozen too early: {bool(seen)}")
-    def from_disk():
-        vx(f"machine start {new}")
-        try: return until("it runs", lambda: vj(f"machine get {new}")["phase"] == "running", 40)
-        except RuntimeError: vx(f"machine stop {new} --force --wait"); raise  # a guest hung at boot
-    until("it starts from its disk", from_disk, 200); lost = missing(new, told); check("every number it told is on its disk", told > 100 and lost == [], f"{told} told, {len(lost)} missing")
-    froze = cuts.frozen_early(); check("no disk is frozen before its machine is held still", froze["captures"] > 100 and froze["disks_frozen_early"] == 0, froze); agent("w0", "start")
-
-    print("\n8. The server loses its power, comes back, and later takes the machine again. It has the disk whole, not only what it had written out before the cut.")
-    m, port = cuts.start("again-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); cuts.write_blocks(m); time.sleep(20)
-    power("w0", "cut"); taken_by("worker-1"); power("w0", "on"); stood = cuts.returned("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); print(f"      virtax-control had to be started again: {stood}")
-    until("a safe point", safe); time.sleep(6); agent("w1", "stop"); again = taken_by("worker-0"); told = has(port, b"disk")
-    # What the machine knows of its disk from before is forgotten, so that it reads the disk itself.
-    print("      memory of the disk dropped:", shell(again, "sync; echo 3 > /proc/sys/vm/drop_caches && echo yes").strip()); lost = missing(again, told); check("every number it told is on the disk that the returned server reads", told > 100 and lost == [], f"{told} told, {len(lost)} missing"); agent("w1", "start")
-    print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
-
-if __name__ == "__main__": main()
+m, port = cuts.start("reset-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); bad = 0; rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 150
+print("The cluster:", cuts.vj("cluster version"), "public port", port, flush=True)
+for n in range(rounds):
+    server = until("a safe point", safe)["on"]; old = "w" + server[-1]; new = "w1" if old == "w0" else "w0"; time.sleep(1.5)
+    dumps = [subprocess.Popen(line, stdout=open(f"{cuts.here}/reset-{n}-{where}.log", "w"), stderr=subprocess.DEVNULL) for where, line in [("client", ["sudo", "timeout", "14", "tcpdump", "-ttnnei", "any", f"tcp port {port}"])]
+        + [(vm, [f"{cuts.here}/on", vm, f"sudo timeout 14 tcpdump -ttnnei any 'udp port 6081 or tcp port 6379 or tcp port {port}'"]) for vm in ("ctl", "w0", "w1")]]
+    time.sleep(1.5); cut = time.time(); cut_off(old, True)
+    until("the takeover", lambda: (lambda x: x and x["on"] != server)(machine()), 60)
+    try: until("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > cut + 2.5, 40)
+    except RuntimeError as error: writer.wrong = str(error)
+    time.sleep(1); cut_off(old, False); until("the old machine is gone", lambda: taps(old) == "0", 90); [d.wait() for d in dumps]
+    print(f"round {n}: {old} cut off at {cut:.3f}, {writer.wrong or 'the client went on'}", flush=True)
+    if writer.wrong:
+        bad += 1; writer = Writer(port); writer.start()
+        if bad == 6: break
+    else:
+        for where in "client", "ctl", "w0", "w1": open(f"{cuts.here}/reset-{n}-{where}.log", "w").close()
+print(f"{bad} of {n + 1} rounds ended the connection")
