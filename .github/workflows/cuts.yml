@@ -1,11 +1,18 @@
 # Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
 # seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "record NAME" lab/record.py. A ";"
-# puts several into one job, one after the other. Changing the file starts them.
+# puts several into one job, one after the other. Changing the file starts them; `gh workflow run cuts.yml -f line="17 2027"` starts one.
+#
+# Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts that GitHub gives out, not on Intel's. A job that
+# meets one ends at once and WITHOUT an error, although it has measured nothing: it says so in its summary and in its check, and it has no
+# result file. Only a job with a result file has run. `gh run rerun --job ID` gives it another host.
 name: cuts
+run-name: "${{ inputs.line }}"
 on:
   push:
     branches-ignore: [main]
     paths: [lab/campaigns]
+  workflow_dispatch:
+    inputs: {line: {description: "a line as in lab/campaigns", required: true}}
 permissions: {contents: read, checks: write}
 jobs:
   campaigns:
@@ -21,7 +28,8 @@ jobs:
       - uses: actions/upload-artifact@v6
         with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
       - id: read
-        run: echo "lines=$(grep -v '^#' lab/campaigns | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+        run: echo "lines=$(if [ -n "$LINE" ]; then echo "$LINE"; else grep -v '^#' lab/campaigns; fi | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+        env: {LINE: "${{ inputs.line }}"}
   cuts:
     needs: campaigns
     runs-on: ubuntu-26.04
@@ -32,8 +40,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with: {name: understudy-x86_64}
-      # Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts GitHub gives out, not on Intel's. Such a
-      # job fails at once; "re-run failed jobs" gives it another host.
       - run: |
           lscpu | grep '^Model name'; df -h / /mnt
           # The results so far are kept outside this computer, as a check of the commit, after every measurement and every cut.
@@ -43,8 +49,15 @@ jobs:
           for swap in $(swapon --show=NAME --noheadings); do [ -f "$swap" ] && sudo swapoff "$swap" && sudo truncate -s 0 "$swap" && echo "swap file $swap emptied"; done || true
           df -h / | tail -1
           room=$(df --output=avail,target / /mnt | tail -n +2 | sort -n | tail -1 | awk '{print $2}'); sudo install -d -o "$USER" "${room%/}/lab"; echo "LAB=${room%/}/lab" >> "$GITHUB_ENV"
-          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::error::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          if lscpu | grep -q AMD; then
+            echo "SKIP=1" >> "$GITHUB_ENV"; echo "::notice title=NOTHING RAN::Nothing ran on this processor. This job is not a measurement."
+            echo "## Nothing ran on this processor. This job is not a measurement." >> "$GITHUB_STEP_SUMMARY"
+            gh api -X PATCH "$results" -f conclusion=skipped -f 'output[title]=NOTHING RAN on this processor' -f 'output[summary]=This job is not a measurement.' --jq .output.title
+          fi
         env: {GH_TOKEN: "${{ github.token }}"}
+      - name: "Nothing ran on this processor: this job is not a measurement"
+        if: env.SKIP == '1'
+        run: 'true'
       - if: env.SKIP != '1'
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - if: env.SKIP != '1'
@@ -82,5 +95,5 @@ jobs:
           done
           lab/on ctl 'sudo journalctl -u virtax-control --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/ctl.log || true
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: always() && env.SKIP != '1'
         with: {name: "cuts-${{ strategy.job-index }}-${{ github.run_attempt }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}
