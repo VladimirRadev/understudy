@@ -521,7 +521,17 @@ impl Agent {
                 Err(Error::Exhausted(_)) if began.elapsed() < Duration::from_secs(10) => {
                     sleep(Duration::from_millis(100)).await;
                 }
-                made => return made.context("no machine is made in its place"),
+                made => {
+                    let new = made.context("no machine is made in its place")?;
+                    println!(
+                        "{}: made in the place of {}, from epoch {} of {}",
+                        new.id,
+                        old.id,
+                        epoch_of(&point),
+                        point.of
+                    );
+                    return Ok(new);
+                }
             }
         }
     }

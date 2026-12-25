@@ -61,6 +61,7 @@ jobs:
             case "$count" in
             checks) timeout 25m lab/checks.py ;;
             record) timeout 10m lab/record.py "$seed" ;;
+            chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
             esac < /dev/null || failed=1
           done <<< "$(sed 's/ *; */\n/g' <<< "${{ matrix.line }}")"
