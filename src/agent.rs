@@ -48,7 +48,7 @@ const GATHER: [Duration; 3] = [Duration::from_millis(250), Duration::from_millis
 const STUCK: Duration = Duration::from_secs(30);
 /// What was wrong each time that happened (docs/correctness.md, "Two failures in a row").
 const STANDS_STILL: &str =
-    "after a power cut virtax 0.1.18 may not bring a worker up to date: start virtax-control again";
+    "after a power cut virtax 0.1.18 did not always bring a worker up to date: start virtax-control again";
 
 pub struct Settings {
     pub worker: NodeName,

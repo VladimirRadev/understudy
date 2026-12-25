@@ -6,7 +6,7 @@ on:
   push:
     branches-ignore: [main]
     paths: [lab/campaigns]
-permissions: {contents: read, actions: read, checks: write}
+permissions: {contents: read, checks: write}
 jobs:
   campaigns:
     runs-on: ubuntu-26.04
@@ -48,8 +48,7 @@ jobs:
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - if: env.SKIP != '1'
         run: |
-          run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; chmod +x understudy; failed=0
+          chmod +x understudy; failed=0
           free() { df -h --output=avail "$LAB" | tail -1; }
           while sleep 60; do echo "-- disk:$(free) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
           while sleep 5; do
@@ -57,7 +56,6 @@ jobs:
             gh api -X PATCH "$RESULTS" -f "output[title]=disk:$(free) free" -f "output[summary]=$(cd "$LAB" && du -h *.img)" -f "output[text]=$(tail -c 60000 lab/cuts.jsonl 2>/dev/null)" --jq .id > /dev/null && before=$now
           done &
           while read -r count seed setting; do
-            export WORKER=$PWD/worker/virtax-worker; [ "${setting:-}" = STOCK=1 ] && WORKER= setting=
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
             case "$count" in
             checks) timeout 25m lab/checks.py ;;

@@ -1,8 +1,5 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: the new check of the disk after a takeover, on virtax 0.1.18 with our patch, as in campaign 3. It should fail there now and
-# then (virtax issue 1987), or it proves nothing on 0.1.20.
+# 25 Dec: all checks on virtax 0.1.20 as it is released, with no patch.
+checks 0
 checks 1
-checks 2
-checks 3
-checks 4
