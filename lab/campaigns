@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: campaign 5, on virtax 0.1.21 as it is released: 51 cuts with the seeds of campaigns 3 and 4, and the speed.
-speed final; 17 2027
-17 2028
-17 2029
+# 25 Dec: all checks on virtax 0.1.21, with the lab of campaign 5.
+checks 0
+checks 1
+checks 2
