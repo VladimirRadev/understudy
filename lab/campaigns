@@ -1,7 +1,5 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: campaign 4, on virtax 0.1.20 as it is released: the 51 cuts of campaign 3 with the same seeds, the speed, and all checks.
-speed final; 17 2027
-17 2028
-17 2029
+# 25 Dec: all checks on virtax 0.1.20, the new one of the disk now in a busy cluster. Its control on 0.1.18 is the branch control/virtax-0.1.18.
 checks 0
+checks 1
