@@ -96,81 +96,113 @@ fn each_half_of_the_rule_is_needed() {
     }
 }
 
-/// The first machine is fenced and has one safe point, the old one. A second machine was made from it and has the address.
+/// A chain of takeovers. Machine 0 has let something out, is fenced, and has a safe point. Every later machine is made from
+/// a point of one before it, once all others are fenced, because they have the same address.
+const MACHINES: usize = 4;
+
+/// Sets of machines are bits: bit `m` is machine `m`, and point `m` is the first own point of machine `m`.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
 struct Chain {
-    /// The first machine's point is gone.
-    old_point_gone: bool,
-    /// The second machine: whether its own first point is ready, and how many steps its guard has taken after that.
-    own_ready: bool,
-    steps: usize,
-    let_out: bool,
-    /// The second machine is fenced in turn, which frees the address.
-    fenced: bool,
-    /// The machine that got the address then, and who made it.
-    third: Option<Third>,
+    made: usize,
+    /// The point each machine was made from, and whether the takeover of the one before it did that, not a late agent.
+    from: [usize; MACHINES],
+    rightly: u8,
+    fenced: u8,
+    ready: u8,
+    gone: u8,
+    /// How many steps the guard of each machine has taken since its own point is ready.
+    steps: [usize; MACHINES],
+    let_out: u8,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-enum Third {
-    /// The takeover of the second machine, from that one's own point or, if none was ready, from the old one.
-    FromOwn,
-    FromOld,
-    /// An agent that has not seen that the first machine has a successor, and starts it once more from the old point.
-    Late,
-}
-
-/// What the guard of the second machine does once its first own point is ready.
+/// What the guard of a machine does once its own first point is ready.
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Step {
     /// It goes on only if the machine still has its net.
     Look,
+    /// It removes the points of the machines before it: of all of them.
     Remove,
+    /// The same, but only the points of the one it was made from and of the one before it.
+    RemoveOfTwo,
     Open,
 }
 
+fn has(set: u8, machine: usize) -> bool {
+    set & 1 << machine != 0
+}
+
 fn next_in_chain(s: Chain, guard: &[Step]) -> Vec<Chain> {
-    let mut all = vec![Chain { own_ready: true, ..s }, Chain { fenced: true, ..s }];
-    if s.own_ready && s.steps < guard.len() {
-        let done = Chain { steps: s.steps + 1, ..s };
-        match guard[s.steps] {
-            Step::Look if s.fenced => {}
-            Step::Look => all.push(done),
-            Step::Remove => all.push(Chain { old_point_gone: true, ..done }),
-            Step::Open => all.push(Chain { let_out: true, ..done }),
+    if s.made == 0 {
+        return vec![Chain { made: 1, ready: 1, let_out: 1, fenced: 1, ..s }];
+    }
+    let mut all = Vec::new();
+    for m in 1..s.made {
+        // A point can be reported late, also when its machine is fenced.
+        all.push(Chain { ready: s.ready | 1 << m, ..s });
+        all.push(Chain { fenced: s.fenced | 1 << m, ..s });
+        if has(s.ready, m) && s.steps[m] < guard.len() {
+            let mut done = s;
+            done.steps[m] += 1;
+            match guard[s.steps[m]] {
+                Step::Look if has(s.fenced, m) => continue,
+                Step::Look => {}
+                Step::Remove => done.gone |= (1 << m) - 1,
+                Step::RemoveOfTwo => done.gone |= 1 << s.from[m] | 1 << (m - 1),
+                Step::Open => done.let_out |= 1 << m,
+            }
+            all.push(done);
         }
     }
-    if s.fenced && s.third.is_none() {
-        if s.own_ready {
-            all.push(Chain { third: Some(Third::FromOwn), ..s });
-        } else if !s.old_point_gone {
-            all.push(Chain { third: Some(Third::FromOld), ..s });
-        }
-        if !s.old_point_gone {
-            all.push(Chain { third: Some(Third::Late), ..s });
+    if s.made < MACHINES && s.fenced.count_ones() as usize == s.made {
+        // The takeover of the last machine goes on from that one's own point, or else from the newest there is.
+        let left = s.ready & !s.gone;
+        let right = if has(s.ready, s.made - 1) { s.made - 1 } else { left.checked_ilog2().unwrap_or(0) as usize };
+        for point in (0..s.made).filter(|point| has(left, *point)) {
+            let mut one = Chain { made: s.made + 1, ..s };
+            one.from[s.made] = point;
+            // The takeover of the last machine, or an agent that is late and has read any point there was.
+            all.push(Chain { rightly: s.rightly | u8::from(point == right) << s.made, ..one });
+            all.push(one);
         }
     }
     all
 }
 
-/// A machine goes on from the old point although the second one has said more, or still will.
+/// A machine goes on although it does not know what one before it has let out, or still will.
 fn taken_back(s: Chain) -> bool {
-    matches!(s.third, Some(Third::FromOld | Third::Late)) && s.let_out
+    (1..s.made).any(|m| {
+        let mut knows = 1 << m;
+        let mut at = m;
+        while at != 0 {
+            at = s.from[at];
+            knows |= 1 << at;
+        }
+        s.let_out & ((1 << m) - 1) & !knows != 0
+    })
 }
 
-/// The point that the takeover of the second machine goes on from is taken away from it.
+/// The last machine loses the point it is made from before it has one of its own, although no agent was late.
 fn stranded(s: Chain) -> bool {
-    s.third == Some(Third::FromOld) && s.old_point_gone
+    let last = s.made.saturating_sub(1);
+    (1..s.made).all(|m| has(s.rightly, m)) && !has(s.ready, last) && has(s.gone, s.from[last])
+}
+
+/// Whoever was late: there is no point left to go on from.
+fn dead_end(s: Chain) -> bool {
+    s.made > 0 && s.ready & !s.gone == 0
 }
 
 #[test]
-fn a_chain_of_takeovers_is_neither_taken_back_nor_stranded() {
-    use Step::{Look, Open, Remove};
+fn a_chain_of_takeovers_always_goes_on_and_never_back() {
+    use Step::{Look, Open, Remove, RemoveOfTwo};
     let bad = |guard: &'static [Step]| {
-        [taken_back, stranded].map(|bad| explore(|s| next_in_chain(s, guard), bad).1.is_some())
+        [taken_back, stranded, dead_end].map(|bad| explore(|s| next_in_chain(s, guard), bad).1.is_some())
     };
-    assert_eq!(bad(&[Look, Remove, Look, Open]), [false, false]);
-    assert_eq!(bad(&[Look, Open, Remove]), [true, false], "a late agent finds the old point");
-    assert_eq!(bad(&[Look, Remove, Open]), [true, false], "a late agent was quicker than the removal");
-    assert_eq!(bad(&[Remove, Look, Open]), [false, true], "the second machine was fenced before its point was ready");
+    let (states, _) = explore(|s| next_in_chain(s, &[Look, Remove, Look, Open]), |_| false);
+    assert!(states > 5_000, "the model has only {states} states");
+    assert_eq!(bad(&[Look, Remove, Look, Open]), [false, false, false]);
+    assert_eq!(bad(&[Look, Open, Remove]), [true, false, false], "a late agent finds an old point");
+    assert_eq!(bad(&[Look, Remove, Open]), [true, false, false], "a late agent was quicker than the removal");
+    assert_eq!(bad(&[Remove, Look, Open]), [false, true, false], "the machine was fenced before its point was ready");
+    assert_eq!(bad(&[Look, RemoveOfTwo, Look, Open]), [true, false, false], "a point from further back is left");
 }

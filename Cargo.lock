@@ -1245,9 +1245,15 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
+ "prost",
+ "prost-types",
  "tokio",
  "tokio-stream",
+ "tonic",
  "virtax",
+ "virtax-cluster-proto",
+ "virtax-control-api",
+ "virtax-machine",
 ]
 
 [[package]]
