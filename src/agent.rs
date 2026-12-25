@@ -141,10 +141,13 @@ impl Agent {
         }
     }
 
-    /// Notes whether the control node answered a look that `began` then.
+    /// Notes whether the control node answered a look that `began` then. An answer that took longer than the others may be
+    /// silent ends a time without a connection: this agent may not have heard them either, so it begins to listen anew.
     fn note(&self, answered: bool, began: Instant) {
+        let now = Instant::now();
         let mut noted = lock(&self.answered);
-        *noted = answered.then(|| (noted.map_or(began, |(since, _)| since), Instant::now()));
+        let before = noted.filter(|_| now - began < self.settings.patience);
+        *noted = answered.then(|| (before.map_or(now, |(since, _)| since), now));
     }
 
     /// Whether the agent of `worker` has been silent for longer than it may, all of which time this one was connected.
@@ -333,6 +336,13 @@ impl Agent {
                 bail!("the point of epoch {epoch} is no good: {:?} {:?}", safe.state, safe.doubtful);
             }
             let ready = asked.elapsed();
+            // The machine has a safe point of its own now, so nobody may go on from a point of the machines before it any
+            // more, also no agent that is late. They go before the look, or one could be used behind it (src/model.rs).
+            let (own, earlier): (Vec<_>, Vec<_>) = points.into_iter().partition(|point| point.of == machine.id);
+            points = own;
+            for old in earlier {
+                self.remove_point(old.id).await?;
+            }
             // First the point, then the machine. A machine that has its nets now had them when the point became ready, so
             // a takeover, which begins by taking the nets away, finds this point.
             let now = handle.get().await?;
@@ -379,6 +389,7 @@ impl Agent {
         let new = match new {
             Some(new) if new.on.as_ref() != Some(&self.settings.worker) => return Ok(()),
             Some(new) => new,
+            None if self.went_on(&old).await? => return Ok(()),
             None => {
                 let mut copies = Vec::new();
                 match self.replace(&old, &mut copies).await {
@@ -393,6 +404,35 @@ impl Agent {
             }
         };
         self.succeed(&old, new, began).await
+    }
+
+    /// Whether another machine went on from a point of `old`, although the one made in its place is no longer there: that
+    /// one was taken over in turn before it was done. The last one leads here what is public of all of them.
+    async fn went_on(&self, old: &Machine) -> Result<bool> {
+        let points = self.client.points().list().of(old.id.clone()).await?;
+        let all = self.client.machines().list().await?;
+        Ok(all.iter().any(|machine| {
+            let from = label(&machine.labels, POINT);
+            points.iter().any(|point| from == Some(point.id.as_ref()))
+        }))
+    }
+
+    /// The machines that `new` stands for: `old`, and when that one had no point of its own yet, the others that went on from
+    /// the same point, down to the machine it was taken of.
+    async fn stands_for(&self, old: &Machine, new: &Machine) -> Result<Vec<MachineId>> {
+        let mut all = vec![old.id.clone()];
+        if let Some(from) = new.labels.get(POINT) {
+            let same = self.client.machines().list().label(POINT, from).await?;
+            all.extend(same.into_iter().map(|machine| machine.id));
+            match self.client.point(PointId::from(from.clone())).get().await {
+                Ok(point) => all.push(point.of),
+                // `new` has let something out, so all of this was done before.
+                Err(Error::Missing(_)) => {}
+                Err(error) => return Err(error).context("the point it goes on from is not known"),
+            }
+        }
+        all.retain(|id| *id != new.id);
+        Ok(all)
     }
 
     /// Makes the machine that carries on in the place of `old`. `copies` are the disks made for it on the way.
@@ -503,9 +543,25 @@ impl Agent {
                 self.drop_points(new).await?;
             }
         }
-        let ports = self.lead_to(old, new).await?;
-        self.client.machine(old.id.clone()).update().label(LABEL, REPLACED).await?;
+        let olds = self.stands_for(old, new).await?;
+        let ports = self.lead_to(&olds, new).await?;
         let handle = self.client.machine(new.id.clone());
+        if nets(&handle.get().await?).is_empty() {
+            // It was taken over meanwhile. What was led to it just now is led on, if its successor looked before that.
+            let protected = self.client.machines().list().label(LABEL, "on").await?;
+            let same =
+                |next: &&Machine| label(&next.labels, POINT) == label(&new.labels, POINT) && !nets(next).is_empty();
+            if let Some(next) = protected.iter().find(same) {
+                self.lead_to(std::slice::from_ref(&new.id), next).await?;
+            }
+            bail!("another machine has its place already");
+        }
+        for old in olds {
+            match self.client.machine(old).update().label(LABEL, REPLACED).await {
+                Ok(_) | Err(Error::Missing(_)) => {}
+                Err(error) => return Err(error).context("a replaced machine is not marked"),
+            }
+        }
         timeout(Duration::from_secs(60), handle.until(Phase::Running)).await.context("it does not run")??;
         if !ports.is_empty() {
             // The machine runs a moment before its init answers. Until the first point of `guard` all it says is held.
@@ -541,12 +597,12 @@ impl Agent {
         taps.iter().map(|tap| Hold::close(tap)).collect()
     }
 
-    /// Leads what is public of `old` to `new`. Answers the ports of the machine that public ports lead to.
-    async fn lead_to(&self, old: &Machine, new: &Machine) -> Result<Vec<u16>> {
+    /// Leads what is public of `olds` to `new`. Answers the ports of the machine that public ports lead to.
+    async fn lead_to(&self, olds: &[MachineId], new: &Machine) -> Result<Vec<u16>> {
         let mut ports = Vec::new();
         for port in self.client.ports().list().await? {
             let Some(to) = port.to else { continue };
-            if to.machine == old.id {
+            if olds.contains(&to.machine) {
                 self.client.port(port.id).point(Some(Target::new(new.id.clone(), to.net, to.port))).await?;
             } else if to.machine != new.id {
                 continue;
@@ -554,7 +610,7 @@ impl Agent {
             ports.push(to.port);
         }
         for host in self.client.hosts().list().await? {
-            if let Some(to) = host.to.filter(|to| to.machine == old.id) {
+            if let Some(to) = host.to.filter(|to| olds.contains(&to.machine)) {
                 self.client.host(host.id).point(HostTarget::new(new.id.clone(), to.port)).await?;
             }
         }
@@ -605,11 +661,15 @@ impl Agent {
         if let Some(from) = machine.labels.get(FROM) {
             points.extend(self.client.points().list().of(MachineId::from(from.clone())).await?);
         }
-        // After two failures in a row it goes on from a point of the machine before that one.
+        // After two failures in a row it goes on from a point of the machine before that one, which may have others too.
         if let Some(from) = machine.labels.get(POINT)
             && points.iter().all(|point| point.id.as_ref() != from)
         {
-            points.extend(self.client.point(PointId::from(from.clone())).get().await.ok());
+            match self.client.point(PointId::from(from.clone())).get().await {
+                Ok(point) => points.extend(self.client.points().list().of(point.of).await?),
+                Err(Error::Missing(_)) => {}
+                Err(error) => return Err(error).context("the point it goes on from is not known"),
+            }
         }
         points.retain(|point| point.labels.contains_key(EPOCH));
         Ok(points)
@@ -623,11 +683,12 @@ impl Agent {
         points.retain(|point| is_safe(point) && point.shape.nets().count() > 0);
         points.sort_by_key(|point| std::cmp::Reverse(epoch_of(point)));
         // Fenced by a takeover that was cut short, and ended by its worker since: it is on none, but it was on the last one.
-        let last = points.iter().find_map(|point| label(&point.labels, AT)).map(str::to_owned);
+        let own = points.iter().filter(|point| point.of == machine.id);
+        let last =
+            own.clone().find_map(|point| label(&point.labels, AT)).or(label(&machine.labels, AT)).map(str::to_owned);
         let on = machine.on.as_ref().map(NodeName::to_string).or(last);
         let on = on.as_deref();
-        let own = points.iter().find(|point| point.of == machine.id && label(&point.labels, AT) == on);
-        if let Some(own) = own {
+        if let Some(own) = own.clone().find(|point| label(&point.labels, AT) == on) {
             return Ok(Some(own.clone()));
         }
         let made_here = label(&machine.labels, AT) == on;
