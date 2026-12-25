@@ -33,6 +33,8 @@ const BOOT: &str = "understudy.boot";
 const FROM: &str = "understudy.from";
 const FIRST: &str = "understudy.first";
 const HELD: &str = "understudy.held";
+/// On a machine with several nets: a takeover is taking them away, one after the other.
+const TAKEN: &str = "understudy.taken";
 
 const PORT: u16 = 7415;
 const BEAT: Duration = Duration::from_millis(200);
@@ -203,11 +205,14 @@ impl Agent {
                 guarded = true;
                 let closed = taps(&machine).iter().all(|tap| hold::is_closed(tap));
                 let restarted = !closed && self.restarted(&machine).await?;
+                // Somebody began to take its nets away and has not gone on. Nobody asked for a machine with some of them.
+                let halved = machine.labels.contains_key(TAKEN)
+                    && self.newest_safe(&machine).await?.is_some_and(|p| p.shape.nets().count() > nets(&machine).len());
                 // The agent that made it may have ended before it was done. Without its callers it must not be heard.
                 let done = !machine.labels.contains_key(FROM)
                     || self.newest_safe(&machine).await?.is_some_and(|point| point.of == machine.id);
                 self.tend(machine, move |agent, machine| async move {
-                    if restarted {
+                    if restarted || halved {
                         agent.take_over(machine).await
                     } else if done {
                         agent.guard(machine, None).await
@@ -380,6 +385,14 @@ impl Agent {
                 if now.on.as_ref() != Some(&self.settings.worker) || self::nets(&now).is_empty() {
                     bail!("another machine or another worker has its place; it is not heard after epoch {}", epoch - 1);
                 }
+                if self::nets(&now) != nets {
+                    // A net that came later was not held until now. Its machine is guarded anew, with all its nets. When one
+                    // is gone, that may be the first half of a takeover's fence, and the takeover needs the points.
+                    if self::nets(&now).iter().any(|net| !nets.contains(net)) {
+                        self.drop_points(&now).await?;
+                    }
+                    bail!("its nets are others now");
+                }
                 let mine = |point: &Point| point.of == machine.id && nets_of(&point.shape) == nets;
                 let (own, earlier): (Vec<_>, Vec<_>) = points.into_iter().partition(mine);
                 points = own;
@@ -390,14 +403,6 @@ impl Agent {
                     self.remove_point(old.id).await?;
                 }
             };
-            if self::nets(&now) != nets {
-                // A net that came later was not held until now. Its machine is guarded anew, with all its nets. When one is
-                // gone, that may be the first half of a takeover's fence, and the takeover needs the points.
-                if self::nets(&now).iter().any(|net| !nets.contains(net)) {
-                    self.drop_points(&now).await?;
-                }
-                bail!("its nets are others now");
-            }
             if !self.settings.late.is_zero() {
                 println!("{}: epoch {epoch} confirmed, let out in {:?}", machine.id, self.settings.late);
                 sleep(self.settings.late).await;
@@ -492,6 +497,14 @@ impl Agent {
     async fn fence(&self, machine: &Machine) -> Result<Machine> {
         let handle = self.client.machine(machine.id.clone());
         let mut plugged = nets(machine);
+        if plugged.len() > 1 {
+            // If this agent ends in the middle, the next one to look finishes it, and gives the new machine all nets.
+            let mut update = handle.update();
+            for (key, value) in &handle.get().await?.labels {
+                update = update.label(key, value);
+            }
+            update.label(TAKEN, "yes").await?;
+        }
         let fenced = loop {
             for net in plugged {
                 match handle.unplug(&net).await {
@@ -572,7 +585,7 @@ impl Agent {
         let disk = |name: &str| disks.get(name).cloned().unwrap_or_else(|| DiskId::from(String::new()));
         let mut making = self.client.machines().create_from_point(point.id.clone(), disk("boot"));
         making = making.name(&old.name).on(self.settings.worker.clone());
-        for (key, value) in old.labels.iter().filter(|(key, _)| *key != HELD) {
+        for (key, value) in old.labels.iter().filter(|(key, _)| ![HELD, TAKEN].contains(&key.as_str())) {
             making = making.label(key, value);
         }
         making = making.label(FROM, old.id.to_string()).label(FIRST, first_of(old));
@@ -623,20 +636,10 @@ impl Agent {
                 println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
                 held = (early == 0).then_some(holds);
             }
-            if !was_held {
-                // From here on the hold keeps what it says. Each net gets back what it may send, as the newest point has it.
-                let mut points = self.points_of(new).await?;
-                points.sort_by_key(epoch_of);
-                for net in new.shape.nets() {
-                    if let Some(had) = points.iter().rev().find_map(|p| p.shape.nets().find(|had| had.name == net.name))
-                    {
-                        handle.egress(&net.name, had.egress.clone()).await?;
-                    }
-                }
-            }
             if early > 0 {
                 // Not before it runs: a machine that has not started stops when its point is gone.
                 timeout(Duration::from_secs(60), handle.until(Phase::Running)).await.context("it does not run")??;
+                self.let_send(new).await?;
                 self.drop_points(new).await?;
             } else if !was_held {
                 // It has said nothing yet, and says nothing before it has a point. So it may be taken back.
@@ -686,7 +689,25 @@ impl Agent {
                 }
             }
         }
+        if mine {
+            self.let_send(new).await?;
+        }
         Ok(held)
+    }
+
+    /// Gives each net of `new` back what it may send to the outside, as the points of those before it have it. That comes last:
+    /// the server of the one before may still let out what it had confirmed, and must not send that under its own address.
+    async fn let_send(&self, new: &Machine) -> Result<()> {
+        let handle = self.client.machine(new.id.clone());
+        let mut points = self.points_of(new).await?;
+        points.sort_by_key(epoch_of);
+        for net in nets(&handle.get().await?) {
+            let had = points.iter().rev().find_map(|point| point.shape.nets().find(|had| had.name == net));
+            if let Some(had) = had {
+                handle.egress(&net, had.egress.clone()).await?;
+            }
+        }
+        Ok(())
     }
 
     /// Closes the holds of a machine that starts here, as soon as its taps are there.
@@ -795,13 +816,11 @@ impl Agent {
             own.clone().find_map(|point| label(&point.labels, AT)).or(label(&machine.labels, AT)).map(str::to_owned);
         let on = machine.on.as_ref().map(NodeName::to_string).or(last);
         let on = on.as_deref();
-        if let Some(own) = own.clone().find(|point| label(&point.labels, AT) == on) {
-            return Ok(Some(own.clone()));
-        }
         // If its server has lost its power since and is back, its memory is gone, with whatever it may have said.
         let is_back = on == Some(self.settings.worker.as_ref()) && label(&machine.labels, BOOT) != Some(&self.boot);
         let silent = label(&machine.labels, AT) == on && (machine.labels.contains_key(HELD) || is_back);
-        Ok(points.into_iter().find(|point| silent && point.of != machine.id))
+        let is_good = |point: &Point| if point.of == machine.id { label(&point.labels, AT) == on } else { silent };
+        Ok(points.iter().find(|point| is_good(point)).cloned())
     }
 
     /// Removes every point `machine` could be taken back to, if it is still the last one: one that came after it needs them.
