@@ -1,6 +1,7 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# Diagnosis of a connection that was reset in part 2 of the checks on virtax 0.1.20 (run 51794252835). Not to be merged.
+# The same diagnosis on virtax 0.1.20, where the reset happened. Not to be merged.
 checks 1
 checks 2
 checks 3
+checks 4
