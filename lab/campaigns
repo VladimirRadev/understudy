@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: the control on virtax 0.1.20 of part 8 of the checks and of the pool's use. Not to be merged.
-checks 0
-checks 1
+# 25 Dec: what the points of a machine take of the pool, on virtax 0.1.20. Not to be merged.
 pool 300
+pool 301
+pool 302
