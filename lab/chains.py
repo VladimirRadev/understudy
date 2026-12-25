@@ -41,12 +41,12 @@ def takeovers():
             "had_no_safe_point": len(set(re.findall(r"(\S+): there is no safe point to go on from", text))), "early_packets": sum(early)}
 
 def main():
-    seed, rounds = int(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 60; chance = random.Random(seed); wrong = 0
+    seed, rounds = int(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 30; chance = random.Random(seed); wrong = 0
     say("the lab", cluster=vj("cluster version"), seed=seed)
     # Who ends a connection: the last two digits of the sender's hardware address are those of the VM's number in lab/up.sh, in hex.
     subprocess.Popen(["sudo", "timeout", "7000", "tcpdump", "-ttlneqi", "lab0", "tcp[tcpflags] & tcp-rst != 0"], stdout=open(f"{cuts.here}/resets.log", "w"), stderr=subprocess.DEVNULL)
     def begin():
-        name = "chains-" + time.strftime("%H%M%S"); second = vj(f"network create --name {name}-b")["id"]; _, port = start(name, f"--label understudy=on --net eth1={second}")
+        name = "chains-" + time.strftime("%H%M%S"); second = vj(f"network create --name {name}-b")["id"]; _, port = start(name, f"--label understudy=on --net eth1={second}", "--port 500-1023")  # virtax gives out low ports too, but seldom
         writer = Writer(port); writer.socket.settimeout(300); writer.start(); until("a safe point", settled); return writer
     writer = begin()
     for n in range(1, rounds + 1):

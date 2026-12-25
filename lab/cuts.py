@@ -69,7 +69,7 @@ def safe():  # a point of the machine that runs now is safe
     now = machine()
     return now and any(p.get("ready") and p.get("of") == now["id"] for p in vj("point list").get("points", [])) and now
 
-def start(name, labels=""):
+def start(name, labels="", port=""):
     """A Redis that keeps everything in memory alone, on worker-0, and its public port. Three levels of virtualization deep a
     guest's kernel sometimes hangs before it runs anything; then another machine is made."""
     for old in vj("machine list --label understudy=on").get("machines", []): vx(f"machine update {old['id']} --label understudy=failed")
@@ -81,7 +81,7 @@ def start(name, labels=""):
         try: until("the machine runs", lambda: vj(f"machine get {m}")["phase"] == "running", 40)
         except RuntimeError:
             print(f"a guest hung at boot, attempt {attempt + 1}", flush=True); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}"); continue
-        return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
+        return m, vj(f"port allocate ports tcp {port} --to {m}:eth0:6379 --name {name}")["port"]
     raise RuntimeError("no guest boots")
 
 def connect(port, clients):
