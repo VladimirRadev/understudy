@@ -1,6 +1,8 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: campaign 7, on virtax 0.1.21 with the second fix of the agent: 51 cuts with the seeds of campaigns 3 to 6.
-17 2027
-17 2028
-17 2029
+# 25 Dec: the speed of virtax 0.1.21 with the second fix of the agent.
+speed host-1
+speed host-2
+speed host-3
+speed host-4
+speed host-5
