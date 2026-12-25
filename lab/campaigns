@@ -1,6 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: diagnosis of run 51831583692 on virtax 0.1.21, a machine started from its disk. Not to be merged.
+# 25 Dec: 150 starts from the disk, with the file read while Redis starts, as in part 7 of the checks. Not to be merged.
 checks 1
 checks 2
 checks 3

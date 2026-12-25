@@ -12,22 +12,17 @@ def power(vm, what): cuts.subprocess.run([f"{cuts.here}/power", what, vm], check
 
 print("The cluster:", vj("cluster version"), flush=True); bad = 0
 m, port = cuts.start("disk-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); right = sums(m); print(len(right), "files", flush=True)
-for n in range(40):
-    now = until("a safe point", safe); shell(now["id"], ": > /data/blocks"); cuts.write_blocks(now["id"]); time.sleep(8); vm = "w" + now["on"][-1]
-    power(vm, "cut"); new = until("the takeover", lambda: (lambda x: x and x["on"] != now["on"] and x)(machine()), 90)["id"]; power(vm, "on")
-    cuts.returned("the old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); until("a safe point", safe); time.sleep(n % 7)
-    told = int(until("Redis answers", lambda: cuts.ask(port, b"GET", b"disk"), 90)); vx(f"machine stop {new} --force --wait"); ended = []
-    for attempt in range(6):
-        vx(f"machine start {new}")
-        try: until("it runs", lambda: phase(new) == "running", 40)
-        except RuntimeError: vx(f"machine stop {new} --force --wait"); continue
-        time.sleep(5)
-        if phase(new) == "running": break
-        ended.append(vx(f"machine logs {new}", check=False)[-1500:]); until("it is off", lambda: phase(new) == "stopped", 30)
-    where = vj(f"machine get {new}").get("on"); text = shell(new, "tr -cd \"0-9\\n\" < /data/blocks; echo end").split(); there = set(text[:-1]); lost = [k for k in range(1, told + 1) if str(k) not in there]; found = sums(new)
-    wrong = [f for f in right if found.get(f) != right[f]]
-    ok = text[-1:] == ["end"] and not lost and not wrong and not ended; bad += not ok
-    print(f"round {n}: {vm} cut, started on {where}, {told} told, {len(lost)} missing{f' ({lost[0]} to {lost[-1]})' if lost else ''}, read to its end: {text[-1:] == ['end']}, {len(wrong)} of {len(right)} files differ {wrong[:4]}, Redis ended by itself {len(ended)} times", flush=True)
-    for log in ended: print("   Redis said:", " | ".join(log.splitlines()[-12:]), flush=True)
-    if bad >= 4: break
-print(f"{bad} of {n + 1} rounds were not right"); sys.exit(bad > 0)
+cuts.write_blocks(m); time.sleep(60); new = m; told = int(until("Redis answers", lambda: cuts.ask(port, b"GET", b"disk"), 90)); vx(f"machine update {m} --label understudy=off"); print(told, "told", flush=True)
+for n in range(150):
+    vx(f"machine stop {new} --force --wait"); vx(f"machine start {new}")
+    try: until("it runs", lambda: phase(new) == "running", 40)
+    except RuntimeError: print(f"round {n}: a guest hung at boot", flush=True); continue
+    text = shell(new, "tr -cd \"0-9\\n\" < /data/blocks; echo end").split(); there = set(text[:-1]); lost = [k for k in range(1, told + 1) if str(k) not in there]; time.sleep(3); after = phase(new)
+    if after == "running" and text[-1:] == ["end"] and not lost: continue
+    bad += 1; log = vx(f"machine logs {new}", check=False); shown = vx(f"machine get {new}", check=False)
+    print(f"round {n}: {after}, {len(lost)} missing{f' ({lost[0]} to {lost[-1]})' if lost else ''}, read to its end: {text[-1:] == ['end']}\n   Redis said: {' | '.join(log.splitlines()[-14:])}\n   vx says: {' | '.join(l.strip() for l in shown.splitlines() if 'nded' in l or 'ait' in l or 'hase' in l)}", flush=True)
+    if after != "running":
+        vx(f"machine start {new}"); until("it runs", lambda: phase(new) == "running", 60); time.sleep(6); text = shell(new, "tr -cd \"0-9\\n\" < /data/blocks; echo end").split(); there = set(text[:-1]); found = sums(new)
+        print(f"   started once more: {len([k for k in range(1, told + 1) if str(k) not in there])} missing, {len([f for f in right if found.get(f) != right[f]])} files differ", flush=True)
+    if bad >= 5: break
+print(f"{bad} of {n + 1} starts were not right")
