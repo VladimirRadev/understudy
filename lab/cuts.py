@@ -154,6 +154,7 @@ def pool(points):
     def disk_writes(m): return [int(line.split()[7]) for line in vx(f"machine exec {m} -- cat /proc/diskstats").splitlines() if line.split()[2] == "vda"]
     for what in "keeps its data in memory", "writes all to its disk":
         m, port = start("pool-" + time.strftime("%H%M%S")); say("pool, before the first point", machine=what, places=places(), guest_writes=disk_writes(m), **layers()); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe)
+        until("Redis answers", lambda: ask(port, b"PING"))
         if what == "writes all to its disk": [ask(port, b"CONFIG", b"SET", *words) for words in ((b"appendfsync", b"always"), (b"appendonly", b"yes"))]
         writer = Writer(port); writer.start(); time.sleep(5); first = until("a point", epoch); had = 0
         while had < points and writer.wrong is None: had = until("a point", epoch) - first; say("pool", machine=what, points=had, places=places(), worker_disk_mb=int(on("w0", "df -BM --output=used /var/lib/virtax | tail -1").strip(" M\n")), **layers()); time.sleep(10)
