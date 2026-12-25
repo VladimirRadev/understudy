@@ -19,18 +19,21 @@ the agent of campaign 3 with the SDK of 0.1.18.
 
 All starts of that day:
 
-- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs before that. Ten passed all 22 checks, among them all four on the last version of
-  `lab/checks.py` (`0347360`). The other four, on versions before it, failed in "its hold is opened" and nowhere else. The mistake was in the check: the
-  last write of the client before came between two writes of the new one, which then stopped (`413 after 411`). In 140 rounds of taking
-  the label off alone, on the branch `diagnose/label-off`, no silence was longer than 0.75 s.
-- `lab/checks.py` on 0.1.18 ran to its end in two jobs: `checks-virtax-0.1.18.txt`, and one before it in a cluster without other changes,
-  which passed all 22 with 0 of 328 captures too early. That is why the check now makes such changes.
+- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs before that. Ten passed all 22 checks, among them all four on the last
+  version of `lab/checks.py` (`0347360`). The other four, on versions before it, failed in "its hold is opened" and nowhere else.
+  The mistake was in the check: the last write of the client before came between two writes of the new one, which then stopped
+  (`413 after 411`). In 140 rounds of taking the label off alone, on the branch `diagnose/label-off`, no silence was longer than
+  0.75 s.
+- `lab/checks.py` on 0.1.18 ran to its end in two jobs: `checks-virtax-0.1.18.txt`, and one before it in a cluster without other
+  changes, which passed all 22 with 0 of 328 captures too early. That is why the check now makes such changes.
 - Campaign 4 and the speed: every job that ran is in the files above, and none failed.
-- 50 of the 78 jobs before `run-it` met an AMD host, and so did 4 of its 5 starts. They end at once and were started again. One job of a diagnosis was cancelled.
+- 50 of the 78 jobs before `run-it` met an AMD host, and so did 4 of its 5 starts. They end at once and were started again. One
+  job of a diagnosis was cancelled.
 
-The runs behind the counts of too early disks: none of 4,602 captures in the 14 jobs of `lab/checks.py` on 0.1.20 (runs 51754552562,
-51756201445, 51756403532, 51758187237, 51761960465 and 51761965838), 2 of 290 on 0.1.18 in a busy cluster (51756400106), none of 328 on
-0.1.18 in a quiet one (51754460272), and 2 of 360 on 0.1.18 in the old log of 23 December (51208534939).
+The runs behind the counts of too early disks: none of 4,602 captures in the 14 jobs of `lab/checks.py` on 0.1.20 (runs
+51754552562, 51756201445, 51756403532, 51758187237, 51761960465 and 51761965838) and none of 406 in `run-it`, 2 of 290 on 0.1.18
+in a busy cluster (51756400106), none of 328 on 0.1.18 in a quiet one (51754460272), and 2 of 360 on 0.1.18 in the old log of 23
+December (51208534939).
 
 ## virtax 0.1.18 with a patch of ours, 22 and 23 December
 

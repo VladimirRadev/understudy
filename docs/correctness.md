@@ -122,8 +122,8 @@ wrote in between is then in the point's memory, and not on its disk. A machine t
 it answers from its memory. But when it is later stopped by force, or loses its power and is started from its disks, writes that it
 had confirmed are missing. Nothing in the point tells.
 
-- Everything we measured before 25 December 2026 ran on 0.1.18, so with this fault. In the one long log of a worker that we have kept
-  from then, 2 of 360 captures had it. Both disks were frozen 0.19 s too early.
+- Everything we measured before 25 December 2026 ran on 0.1.18, so with this fault. In the one long log of a worker that we have kept from
+  then, 2 of 360 captures had it. Both disks were frozen 0.19 s too early.
 - Our cuts and checks could not see it. The Redis in them keeps everything in memory, and none of them started a machine that had been
   taken over from its disk. So "no confirmed write lost" was true of what the machine answered after a takeover. For what a program had
   written to its disk we had not tested it, and after about one point in 200 it could be false.
@@ -131,8 +131,8 @@ had confirmed are missing. Nothing in the point tells.
   a disk was frozen too early in 2 of the about 15 captures made meanwhile. After the takeover from one of them and a forced stop, 1 of
   the 228 numbers that Redis had confirmed inside the machine was not on the disk. Before we made those changes the test had passed on
   0.1.18, with none of 328 captures too early.
-- On 0.1.20 none of the about 400 captures made while the labels changed was too early, in eleven runs. In all 14 runs of Test F no number
-  was missing. That alone would say little: with a fault in one point of 200, 14 runs would pass 93 times out of 100.
+- On 0.1.20 none of the more than 400 captures made while the labels changed was too early, in twelve runs. In all 15 runs of Test F no
+  number was missing. That alone would say little: with a fault in one point of 200, 15 runs would pass 93 times out of 100.
 - The cuts say little about this. Of the 1,317 points taken in the 51 cuts, the workers' logs still have 528 captures, none of them too
   early. The last captures before each cut were lost from the logs with the server's power. The agents' logs show 49 of the 51 takeovers,
   and none of the points that these went on from is in the logs.
@@ -147,4 +147,4 @@ to take machines, but nothing is lost: the points are in the pool.
 
 virtax 0.1.19 fixed a fault that fits what we saw: a leader that waited for the answer of a node could send it nothing more once that
 node had lost its power ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). On 0.1.20 no worker stood still, in 51 cuts and in
-14 runs of `lab/checks.py` with two power cuts each. We have not shown that 1903 was the cause of what we saw.
+15 runs of `lab/checks.py` with two power cuts each. We have not shown that 1903 was the cause of what we saw.

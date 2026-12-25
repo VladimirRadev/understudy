@@ -80,9 +80,9 @@ That none can happen is the claim of the [argument](docs/correctness.md) and of 
 both have overlooked. One thing they did overlook: this Redis keeps everything in memory, so the cuts say nothing about the
 machine's disk. Until 0.1.19 a point's disk could be older than its memory, and that was so in all our earlier runs ([what it
 meant](docs/correctness.md#a-points-disk-and-our-numbers-before-25-december)). A check of its own now takes a machine over, stops
-it by force and starts it from its disk. It passed in all 14 runs on 0.1.20, but each run tests one point only. What says more is
-how many captures froze a disk too early while other things changed in the cluster: 2 of about 15 on 0.1.18, and none of about 400
-on 0.1.20.
+it by force and starts it from its disk. It passed in all 15 runs on 0.1.20, but each run tests one point only. What says more is
+how many captures froze a disk too early while other things changed in the cluster: 2 of about 15 on 0.1.18, and none of more than
+400 on 0.1.20.
 
 **The pause.** One second passes until the other agent calls the server silent, about 2 seconds (1.5 to 3) until the new machine is
 in its place, and the rest until its first point is safe and TCP on both sides sends again.
