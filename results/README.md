@@ -11,22 +11,22 @@ the agent of campaign 3 with the SDK of 0.1.18.
 | File | Lab | What |
 | - | - | - |
 | [`campaign-4.md`](campaign-4.md) | `9540f22` | the 51 cuts of the README as a table |
-| `campaign-4-job-1.jsonl`, `-2`, `-3` | `9540f22` | the same cuts in three jobs of 17, with the seeds of campaign 3 (2027, 2028, 2029). Job 1 begins with the speed in the README. `...-agents.txt` is what the agents logged. The last line of each job counts the captures in the workers' logs and those that froze a disk too early (virtax issue 1987). These logs are incomplete: a cut takes the last captures before it from them, and among these every point that a machine went on from. They have 695 captures, 167 of the speed part and 528 of the 1,317 points of the cuts |
+| `campaign-4-job-1.jsonl`, `-2`, `-3` | `9540f22` | the same cuts in three jobs of 17, with the seeds of campaign 3 (2027, 2028, 2029). Job 1 begins with the speed in the README. `...-agents.txt` is what the agents logged. The last line of each job counts the captures in the workers' logs and those that froze a disk too early (virtax issue 1987). These logs are incomplete: a cut takes the last captures before it from them, and among these the points that the machines went on from. They have 695 captures, 167 of the speed part and 528 of the 1,317 points of the cuts |
 | `campaign-4-speed-host-2.jsonl`, `-3` | `94bdfb2` | the speed on two more hosts |
 | `campaign-4-speed-virtax-0.1.18-host-1.jsonl`, `-2` | branch `control/virtax-0.1.18` | the speed of virtax 0.1.18 with our patch on the same day. All five speeds were measured on the same model of processor (Xeon 6975P-C) |
-| `checks.txt` | `0347360` | `lab/checks.py`, the promises of `docs/correctness.md` |
+| `run-it.jsonl`, `checks.txt` | `8af95b6` | the commands of the README's "Run it" in their order on the last version of the lab (run 51769055416): 5 cuts, not counted among the 51, and then `lab/checks.py`, the promises of `docs/correctness.md`. No confirmed write was lost, all 5 connections went on, the pause was 2.7 s in the median and 3.1 s at worst, and all 22 checks passed. The job installs the agent again between the two |
 | `checks-virtax-0.1.18.txt` | branch `control/virtax-0.1.18` | the same checks on virtax 0.1.18 with our patch, where the two of part 7 must fail and do. The third failure is a mistake of the lab: the command that writes the early file failed without a word, on a machine that nobody had taken over yet |
 
 All starts of that day:
 
-- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs. Ten passed all 22 checks, among them all four on the last version of the lab
-  (`0347360`). The other four, on versions before it, failed in "its hold is opened" and nowhere else. The mistake was in the check: the
+- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs before that. Ten passed all 22 checks, among them all four on the last version of
+  `lab/checks.py` (`0347360`). The other four, on versions before it, failed in "its hold is opened" and nowhere else. The mistake was in the check: the
   last write of the client before came between two writes of the new one, which then stopped (`413 after 411`). In 140 rounds of taking
   the label off alone, on the branch `diagnose/label-off`, no silence was longer than 0.75 s.
 - `lab/checks.py` on 0.1.18 ran to its end in two jobs: `checks-virtax-0.1.18.txt`, and one before it in a cluster without other changes,
   which passed all 22 with 0 of 328 captures too early. That is why the check now makes such changes.
 - Campaign 4 and the speed: every job that ran is in the files above, and none failed.
-- 50 of the 78 jobs up to there met an AMD host. They end at once and were started again. One job of a diagnosis was cancelled.
+- 50 of the 78 jobs before `run-it` met an AMD host, and so did 4 of its 5 starts. They end at once and were started again. One job of a diagnosis was cancelled.
 
 The runs behind the counts of too early disks: none of 4,602 captures in the 14 jobs of `lab/checks.py` on 0.1.20 (runs 51754552562,
 51756201445, 51756403532, 51758187237, 51761960465 and 51761965838), 2 of 290 on 0.1.18 in a busy cluster (51756400106), none of 328 on

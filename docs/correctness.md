@@ -127,15 +127,15 @@ had confirmed are missing. Nothing in the point tells.
 - Our cuts and checks could not see it. The Redis in them keeps everything in memory, and none of them started a machine that had been
   taken over from its disk. So "no confirmed write lost" was true of what the machine answered after a takeover. For what a program had
   written to its disk we had not tested it, and after about one point in 200 it could be false.
-- Test F shows it. While it waits, the labels of another machine change all the time, because issue 1987 needs a change at the same moment.
-  On 0.1.18 a disk was frozen too early in 2 of the about 15 captures made meanwhile. After the takeover from one of them and a forced
-  stop, 1 of the 228 numbers that Redis had confirmed inside the machine was not on the disk. Before we made those changes the test had
-  passed on 0.1.18, with none of 328 captures too early.
+- Test F shows it. While it waits, the labels of another machine change all the time, because that makes the fault more likely. On 0.1.18
+  a disk was frozen too early in 2 of the about 15 captures made meanwhile. After the takeover from one of them and a forced stop, 1 of
+  the 228 numbers that Redis had confirmed inside the machine was not on the disk. Before we made those changes the test had passed on
+  0.1.18, with none of 328 captures too early.
 - On 0.1.20 none of the about 400 captures made while the labels changed was too early, in eleven runs. In all 14 runs of Test F no number
   was missing. That alone would say little: with a fault in one point of 200, 14 runs would pass 93 times out of 100.
 - The cuts say little about this. Of the 1,317 points taken in the 51 cuts, the workers' logs still have 528 captures, none of them too
-  early. The last captures before each cut were lost from the logs with the server's power, and among them every point that a machine went
-  on from.
+  early. The last captures before each cut were lost from the logs with the server's power. The agents' logs show 49 of the 51 takeovers,
+  and none of the points that these went on from is in the logs.
 
 ## Two failures in a row
 A server that has just come back can take a machine as soon as its worker follows the cluster again, usually a second or two after
