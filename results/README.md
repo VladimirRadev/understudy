@@ -19,7 +19,7 @@ the agent of campaign 3 with the SDK of 0.1.18.
 
 All starts of that day:
 
-- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs before that. Ten passed all 22 checks, among them all four on the last
+- `lab/checks.py` on 0.1.20 ran to its end in 14 jobs before `run-it`. Ten passed all 22 checks, among them all four on the last
   version of `lab/checks.py` (`0347360`). The other four, on versions before it, failed in "its hold is opened" and nowhere else.
   The mistake was in the check: the last write of the client before came between two writes of the new one, which then stopped
   (`413 after 411`). In 140 rounds of taking the label off alone, on the branch `diagnose/label-off`, no silence was longer than
