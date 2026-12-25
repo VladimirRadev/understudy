@@ -26,6 +26,8 @@ struct World {
     count: usize,
     /// The points that a machine was asked from, whether it was made or not.
     asked: Vec<String>,
+    /// The machines that were made, each with its point. virtax forgets that once a machine has started.
+    made: Vec<(String, String)>,
     /// The points of these machines do not get ready for now.
     slow: Vec<String>,
     /// Workers need a while to start a machine: it runs only after `Control::worker_starts`.
@@ -159,7 +161,9 @@ impl Control {
             .machines
             .iter()
             .filter(|m| !addresses(&m.shape).is_empty())
-            .map(|m| (m.id.clone(), m.labels.get(POINT).cloned().unwrap_or_default()))
+            .map(|m| {
+                (m.id.clone(), world.made.iter().find(|(id, _)| *id == m.id).map_or(String::new(), |(_, p)| p.clone()))
+            })
             .collect()
     }
 }
@@ -204,7 +208,11 @@ impl api::machine::machine_server::Machine for Served {
                     from: Some(from.point.clone()),
                     ..Default::default()
                 };
+                world.made.push((machine.id.clone(), from.point.clone()));
                 world.machines.push(machine.clone());
+                if !world.slow_start {
+                    world.machines.last_mut().unwrap().from = None;
+                }
                 Ok(machine)
             })();
             world.asked.push(from.point.clone());
@@ -348,6 +356,12 @@ impl api::point::point_server::Point for Served {
             return Err(no_point(&id));
         }
         world.points.retain(|p| p.id != id);
+        // `stop_unstartable` in virtax's cluster/src/apply.rs.
+        for machine in world.machines.iter_mut().filter(|m| m.from.as_ref() == Some(&id)) {
+            (machine.wanted, machine.on, machine.from) = (STOPPED, None, None);
+            let doing = cp::Doing::Start as i32;
+            machine.called_off = Some(cp::LastCalledOff { doing, why: "its point is gone".into(), at: None });
+        }
         Ok(Response::new(api::point::RemoveAnswer { removed: id }))
     }
 }

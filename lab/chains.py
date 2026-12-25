@@ -25,7 +25,7 @@ def may_go_on():
     """The server of the machine that has the address, once another one may go on from a point of it (README, "Limits")."""
     points = vj("point list").get("points", [])
     for m in protected():
-        if nets(m) and ("understudy.point" in m.get("labels", {}) or any(p["of"] == m["id"] and p.get("ready") for p in points)): return m["on"]
+        if nets(m) and ("understudy.held" in m.get("labels", {}) or any(p["of"] == m["id"] and p.get("ready") for p in points)): return m["on"]
 
 def takeovers():
     """What the agents' logs say: how often a machine was taken over, how often one that had let nothing out, and the most of those in a row."""
@@ -49,7 +49,7 @@ def main():
     for n in range(1, rounds + 1):
         at, steps = 0, []
         for _ in range(chance.randint(1, 5)):
-            kind = chance.choice(list(KINDS)); length = chance.uniform(0.3, 8 if kind == "unheard" else 4); steps.append((round(at, 2), chance.choice(["w0", "w1"]), kind, round(length, 2))); at += chance.uniform(0, length + 1)
+            kind = chance.choices(list(KINDS), [3, 1, 1, 1])[0]; length = chance.uniform(1, 12) if kind == "unheard" else chance.uniform(0.3, 4); steps.append((round(at, 2), chance.choice(["w0", "w1"]), kind, round(length, 2))); at += chance.uniform(0, length + 1)
         result = {"n": n, "steps": steps}; began = time.time()
         try:
             doing = [threading.Thread(target=on, args=(vm, f"sleep {at}; {KINDS[kind][0]}; sleep {length}; {KINDS[kind][1]}")) for at, vm, kind, length in steps]

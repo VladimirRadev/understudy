@@ -55,9 +55,7 @@ async fn has_let_out(control: &Control, machine: &str) -> u64 {
 
 /// The point the machine was made from that has the address now.
 fn made_from(control: &Control) -> String {
-    let world = lock(&control.world);
-    let last = world.machines.iter().find(|machine| !addresses(&machine.shape).is_empty());
-    last.and_then(|machine| machine.from.clone()).expect("no machine has the address")
+    control.heard().first().expect("no machine has the address").1.clone()
 }
 
 async fn no_port(nets: &[(&str, &str)]) -> (Arc<Control>, Running) {
@@ -78,13 +76,12 @@ async fn a_late_agent_finds_no_point_of_the_machine_before_the_last() {
     let late = control.gate("C create p1", 0, false, false);
     go(&c, m1.clone());
     late.reached().await;
-    let slow = control.gate("B get m2", 3, false, false);
-    go(&b, m1);
-    slow.reached().await;
-    wait_for("m2 has a point", || control.points().iter().any(|(_, of, ready)| of == "m2" && *ready)).await;
+    let slow = control.gate("B forget p1", 0, false, false);
+    let dies = go(&b, m1);
+    slow.reached().await; // m2 has a point of its own, and its agent dies before it has removed the one before
+    dies.abort();
     let third = go(&a, seen(&a, "m2").await);
     wait_for("m3", || after(&control, "m2").is_some()).await;
-    slow.open();
     let m3 = after(&control, "m2").unwrap();
     let let_out = has_let_out(&control, &m3).await;
     third.abort();
@@ -178,7 +175,7 @@ async fn a_port_follows_the_whole_chain() {
 async fn a_late_agent_does_not_take_the_port_from_the_right_machine() {
     let (control, _running) = cluster(ONE_NET).await;
     let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
-    let slow = control.gate("B list understudy.", 0, false, false);
+    let slow = control.gate("B list understudy", 1, false, false);
     let late = go(&b, seen(&a, "m1").await);
     slow.reached().await;
     go(&a, seen(&a, "m2").await);
@@ -268,6 +265,51 @@ async fn a_machine_that_may_have_spoken_is_not_taken_back() {
     assert_eq!(point.map(|point| point.id.to_string()), None);
 }
 
+/// The agent dies when the machine runs, and the next start of it finds the public port still at the one before. If the machine is
+/// heard before that is put right, its answers leave the wrong way and end its connections.
+#[tokio::test]
+async fn a_takeover_is_finished_before_the_machine_is_heard() {
+    let (control, _running) = cluster(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let answer = control.gate("B create p1", 0, true, false);
+    let dies = go(&b, seen(&a, "m1").await);
+    answer.reached().await;
+    dies.abort();
+    let ports = control.gate("N ports", 0, false, false);
+    let next = agent("N", "w1").await;
+    for _ in 0..4 {
+        look(&next, &[]).await;
+        sleep(LOOK).await;
+    }
+    ports.reached().await;
+    assert_eq!(epoch(&control, "m2"), 0, "it has begun to let something out");
+    ports.open();
+    has_let_out(&control, "m2").await;
+    assert_eq!(control.port().as_deref(), Some("m2"));
+}
+
+/// The same, but it is the server that dies and comes back. What the machine said is gone with its memory in any case, and what
+/// the one before it said is not, as long as nobody lets it go on from its disks.
+#[tokio::test]
+async fn a_server_that_is_back_takes_the_machine_back_that_it_had_just_made() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let answer = control.gate("B create p1", 0, true, false);
+    let dies = go(&b, seen(&a, "m1").await);
+    answer.reached().await;
+    dies.abort();
+    let mut back = Arc::into_inner(agent("B", "w1").await).unwrap();
+    back.boot = "the next start".into();
+    let m2 = seen(&a, "m2").await;
+    assert!(back.restarted(&m2).await.unwrap());
+    let point = back.newest_safe(&m2).await.unwrap();
+    assert_eq!(point.map(|point| point.id.to_string()), Some("p1".into()));
+    let back = Arc::new(back);
+    look(&back, &[]).await;
+    wait_for("a machine in its place", || after(&control, "m2").is_some()).await;
+    assert_eq!(made_from(&control), "p1");
+}
+
 /// C is late and starts m1 again after m2 was fenced. The guard of m2, which is slow, removes the point under it. That machine
 /// can never run, and as long as it has the address nobody can go on from the point of m2.
 #[tokio::test]
@@ -292,11 +334,7 @@ async fn a_machine_that_can_never_start_makes_way() {
     third.open(); // refused, because the address is taken
     lock(&control.world).slow_start = false;
     control.worker_ends("m2");
-    let own = || {
-        let world = lock(&control.world);
-        let last = world.machines.iter().find(|machine| !addresses(&machine.shape).is_empty());
-        last.and_then(|machine| machine.from.clone()).is_some_and(|from| from != "p1")
-    };
+    let own = || control.heard().first().is_some_and(|(_, from)| from != "p1");
     for _ in 0..24 {
         looks(&a, &c, 1).await;
         if own() {
