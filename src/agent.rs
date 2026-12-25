@@ -94,12 +94,11 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, PORT)).await?;
     tokio::spawn(Arc::clone(&agent).beat(socket));
     loop {
-        let began = Instant::now();
         let looked = timeout(ANSWER, agent.look()).await.context("no answer in time").flatten();
         if let Err(error) = &looked {
             eprintln!("the control node: {error:#}");
         }
-        agent.note(looked.is_ok(), began);
+        agent.note(looked.is_ok());
         sleep(LOOK).await;
     }
 }
@@ -141,19 +140,20 @@ impl Agent {
         }
     }
 
-    /// Notes whether the control node answered a look that `began` then. An answer that took longer than the others may be
-    /// silent ends a time without a connection: this agent may not have heard them either, so it begins to listen anew.
-    fn note(&self, answered: bool, began: Instant) {
+    /// Notes whether the control node answered a look. After a time without an answer that is as long as another agent may be
+    /// silent, this one begins to listen anew: it may not have heard the others either.
+    fn note(&self, answered: bool) {
         let now = Instant::now();
         let mut noted = lock(&self.answered);
-        let before = noted.filter(|_| now - began < self.settings.patience);
+        let before = noted.filter(|(_, last)| now - *last < self.settings.patience);
         *noted = answered.then(|| (before.map_or(now, |(since, _)| since), now));
     }
 
-    /// Whether the agent of `worker` has been silent for longer than it may, all of which time this one was connected.
+    /// Whether the agent of `worker` has been silent for longer than it may, all of which time this one was connected. The
+    /// look that asks this may have waited for its answer itself, so the one before must not be long ago.
     fn silent(&self, worker: &NodeName) -> bool {
         let patience = self.settings.patience;
-        lock(&self.answered).is_some_and(|(since, _)| since.elapsed() > patience)
+        lock(&self.answered).is_some_and(|(since, last)| since.elapsed() > patience && last.elapsed() < patience)
             && lock(&self.others).get(worker).is_some_and(|(_, last)| last.elapsed() > patience)
     }
 
@@ -209,15 +209,7 @@ impl Agent {
                 handle.stop().force().await?;
             } else if machine.phase == Phase::Stopped {
                 // Its worker is back and has ended it. Its disks stay: what it wrote after its last point is on them alone.
-                // A point of it that is left is some machine's last resort or nobody's.
-                for point in self.client.points().list().of(handle.id().clone()).await? {
-                    let needed = protected
-                        .iter()
-                        .any(|machine| machine.labels.get(POINT).is_some_and(|of| of == point.id.as_ref()));
-                    if point.labels.contains_key(EPOCH) && !needed {
-                        self.remove_point(point.id).await?;
-                    }
-                }
+                // So do its points: the machine that went on from one of them removes them all when it needs them no more.
                 match handle.remove().await {
                     Ok(_) | Err(Error::Conflict(Conflict::WrongPhase { .. }) | Error::Missing(_)) => {}
                     Err(error) => return Err(error).context("a replaced machine is not removed"),
@@ -336,19 +328,24 @@ impl Agent {
                 bail!("the point of epoch {epoch} is no good: {:?} {:?}", safe.state, safe.doubtful);
             }
             let ready = asked.elapsed();
-            // The machine has a safe point of its own now, so nobody may go on from a point of the machines before it any
-            // more, also no agent that is late. They go before the look, or one could be used behind it (src/model.rs).
-            let (own, earlier): (Vec<_>, Vec<_>) = points.into_iter().partition(|point| point.of == machine.id);
-            points = own;
-            for old in earlier {
-                self.remove_point(old.id).await?;
-            }
             // First the point, then the machine. A machine that has its nets now had them when the point became ready, so
-            // a takeover, which begins by taking the nets away, finds this point.
-            let now = handle.get().await?;
-            if now.on.as_ref() != Some(&self.settings.worker) || self::nets(&now).is_empty() {
-                bail!("another machine or another worker has its place; it is not heard after epoch {}", epoch - 1);
-            }
+            // a takeover, which begins by taking the nets away, finds this point. So nobody needs the points of the machines
+            // before it any more, and nobody may go on from them, also no agent that is late. They go before anything is let
+            // out, and then it looks once more: one of them could have been used until then (src/model.rs).
+            let now = loop {
+                let now = handle.get().await?;
+                if now.on.as_ref() != Some(&self.settings.worker) || self::nets(&now).is_empty() {
+                    bail!("another machine or another worker has its place; it is not heard after epoch {}", epoch - 1);
+                }
+                let (own, earlier): (Vec<_>, Vec<_>) = points.into_iter().partition(|point| point.of == machine.id);
+                points = own;
+                if earlier.is_empty() {
+                    break now;
+                }
+                for old in earlier {
+                    self.remove_point(old.id).await?;
+                }
+            };
             if self::nets(&now) != nets {
                 // A net that came later was not held until now. Its machine is guarded anew, with all its nets.
                 self.drop_points(&now).await?;
