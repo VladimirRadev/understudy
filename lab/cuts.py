@@ -159,8 +159,8 @@ def frozen_early():
     return {"captures": len(held), "disks_frozen_early": len(held & alone)}
 
 def end(m):
-    """Leaves the lab as it was, for what comes next."""
-    vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
+    """Leaves the lab as it was, for what comes next. The agent removes the points of a machine that runs, not of one that is gone."""
+    vx(f"machine update {m} --label understudy=off"); until("no point is left", lambda: vj("point list").get("points", []) == []); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
 
 def main():
     count, seed = sys.argv[1:3]
@@ -213,6 +213,7 @@ def main():
     say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
         failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None,
         control_restarts=sum("control_restart_pause_s" in r for r in results), their_pauses_s=[r["control_restart_pause_s"] for r in results if "control_restart_pause_s" in r], **frozen_early())
-    sys.exit(any(r["lost"] != 0 or "failed" in r for r in results) or len(results) < count)
+    if last := machine(): end(last["id"])
+    sys.exit(any(r["lost"] != 0 or r.get("wrong") or "failed" in r for r in results) or len(results) < count)
 
 if __name__ == "__main__": main()
