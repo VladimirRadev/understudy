@@ -1,8 +1,5 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: the speed of virtax 0.1.21 with the second fix of the agent.
-speed host-1
-speed host-2
-speed host-3
-speed host-4
-speed host-5
+# 25 Dec: the commands of the README's "Run it" in their order on the final version, and a short run of cuts.py pool.
+5 1; checks 0
+pool 30
