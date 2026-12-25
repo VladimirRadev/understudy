@@ -33,7 +33,7 @@ def main():
     m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
 
     print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
-    shell(m, "echo early > /data/early; sync"); time.sleep(5); address = address_of(m)
+    until("the early file is written", lambda: "early" in shell(m, "echo early > /data/early; sync; ls /data")); time.sleep(5); address = address_of(m)
     listening = subprocess.Popen([f"{cuts.here}/on", "w0", listen(address, 30)], stdout=subprocess.PIPE, text=True); time.sleep(2)
     agent("w1", "stop")  # so that there is time for the late file
     on("w0", "sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy"); stopped = float(on("w0", "date +%s.%N"))

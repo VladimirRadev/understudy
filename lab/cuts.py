@@ -30,9 +30,9 @@ def until(what, true, limit=180):
     raise RuntimeError(f"waited {limit} s in vain: {what}")
 
 def returned(what, true, before=lambda: None):
-    """Waits until a server that lost its power does its work again. After a power cut virtax 0.1.18 sometimes never sends the
-    returned worker the entries of the log it lost (docs/correctness.md, "Two failures in a row"). Then the control node is
-    started again. Says whether that was needed."""
+    """Waits until a server that lost its power does its work again. After a power cut virtax 0.1.18 sometimes never sent the
+    returned worker the entries of the log it lost (docs/correctness.md, "Two failures in a row"). If a worker stands still, the
+    control node is started again. Says whether that was needed."""
     try: until(what, true, 60); return False
     except RuntimeError: before(); on("ctl", "sudo systemctl restart virtax-control"); until(what, true, 180); return True
 
