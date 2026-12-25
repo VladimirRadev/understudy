@@ -104,8 +104,10 @@ both have overlooked. One thing they did overlook: this Redis keeps everything i
 machine's disk. virtax has fixed two faults there since our first runs. Until 0.1.19 a point's disk could be older than its
 memory, and until 0.1.20 a server that had lost its power could read its disks from copies that it had not finished writing ([what
 both meant for us](docs/correctness.md#a-points-disk-and-our-numbers-before-25-december)). Two checks of their own now read the
-disk, one after a forced stop and one on a server that has come back. Both passed in all 18 runs on 0.1.21, but each run tests one
-point only.
+disk, one after a forced stop and one on a server that has come back. The second passed in all 18 runs on 0.1.21, the first in 17.
+In the one that failed, Redis had ended by itself just after the start from the disk, so the read was cut short and says nothing
+about the data. We are looking for the cause. In 40 more starts from the disk after a power cut every confirmed number was there,
+and all 706 program files were unharmed. Each run tests one point only.
 
 **The pause.** One second passes until the other agent calls the server silent, about 2 seconds (1.5 to 3) until the new machine is
 in its place, and the rest until its first point is safe and TCP on both sides sends again.
@@ -187,6 +189,10 @@ Everything in this repository was written during the hackathon (22 December 2026
   fits this ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)), and we have not seen it on 0.1.20 or 0.1.21. The agent
   still says so in its log if a worker stands still, and the lab still counts it.
 - What leaves through virtax's own channel (`exec`, `logs`, `console`, `fs`) is not held.
+- **A command that somebody runs with `vx machine exec` does not survive a takeover on virtax 0.1.21.** Its caller stays behind with the old
+  server, and in the new machine it is ended within 30 seconds. On 0.1.20 it ran on until it wrote something. virtax has confirmed this and
+  will fix it in the release after 0.1.21 ([issue 2141](https://github.com/boxd-sh/virtax/issues/2141)); we know it from that report and have
+  not tested it. The machine's own command and what that has started go on.
 - Connections that came in through a public port go on, for a machine whose image has `cat`: the agent asks it for its
   connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for hosts,
   end with the server and are made again. SSH gateways are not led to the new machine.

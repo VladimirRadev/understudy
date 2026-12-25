@@ -17,14 +17,17 @@ starts with the newest rules, so all measurements ran under rules 10; each `json
 | [`campaign-5.md`](campaign-5.md), `campaign-5-job-*` | `d11bec3`, before the fixes | 51 cuts, the same seeds |
 | `campaign-5-speed-host-*.jsonl`, `campaign-6-...`, `campaign-7-...` | as the campaigns | the speed on 16 hosts. Two more are in the first job of campaigns 5 and 6 |
 | `pool-300-*.jsonl`, `pool-1000-*`, `pool-2500-*` | as campaign 5; 0.1.20 on the branch `control/virtax-0.1.20` | what the points of a machine take of the pool, on both releases, with that many points. In the runs of 300 the second machine was a shell loop that wrote only between some of the points. In the others it is a Redis that syncs every write |
-| `run-it.jsonl`, `checks.txt` | `0508cae`, final agent | the commands of the README's "Run it" in their order (run 51831583692): 5 cuts, not counted among the 51, and then all checks |
+| `run-it.jsonl`, `checks.txt` | `0508cae`, final agent | the commands of the README's "Run it" in their order (run 51831583692): 5 cuts, not counted among the 51, none lost, and then the checks. 23 of 24 passed |
 | `checks-virtax-0.1.18.txt` | branch `control/virtax-0.1.18` | the first 22 checks on virtax 0.1.18 with our patch, where the two of part 7 must fail and do. The third failure is a mistake of the lab: the command that writes the early file failed without a word |
 
 All starts on 0.1.21:
 
 - `lab/checks.py` ran to its end in 18 jobs. The first of them could not count the captures, because the names of layers have
-  changed. With the agent before the fixes, part 9 failed in 2 of 3 jobs, as it must (run 51806652415). Every other check passed
-  in all 18.
+  changed. With the agent before the fixes, part 9 failed in 2 of 3 jobs, as it must (run 51806652415). Every other check passed,
+  but for one. In run 51831583692 the check of part 7 said that 1,881 of 2,316 numbers were missing. What had happened is that
+  Redis had ended with code 1 a moment after the start from the disk, virtax had switched the machine off, and the read had been
+  cut short. The check now reads to an end mark. Why Redis ended is not known yet. 40 rounds of a power cut, a takeover, a forced
+  stop and a start from the disk, with checksums of all program files, were all right (run 51835830446).
 - Only cutting a server off for 1 to 5 s, again and again, on the branch `diagnose/short-cuts`: with the first fix it failed at
   cut 7 of one job and at cut 32 of another (run 51809159110), with the second it went through 200 in each of two jobs (run
   51825515492). Two more jobs were cancelled.

@@ -33,8 +33,13 @@ def next_writer(writer, port):
     writer.stopping = True; writer.join(60); writer = Writer(port); writer.start(); return writer
 def has(port, key=b"n"): return int(until("Redis answers", lambda: cuts.ask(port, b"GET", key), 90))
 def missing(m, told):
-    """The numbers up to `told` that are not on the disk of the machine (cuts.write_blocks)."""
-    there = set(shell(m, 'tr -cd "0-9\\n" < /data/blocks').split()); return [n for n in range(1, told + 1) if str(n) not in there]
+    """The numbers up to `told` that are not on the disk of the machine (cuts.write_blocks). A machine whose Redis has ended is off, and
+    what it had read by then says nothing: it is started again, and what Redis said is printed."""
+    def read():
+        text = shell(m, 'tr -cd "0-9\\n" < /data/blocks; echo end').split()
+        if text[-1:] == ["end"]: return text
+        if vj(f"machine get {m}")["phase"] == "stopped": print("      Redis ended by itself:", " | ".join(vx(f"machine logs {m}", check=False).splitlines()[-8:])[-900:], flush=True); vx(f"machine start {m}")
+    there = set(until("the file is read to its end", read, 200)); return [n for n in range(1, told + 1) if str(n) not in there]
 
 def main():
     print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
