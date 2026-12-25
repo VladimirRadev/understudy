@@ -42,7 +42,7 @@ jobs:
           for swap in $(swapon --show=NAME --noheadings); do [ -f "$swap" ] && sudo swapoff "$swap" && sudo truncate -s 0 "$swap" && echo "swap file $swap emptied"; done || true
           df -h / | tail -1
           room=$(df --output=avail,target / /mnt | tail -n +2 | sort -n | tail -1 | awk '{print $2}'); sudo install -d -o "$USER" "${room%/}/lab"; echo "LAB=${room%/}/lab" >> "$GITHUB_ENV"
-          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; fi
+          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
         env: {GH_TOKEN: "${{ github.token }}"}
       - if: env.SKIP != '1'
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The promises of docs/correctness.md, one after the other, on the cluster of the lab. Every line must say "pass".
 usage: checks.py"""
-import base64, re, subprocess, sys, time
+import base64, re, subprocess, sys, threading, time
 import cuts
 from cuts import Writer, machine, on, safe, until, vj, vx
 
@@ -84,14 +84,17 @@ def main():
     print("\n6. The label is taken off.")
     until("a safe point", safe); writer.stopping = True; writer = Writer(port); writer.start(); time.sleep(3); slow = len(writer.replies); m = machine()["id"]; vx(f"machine update {m} --label understudy=off"); time.sleep(6)
     quick = len(writer.replies); time.sleep(3); quick = len(writer.replies) - quick; check("its hold is opened", quick > 20 * max(1, slow), f"{slow} writes in 3 s before, {quick} after"); left = [(p["of"], p["labels"]) for p in vj("point list")["points"]]; check("no point is left", left == [], left)
-    writer.stopping = True; cuts.end(m)
+    writer.stopping = True
 
     print("\n7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.")
-    m, port = cuts.start("disk-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe)
+    other = m; m, port = cuts.start("disk-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe)
     # Each number has a block of its own, which is never written again. Redis tells it once it is synced.
     blocks = base64.b64encode(b'i=0; while :; do i=$((i+1)); printf "%4095s\\n" $i >> /data/blocks; sync; redis-cli set n $i > /dev/null; sleep 0.01; done').decode()
     shell(m, f"echo {blocks} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &")
-    # The agent dies when virtax freezes a disk too early, so that this very point is the last one, or after 170 s without that.
+    # A cluster in which much happens: the labels of another machine change all the time. That made virtax before 0.1.20 freeze disks too early.
+    busy = f"for n in 1 2 3 4; do (for i in $(seq 9999); do vx machine update {other} --label noise$n=$i; sleep 0.05; done) & done; wait"
+    threading.Thread(target=on, args=("ctl", f"export VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key); timeout 170 bash -c '{busy}' > /dev/null 2>&1", False), daemon=True).start()
+    # The agent dies when that happens, so that this very point is the last one, or after 170 s without it.
     seen = on("w0", "sudo timeout 170 sh -c \"journalctl -fu virtax-worker -n0 -o cat | grep -m1 'names a newer live layer'\"; sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy")
     new = taken_by("worker-1"); told = has(port); vx(f"machine stop {new} --force --wait"); print(f"      taken over from a point whose disk was frozen too early: {bool(seen)}")
     def from_disk():
