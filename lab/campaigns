@@ -1,7 +1,6 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: virtax 0.1.21. All checks with the new part 8, and what the points of a machine take of the pool. The control on 0.1.20 is the
-# branch control/virtax-0.1.20.
-checks 0
-checks 1
+# 25 Dec: what the points of a machine take of the pool, on virtax 0.1.21. The branch control/virtax-0.1.20 does the same on 0.1.20.
 pool 300
+pool 301
+pool 302
