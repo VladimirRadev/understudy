@@ -101,62 +101,76 @@ fn each_half_of_the_rule_is_needed() {
 struct Chain {
     /// The first machine's point is gone.
     old_point_gone: bool,
-    /// The second machine: its own first point is ready, its guard has seen its net after that, and has let the epoch out.
+    /// The second machine: whether its own first point is ready, and how many steps its guard has taken after that.
     own_ready: bool,
-    saw_net: bool,
+    steps: usize,
     let_out: bool,
     /// The second machine is fenced in turn, which frees the address.
     fenced: bool,
-    /// The machine that got the address then, and whether it was made from the old point.
-    third: Option<bool>,
+    /// The machine that got the address then, and who made it.
+    third: Option<Third>,
 }
 
-/// When the guard of the second machine removes the old point.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+enum Third {
+    /// The takeover of the second machine, from that one's own point or, if none was ready, from the old one.
+    FromOwn,
+    FromOld,
+    /// An agent that has not seen that the first machine has a successor, and starts it once more from the old point.
+    Late,
+}
+
+/// What the guard of the second machine does once its first own point is ready.
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Removes {
-    BeforeTheLook,
-    BetweenLookAndOpening,
-    AfterTheOpening,
+enum Step {
+    /// It goes on only if the machine still has its net.
+    Look,
+    Remove,
+    Open,
 }
 
-fn next_in_chain(s: Chain, removes: Removes) -> Vec<Chain> {
+fn next_in_chain(s: Chain, guard: &[Step]) -> Vec<Chain> {
     let mut all = vec![Chain { own_ready: true, ..s }, Chain { fenced: true, ..s }];
-    let may_remove = match removes {
-        Removes::BeforeTheLook => s.own_ready,
-        Removes::BetweenLookAndOpening => s.saw_net,
-        Removes::AfterTheOpening => s.let_out,
-    };
-    if may_remove {
-        all.push(Chain { old_point_gone: true, ..s });
-    }
-    if s.own_ready && !s.fenced && (s.old_point_gone || removes != Removes::BeforeTheLook) {
-        all.push(Chain { saw_net: true, ..s });
-    }
-    if s.saw_net && (s.old_point_gone || removes != Removes::BetweenLookAndOpening) {
-        all.push(Chain { let_out: true, ..s });
+    if s.own_ready && s.steps < guard.len() {
+        let done = Chain { steps: s.steps + 1, ..s };
+        match guard[s.steps] {
+            Step::Look if s.fenced => {}
+            Step::Look => all.push(done),
+            Step::Remove => all.push(Chain { old_point_gone: true, ..done }),
+            Step::Open => all.push(Chain { let_out: true, ..done }),
+        }
     }
     if s.fenced && s.third.is_none() {
-        // The takeover of the second machine reads its points after the fence.
-        if s.own_ready || !s.old_point_gone {
-            all.push(Chain { third: Some(!s.own_ready), ..s });
+        if s.own_ready {
+            all.push(Chain { third: Some(Third::FromOwn), ..s });
+        } else if !s.old_point_gone {
+            all.push(Chain { third: Some(Third::FromOld), ..s });
         }
-        // An agent that has not seen that the first machine has a successor starts it once more.
         if !s.old_point_gone {
-            all.push(Chain { third: Some(true), ..s });
+            all.push(Chain { third: Some(Third::Late), ..s });
         }
     }
     all
 }
 
-/// The old point has the address although the second machine has said more than it, or still can.
+/// A machine goes on from the old point although the second one has said more, or still will.
 fn taken_back(s: Chain) -> bool {
-    s.third == Some(true) && s.let_out
+    matches!(s.third, Some(Third::FromOld | Third::Late)) && s.let_out
+}
+
+/// The point that the takeover of the second machine goes on from is taken away from it.
+fn stranded(s: Chain) -> bool {
+    s.third == Some(Third::FromOld) && s.old_point_gone
 }
 
 #[test]
-fn a_late_agent_cannot_take_a_machine_back_to_an_old_point() {
-    assert_eq!(explore(|s| next_in_chain(s, Removes::BeforeTheLook), taken_back).1, None);
-    for removes in [Removes::BetweenLookAndOpening, Removes::AfterTheOpening] {
-        assert_ne!(explore(|s| next_in_chain(s, removes), taken_back).1, None, "{removes:?}");
-    }
+fn a_chain_of_takeovers_is_neither_taken_back_nor_stranded() {
+    use Step::{Look, Open, Remove};
+    let bad = |guard: &'static [Step]| {
+        [taken_back, stranded].map(|bad| explore(|s| next_in_chain(s, guard), bad).1.is_some())
+    };
+    assert_eq!(bad(&[Look, Remove, Look, Open]), [false, false]);
+    assert_eq!(bad(&[Look, Open, Remove]), [true, false], "a late agent finds the old point");
+    assert_eq!(bad(&[Look, Remove, Open]), [true, false], "a late agent was quicker than the removal");
+    assert_eq!(bad(&[Remove, Look, Open]), [false, true], "the second machine was fenced before its point was ready");
 }
