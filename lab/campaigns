@@ -1,6 +1,7 @@
 # COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 25 Dec: a second try of the forced chains.
-chains 1:15
-chains 2:15 UNDERSTUDY_LATE=1000
-chains 3:15 UNDERSTUDY_LATE=300
+# 26 Dec: a third try of the forced chains.
+chains 1:25
+chains 2:25 UNDERSTUDY_LATE=1000
+chains 3:25 UNDERSTUDY_LATE=300
+checks 0

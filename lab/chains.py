@@ -6,6 +6,7 @@ killed. Every fifth round ends with a power cut. The machine has two nets. After
 and no point of another machine, and the client must go on over its one connection, every number in order.
 usage: chains.py SEED [ROUNDS]"""
 import random, re, subprocess, sys, threading, time
+import cuts
 from checks import power
 from cuts import Writer, on, say, start, until, vj
 
@@ -42,6 +43,8 @@ def takeovers():
 def main():
     seed, rounds = int(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 60; chance = random.Random(seed); wrong = 0
     say("the lab", cluster=vj("cluster version"), seed=seed)
+    # Who ends a connection: the last two digits of the sender's hardware address are those of the VM's number in lab/up.sh, in hex.
+    subprocess.Popen(["sudo", "timeout", "7000", "tcpdump", "-ttlneqi", "lab0", "tcp[tcpflags] & tcp-rst != 0"], stdout=open(f"{cuts.here}/resets.log", "w"), stderr=subprocess.DEVNULL)
     def begin():
         name = "chains-" + time.strftime("%H%M%S"); second = vj(f"network create --name {name}-b")["id"]; _, port = start(name, f"--label understudy=on --net eth1={second}")
         writer = Writer(port); writer.socket.settimeout(300); writer.start(); until("a safe point", settled); return writer
