@@ -57,7 +57,8 @@ def forks(writer):
         made = vj(f"machine create {copy} --point {point['id']} --name {name} --net eth0={net} --on {worker}")["id"]; until(f"{name} runs", lambda: vj(f"machine get {made}")["phase"] == "running", 60)
     def by_hand(of, name): point = until("a point taken by hand", lambda: vj(f"machine capture {of} --name {name}")["id"]); vx(f"point wait {point}"); return point
     # One from a point that somebody takes, and one from the newest point of the agent, which removes it soon: so the agents pause meanwhile.
-    ours = [by_hand(m, "point-1")]; fork(vj(f"point get {ours[0]}"), "fork-1", "worker-0"); [agent(vm, "stop") for vm in ("w0", "w1")]
+    ours = [by_hand(m, "point-1")]; fork(vj(f"point get {ours[0]}"), "fork-1", "worker-0")
+    both = [threading.Thread(target=agent, args=(vm, "stop")) for vm in ("w0", "w1")]; [t.start() for t in both]; [t.join() for t in both]  # at once, or one calls the other silent
     newest = max((p for p in points(m) if "understudy.epoch" in p["labels"]), key=lambda p: int(p["labels"]["understudy.epoch"]), default=None)
     if newest: fork(newest, "fork-2", "worker-1")
     [agent(vm, "start") for vm in ("w1", "w0")]

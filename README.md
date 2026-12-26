@@ -106,9 +106,10 @@ these cuts showed them. Each is named there, with how it was found. Four tests n
   was one takeover, and in none was a machine taken over that had let nothing out.
 - **Forks** (part 10 of [`lab/checks.py`](lab/checks.py)). virtax's documentation shows how to make a machine from a point of another one. When that
   other one had been taken over before, `8a26d79` took the fork for its successor and removed the original. A review found that. The check
-  makes two forks, waits, and then cuts the power of the original's server. It passed in all 5 runs with this version, and with `8a26d79` it fails.
-- **A machine that somebody stops in the middle of its takeover** (part 11 there) must be heard when it is started again. That passed in all 5 runs too. What it says
-  before the agent has closed a new hold is not covered (see "Limits").
+  makes two forks, waits, and then cuts the power of the original's server. It passed in the 5 runs of this campaign, and with `8a26d79` it fails. In a later
+  run one fork could not be taken over, because its address was gone (see "Limits").
+- **A machine that somebody stops in the middle of its takeover** (part 11 there) must be heard when it is started again. That passed in those 5 runs too. In a later one virtax
+  had started it on the server without power, so nobody heard it. What it says before the agent has closed a new hold is not covered (see "Limits").
 
 One connection was lost beside the campaigns: in one of 17 runs of the checks on 0.1.20 the client's connection was reset while a
 server that lived was cut off. No confirmed write was lost there. We do not know who sent the reset. It has not come back in 379
@@ -233,9 +234,11 @@ Everything in this repository was written during the hackathon (22 December 2026
 - **Update the agents on all workers together**, and make machines anew that an older version had taken over: a fork of such a machine can still replace it.
 - By virtax's source, a point asked for just before a power loss can be taken after the server's restart. Then a machine could go back to an empty memory. No run has shown it.
 - If a new machine sends something before its hold closes (8 of 4,555 times in our logs), a second power loss before its first own point costs its memory.
+- In a takeover the address of the machine is free for some milliseconds. If somebody makes a machine in the same network just then, virtax can give it this address. Then the protected
+  machine stays down until the other one gives the address back. Nothing is lost.
 - If somebody stops a machine in the very moment in which it is taken over, it can be left without a net. Plug the net in again by hand.
 
-  The reasons for these six are [here](docs/correctness.md#known-and-left-as-it-is).
+  The reasons for these seven are [here](docs/correctness.md#known-and-left-as-it-is).
 - A protected machine is not heard while virtax moves it, because virtax takes no point then. A net plugged in later is held from
   the next point on.
 - If the agents cannot hear each other for long while both reach the control node, each takes the other's machines again and

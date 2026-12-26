@@ -44,9 +44,12 @@ All starts on 0.1.21:
   cut short. The check now reads to an end mark, and prints what Redis says when it ends. Why it ended is not known: 750 more starts from
   the disk did not show it again (run 51844109182). 40 rounds of a power cut, a takeover, a forced
   stop and a start from the disk, with checksums of all program files, were all right (run 51835830446).
-- The first of the last two runs of `lab/checks.py` with the final agent, 51965461984 on `50a650d`, passed 30 of 31. In part 2 the file of the new machine had no numbers. The script that writes
+- Two later runs of `lab/checks.py` with the final agent failed. 51965461984 on `50a650d` passed 30 of 31. In part 2 the file of the new machine had no numbers. The script that writes
   them had not started: the machine wrote to its disk in 2 of the 13 captures before the cut, as often as without the script, and in 6 of 11 in a run in which it worked (51927363116). The
   command that starts it had failed without a word. It is now repeated until there are numbers, and says so if there are none.
+  In 51968338134 on `655d247` one fork of part 10 was not taken over. The check had stopped the two agents a second apart, so one began to take the fork over and was stopped in the middle, and virtax
+  gave the address to the next machine that the check made. The check now stops both at once, and the case is a limit in `docs/correctness.md`. In part 11 of that run virtax had started the
+  machine on the server without power, where it was heard and protected after the return of that server.
 - With the parts 10 and 11 about forks and stopped machines, `lab/checks.py` passed all 31 checks in all 5 runs with the final agent (runs 51924916604, 51924927118, 51925348334, 51925361762 and
   51925373207). Before that it had ended twice with an error in part 10, a mistake in the script, after all 24 checks of the other parts had passed (runs 51903892224 and
   51903904151, agent of `94d3b30`). With the agent of `8a26d79` part 10 failed in all 3 runs, as it must: in the runs 51903915822 and 51927363116 only the
@@ -59,9 +62,9 @@ All starts on 0.1.21:
   (run 51852868018). With `b3e948e`: 50 rounds, one connection reset (run 51854492478). With `5d6aad8`: 75 rounds, none wrong (run 51855912092), and then 3 of 180 (run 51857613842), with three different causes. All of them were faults of ours and are fixed. The agent of
   `1270937` under the same chains, on the branch `control/agent-1270937`: 2 of 50 rounds went wrong, one with a reset connection and one with a
   machine that nobody took any more (run 51854665828). So a job of 25 rounds can pass with a faulty agent, and one did.
-- The Actions page shows 34 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
-  such a job ended with an error. The other 30 have a job that really failed, and most of those before `e5b177b` have such AMD jobs beside it: 6 times a fault of our agent
-  or its rule for the ingress node, 9 times a mistake of the lab, 6 times a control that has to fail, 5 times the known limit, once the reset connection and once the Redis
+- The Actions page shows 35 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
+  such a job ended with an error. The other 31 have a job that really failed, and most of those before `e5b177b` have such AMD jobs beside it: 6 times a fault of our agent
+  or its rule for the ingress node, 9 times a mistake of the lab, 6 times a control that has to fail, 5 times the known limit, once the address that was gone, once the reset connection and once the Redis
   that ended (both above), once the check of the format, and
   once a recording without a hold that was meant to lose writes and lost none (`footage/README.md`).
 - The same with cuts of about 4 s, on the branch `diagnose/reset`: 300 rounds on 0.1.21 in two jobs without a fault, and in a third nobody

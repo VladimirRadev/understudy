@@ -322,6 +322,10 @@ Most of these would need a new mechanism, and every new one so far has brought f
   carries the labels of the time before, so the agent would take the machine back to it, and with that to an empty memory. We have not seen it in any run, and we have no small repair.
 - *A new machine that sends before its hold is closed.* Nobody knows then what it has said, so the points of the machines before it are removed, and until its first own point is safe there
   is none to go back to. That took 1.0 to 1.4 s in the logs. If its server loses its power in that time, its memory is lost, with what another machine or a caller may have heard of it.
+- *An address that somebody else gets.* Between the fence and the new machine the address belongs to nobody, for less than 23 to 32 ms in the median, and longer if an agent ends just then or its
+  server has no room. A machine that is made in the same network in that time without an address of its own choice can get this one from virtax. Then the agents try again and again, and the
+  protected machine stays down until the other one is gone or gives the address back. Its point is kept, so nothing is lost. We met it once, when a check stopped both agents in the
+  middle of a takeover and then made a machine (run 51968338134). Machines that are made with an address of their own choice, or in another network, cannot take it.
 - *A stop that meets a fence.* If somebody stops a machine in the very moment in which an agent takes its net away, it can be left stopped and without a net. It has to be
   plugged in again by hand.
 
