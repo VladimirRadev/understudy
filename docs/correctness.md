@@ -77,7 +77,8 @@ The nasty moments:
   of one fork loses its power. All three must go on, each with what it had, the public port must lead to the original, and the points that somebody
   took must still be there.
 - Test L (`lab/checks.py`, part 11): a server loses its power, and somebody stops the new machine by force as soon as it is in the list. Later it is
-  started again. It must be heard, and have a safe point.
+  started again. It must be heard, and have a safe point. The test does not look at what leaves without a hold. `lab/checks.py known-limit` does that, and shows a
+  [limit](#known-and-left-as-it-is).
 - Test C: `src/model.rs` has the rule for one takeover as a small model and goes through every order of cut, heal, late report, crash of the
   agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing. A second one has a chain of four
   machines, see (d).
@@ -156,6 +157,24 @@ Two things on the way back to a caller know nothing of the new machine:
   kernel would answer a caller with a reset. `deploy/ingress.nft` makes it say nothing; the caller sends again.
 Connections that the machine itself opened to the outside go through its server's address translation and end with the
 server. Connections of virtax's own proxy (hosts on 80 and 443) are the proxy's, and it makes new ones.
+
+### A shut net is not a closed hold
+The agent makes every new machine with the rule that its nets send nothing to the outside. That does not make it silent. The worker's program at the tap sends an answer to a caller
+of a public port back to its ingress node, and a packet for another machine of the same network to that machine, before it looks at the rule (virtax's documentation, "What the tap
+program does", and `route` in `worker/ebpf/src/machine.rs` of 0.1.21). We had not seen that until 26 December. The rule does one thing for us: an answer to a caller whom the worker does
+not know is dropped, and does not leave under the server's own address. So nothing may rest on the rule where silence is needed. These are the places:
+
+- *The new machine, from its start until its hold is closed.* What counts is the tap's packet counter. Once the hold is closed, the agent reads how much the machine has sent since the tap
+  exists. Only if that is nothing, it writes the label `understudy.held`, and only with this label does anybody go back to an older point. If it is something, the agent removes the older
+  points. So nobody is taken back behind anything that was heard. A caller of a public port hears nothing in that time anyway: the port still leads to the old machine, which has no net.
+  The agent leads it on after the hold is closed, only then the worker learns of the callers, and virtax has forgotten the callers of an earlier machine once its address has a new
+  owner. In a chain it can be otherwise: a machine that is not yet marked as replaced has a task of its own, which may lead its port on before the hold is closed. A machine on the same network can hear the new one at any time.
+  In 8 of the 4,555 closings in our logs the machine had sent something. All 8 were in forced chains, in which the lab had stopped or killed the agent itself, and none in a cut. What
+  stays of that is a limit, see below.
+- *The old machine after the fence.* It is silent because its hold is closed and is never opened again, see (b). That its server takes the net away comes on top.
+- *The last confirmed epoch of the old server.* A point covers it, from which the takeover started or an older one. If the worker still knows the callers, it reaches them the right way. If not, the rule drops it.
+- *A machine that is started again* has a new tap and no hold. Here silence is not given, and the agent can only notice it. After a power loss that is described in (d). When
+  somebody does it in the middle of a takeover, it is a limit, see below.
 
 ## What this rests on
 - The two answers in (b) must not go back in time. With one control node they cannot. With several, the client follows the leader,
@@ -237,8 +256,8 @@ machine and the right counter. That says something about those cuts, not about t
    agent for finished:
    - An agent that was killed in the middle of a takeover, and started again, let the new machine be heard before its callers were known. The
      answer left under the server's own address, the caller's computer reset the connection it did not know, and it ended. (Until `6cd1ae1`.)
-   - An agent that was stopped for a moment between making a machine and closing its hold caused the same. Now virtax lets nothing out of a new
-     machine to the outside until the takeover is done. (Until `ca824d2`.)
+   - An agent that was stopped for a moment between making a machine and closing its hold caused the same. Now virtax drops what a new
+     machine says to callers that its worker does not know, until the takeover is done. (Until `ca824d2`.)
    - The old server may still let out its last confirmed epoch after the takeover, see (b). If it was well and knew of the takeover, it no
      longer knew the callers, and that epoch left the same wrong way. (Until `dc3c6e0`. The lab stretches that moment to a second, otherwise it is
      far below a millisecond.)
@@ -270,15 +289,41 @@ machine and the right counter. That says something about those cuts, not about t
      virtax starts such a machine from its point, so it could not start, and then the agent took it for one that was made too late and
      unplugged its net. (Until `0e9fece`.)
 
-   The review named four more cases that we have not changed, because each would need a new mechanism, and every new one so far has brought faults of
-   its own. They cost room or a rule, or need somebody to change labels in the middle of a takeover. The README lists them under "Limits": points that stay behind
-   when a machine is stopped and removed at once, or when its label is taken off while its server is down; a new rule for a net that is lost with
-   the server; and labels that are replaced during a takeover. One case is left of the mark, too. If an agent dies after it has set the mark and
-   before it has taken a net away, the machine goes on with the mark. If somebody later takes a net of that machine away by hand, the agents
-   take it for a takeover that stopped, and the machine comes back with all its nets.
+   The review named four more cases that we have not changed. A last review of this version named more, one of them in the logs of our own Test L, which had looked only at
+   whether the machine is heard. They are all in the next section.
 
 The argument and the model had been right about what they covered, and that was one takeover. Our tests had been right about what they
 measured, and nobody had asked how often they met the case they were made for. `lab/chains.py` counts that now.
+
+## Known, and left as it is
+Most of these would need a new mechanism, and every new one so far has brought faults of its own.
+
+- *Somebody stops a new machine in the middle of its takeover, and starts it again.* It takes a person for that: the machine has to be stopped by force within the few seconds of the
+  takeover, after its hold is closed and before it runs. When it is started again, virtax gives it a new tap, and the hold is gone with the old one. Its older point is kept, because virtax starts
+  it from there, and it still has the label that says it has said nothing. Until the agent notices and closes a new hold, its answers to callers leave without one. In 4 of
+  the 5 runs of campaign 9 its net was open without a hold for 0.29 to 0.61 s. Answers to callers do not wait for the net, they leave from the start of the machine on: in run
+  51963882798 the first one left 0.66 s after the start, and the new hold was closed after 1.86 s. If its server loses its power just then, another one takes the machine back to the older point, and what the callers were told
+  is lost. We have seen such answers leave on the real cluster; the loss was shown only against an imitated one.
+  We tried a repair of three lines (`045987b`): before it opened the net, the agent looked whether the hold was still there. That was not enough, because a shut net does
+  not keep back answers to callers. In run 51961438221 a client had its answer 0.2 s before the agent noticed. So we took the repair out again, and this version is the one that
+  was measured. **Do not stop a machine while it is being taken over.** It is done when the machine has a point of its own.
+  Also, virtax can start such a machine on the very server that has just lost its power. Then it is not heard until that server is back. That was so in several of our runs.
+- *A point stays behind in the pool* when a protected machine is stopped and removed faster than an agent looks, or when its label is taken off while its server is down.
+- *A new rule for a net is lost* when the server dies before the next safe point.
+- *Labels that somebody replaces in the middle of a takeover* are also those by which the agents know what the new machine is for. It is cut short then.
+- *A mark is left.* If an agent dies after it has set the mark of a takeover and before it has taken a net away, the machine goes on with the mark. If somebody later takes a
+  net of that machine away by hand, the agents take it for a takeover that stopped, and the machine comes back with all its nets.
+- *A machine comes back.* Somebody stops a new machine before it has ever run, and removes it. The point it was made from is kept, and the machine before it is still protected. So the
+  agents make a new one in its place. Take the label off the old machine to end that.
+- *Agents of different versions.* A machine that a version before `94d3b30` has taken over does not carry the label that names its disk. A fork made from an old point of it, or from a point
+  taken by hand, can still replace it. And an old agent that takes over a machine of a new one copies the label with the wrong disk. So update all agents together, and make such machines anew.
+- *A point of before that is taken after.* By its source, a virtax worker takes every point that was asked for and is not marked as taken, also when it has just started again
+  (`work.rs` of 0.1.21, lines 4538 and 7594 to 7625). A point asked for just before a power loss could so be taken of the machine that virtax has started from its disks. It
+  carries the labels of the time before, so the agent would take the machine back to it, and with that to an empty memory. We have not seen it in any run, and we have no small repair.
+- *A new machine that sends before its hold is closed.* Nobody knows then what it has said, so the points of the machines before it are removed, and until its first own point is safe there
+  is none to go back to. That took 1.0 to 1.4 s in the logs. If its server loses its power in that time, its memory is lost, with what another machine or a caller may have heard of it.
+- *A stop that meets a fence.* If somebody stops a machine in the very moment in which an agent takes its net away, it can be left stopped and without a net. It has to be
+  plugged in again by hand.
 
 ## Two failures in a row
 A server that has just come back can take a machine as soon as its worker follows the cluster again, usually a second or two after

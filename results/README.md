@@ -18,6 +18,8 @@ rules, so all measurements ran under rules 10; each `jsonl` file names them in i
 | `campaign-9-chains-job-*.jsonl`, `...-agents.txt` | the same | the forced chains of the README, thirty rounds in each of twelve jobs with the seeds 201 to 212 (runs 51925482506, 51925494547, 51925506303, 51925518050, 51925530656, 51925541752, 51925554271, 51925565983, 51925578457, 51925589849, 51925601086, 51925614075). The last line of each file is counted from the agents' logs. Jobs 3, 4, 9 and 10 delay every opening by 0.3 s, jobs 5, 6, 11 and 12 by 1 s |
 | `run-it.jsonl`, `checks.txt` | the same | the commands of the README's "Run it" in their order (run 51925373207): 5 cuts, not counted among the 51, none lost, and then all 31 checks |
 | `checks-with-agent-8a26d79.txt` | `b83934e`, agent of `8a26d79` | the checks with the version before, where part 10 must fail and does |
+| `known-limit.txt` | `c4d5be5` and `66d21f4`, final agent | a case that the agent does not cover and that is expected to fail (`docs/correctness.md`, "Known, and left as it is"; runs 51961453128, 51961481316 and 51963882798). In the first two runs the packets of machines from earlier rounds are counted too |
+| [`not-shipped-045987b/`](not-shipped-045987b/) | `0b77f02` and `c4d5be5`, agent of `045987b` | **a version that is not shipped**, with a repair of three lines that was not enough: 51 cuts, 120 forced chains, the speed on one host, five jobs of the checks, and the known limit, where it fails too. None of our numbers are from there |
 | [`campaign-8.md`](campaign-8.md) | `e5b177b`, agent of `8a26d79` | 51 cuts, the same seeds |
 | `campaign-8-job-1.jsonl`, `-2`, `-3` | the same | the same cuts in three jobs (runs 51867170023, 51867219270 and 51867231062) |
 | `campaign-8-speed-host-*.jsonl` | the same | the speed on 5 hosts (runs 51867274728 to 51867300042) |
@@ -54,9 +56,9 @@ All starts on 0.1.21:
   (run 51852868018). With `b3e948e`: 50 rounds, one connection reset (run 51854492478). With `5d6aad8`: 75 rounds, none wrong (run 51855912092), and then 3 of 180 (run 51857613842), with three different causes. All of them were faults of ours and are fixed. The agent of
   `1270937` under the same chains, on the branch `control/agent-1270937`: 2 of 50 rounds went wrong, one with a reset connection and one with a
   machine that nobody took any more (run 51854665828). So a job of 25 rounds can pass with a faulty agent, and one did.
-- The Actions page shows 28 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
-  such a job ended with an error. The other 24 have a job that really failed, and most of those before `e5b177b` have such AMD jobs beside it: 6 times a fault of our agent
-  or its rule for the ingress node, 8 times a mistake of the lab, 6 times a control that has to fail, once the reset connection and once the Redis
+- The Actions page shows 33 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
+  such a job ended with an error. The other 29 have a job that really failed, and most of those before `e5b177b` have such AMD jobs beside it: 6 times a fault of our agent
+  or its rule for the ingress node, 8 times a mistake of the lab, 6 times a control that has to fail, 5 times the known limit, once the reset connection and once the Redis
   that ended (both above), once the check of the format, and
   once a recording without a hold that was meant to lose writes and lost none (`footage/README.md`).
 - The same with cuts of about 4 s, on the branch `diagnose/reset`: 300 rounds on 0.1.21 in two jobs without a fault, and in a third nobody
