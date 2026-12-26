@@ -35,6 +35,9 @@ const FIRST: &str = "understudy.first";
 const HELD: &str = "understudy.held";
 /// A takeover is taking the nets of this machine away.
 const TAKEN: &str = "understudy.taken";
+/// The boot disk of the machine that these labels are about, wherever there is one of them, but for `REPLACED`. A machine that
+/// somebody makes from a point gets the point's labels from virtax, but a disk of its own (see `without_inherited`).
+const DISK: &str = "understudy.disk";
 
 const PORT: u16 = 7415;
 const BEAT: Duration = Duration::from_millis(200);
@@ -187,7 +190,7 @@ impl Agent {
             }
         }
         let mut guarded = false;
-        let protected = self.client.machines().list().label(LABEL, "on").await?;
+        let protected = self.labelled("on").await?;
         for machine in protected.clone() {
             if lock(&self.busy).contains(&machine.id) {
                 guarded = true;
@@ -230,6 +233,7 @@ impl Agent {
             self.well.store(true, Ordering::Relaxed);
         }
         for machine in self.client.machines().list().on(self.settings.worker.clone()).await? {
+            let machine = without_inherited(machine);
             // Nobody asks for its protection any more.
             let asks = machine.labels.get(LABEL).is_some_and(|label| label == "on" || label == REPLACED);
             let taps = taps(&machine);
@@ -240,7 +244,7 @@ impl Agent {
             }
         }
         let mut ending = false;
-        for machine in self.client.machines().list().label(LABEL, REPLACED).await? {
+        for machine in self.labelled(REPLACED).await? {
             ending |= machine.on.as_ref() == Some(&self.settings.worker) && machine.phase != Phase::Stopped;
             let handle = self.client.machine(machine.id.clone());
             if machine.wanted != Phase::Stopped {
@@ -288,6 +292,12 @@ impl Agent {
             }
             lock(&agent.busy).remove(&id);
         });
+    }
+
+    /// The machines whose label `LABEL` says `what`.
+    async fn labelled(&self, what: &str) -> Result<Vec<Machine>> {
+        let machines = self.client.machines().list().label(LABEL, what).await?;
+        Ok(machines.into_iter().map(without_inherited).collect())
     }
 
     async fn workers(&self) -> Result<Vec<Worker>> {
@@ -360,7 +370,8 @@ impl Agent {
             let asked = Instant::now();
             // Labels given to a point replace the machine's, so they are all given.
             let asking = handle.capture().labels(machine.labels.clone()).label(EPOCH, epoch.to_string());
-            let point = asking.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot).await?;
+            let asking = asking.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot);
+            let point = asking.label(DISK, boot_disk(&machine.shape)).await?;
             let taken = asked.elapsed();
             let safe = match timeout(SAFE, self.client.point(point.id.clone()).ready()).await {
                 Ok(safe) => safe?,
@@ -381,7 +392,7 @@ impl Agent {
             // They go before anything is let out, and then it looks once more: one could have been used until then
             // (src/model.rs).
             let now = loop {
-                let now = handle.get().await?;
+                let now = without_inherited(handle.get().await?);
                 if now.on.as_ref() != Some(&self.settings.worker) || self::nets(&now).is_empty() {
                     bail!("another machine or another worker has its place; it is not heard after epoch {}", epoch - 1);
                 }
@@ -431,7 +442,7 @@ impl Agent {
     /// which lost its power and has started the machine from its disks, or an earlier takeover was cut short.
     async fn take_over(&self, old: Machine) -> Result<()> {
         let began = Instant::now();
-        let protected = self.client.machines().list().label(LABEL, "on").await?;
+        let protected = self.labelled("on").await?;
         let chain = || protected.iter().filter(|other| other.id != old.id && are_one(other, &old));
         // The one that has the address came after all the others.
         let new = match chain().find(|other| !nets(other).is_empty()) {
@@ -472,8 +483,8 @@ impl Agent {
     /// The machines whose place `machine` took, one after the other, and those that took it in vain. Every one that is there
     /// while `machine` has its net came before it, because they have the same address.
     async fn before(&self, machine: &Machine) -> Result<Vec<Machine>> {
-        let mut all = self.client.machines().list().label(LABEL, "on").await?;
-        all.extend(self.client.machines().list().label(LABEL, REPLACED).await?);
+        let mut all = self.labelled("on").await?;
+        all.extend(self.labelled(REPLACED).await?);
         all.retain(|other| other.id != machine.id && are_one(other, machine));
         Ok(all)
     }
@@ -501,10 +512,10 @@ impl Agent {
             // If this agent ends in the middle, the next one to look finishes it, and gives the new machine all nets. Without the
             // mark nobody would: somebody may have taken a net away on purpose.
             let mut update = handle.update();
-            for (key, value) in &handle.get().await?.labels {
+            for (key, value) in &without_inherited(handle.get().await?).labels {
                 update = update.label(key, value);
             }
-            update.label(TAKEN, "yes").await?;
+            update.label(TAKEN, "yes").label(DISK, boot_disk(&machine.shape)).await?;
         }
         let fenced = loop {
             for net in plugged {
@@ -513,7 +524,7 @@ impl Agent {
                     Err(error) => return Err(error).context("its net is not unplugged"),
                 }
             }
-            let now = handle.get().await?;
+            let now = without_inherited(handle.get().await?);
             plugged = nets(&now);
             if plugged.is_empty() {
                 break now;
@@ -591,6 +602,7 @@ impl Agent {
         }
         making = making.label(FROM, old.id.to_string()).label(FIRST, first_of(old));
         making = making.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot);
+        making = making.label(DISK, disk("boot").to_string());
         for device in &point.shape.devices {
             making = match device {
                 // It keeps the address for itself, but what it says to the outside goes nowhere until its hold is closed.
@@ -797,7 +809,8 @@ impl Agent {
         }
         points.sort_by(|one, other| one.id.as_ref().cmp(other.id.as_ref()));
         points.dedup_by(|one, other| one.id == other.id);
-        points.retain(|point| point.labels.contains_key(EPOCH));
+        // One that somebody took of a fork has the labels of the point that this was made from.
+        points.retain(|point| point.labels.contains_key(EPOCH) && !is_inherited(&point.labels, &point.shape));
         Ok(points)
     }
 
@@ -861,6 +874,24 @@ fn taps(machine: &Machine) -> Vec<String> {
 
 fn label<'a>(labels: &'a std::collections::BTreeMap<String, String>, key: &str) -> Option<&'a str> {
     labels.get(key).map(String::as_str)
+}
+
+fn boot_disk(shape: &Shape) -> &str {
+    shape.blocks().find(|block| block.is_boot()).map_or("", |block| block.disk.as_ref())
+}
+
+/// Whether these labels are about another machine than the one of this shape.
+fn is_inherited(labels: &std::collections::BTreeMap<String, String>, shape: &Shape) -> bool {
+    label(labels, DISK).is_some_and(|disk| disk != boot_disk(shape))
+}
+
+/// `machine` without the labels that are about another one. Somebody made it from a point of that one, and it is a machine of its
+/// own. Every machine whose labels this agent goes by comes through here.
+fn without_inherited(mut machine: Machine) -> Machine {
+    if is_inherited(&machine.labels, &machine.shape) {
+        machine.labels.retain(|key, _| !key.starts_with("understudy."));
+    }
+    machine
 }
 
 /// The first machine of those that took one another's place, `machine` among them.

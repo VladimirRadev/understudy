@@ -427,6 +427,104 @@ async fn a_net_that_somebody_took_away_stays_away() {
     assert!(control.heard().is_empty() && after(&control, "m1").is_none(), "somebody made a machine in its place");
 }
 
+/// Somebody makes a machine from a point, as virtax's documentation shows it. A point has the labels of its machine unless others are
+/// given, and so has a machine those of its point. It has a disk and an address of its own.
+fn fork(control: &Control, id: &str, on: &str, address: &str, labels: &std::collections::BTreeMap<String, String>) {
+    let mut fork = lock(&control.world).machines.last().unwrap().clone();
+    (fork.id, fork.name, fork.on) = (id.into(), id.into(), Some(on.into()));
+    fork.labels = labels.clone().into_iter().collect();
+    fork.shape.as_mut().unwrap().devices = vec![boot(&format!("disk of {id}")), net("eth0", address)];
+    lock(&control.world).machines.push(fork);
+}
+
+/// A machine that was taken over once and has points of its own, with two agents that hear each other.
+async fn taken_over_once(control: &Control) -> (Arc<Agent>, Arc<Agent>, String) {
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    look(&b, &["w0"]).await;
+    wait_for("m2", || after(control, "m1").is_some()).await;
+    let m2 = after(control, "m1").unwrap();
+    has_let_out(control, &m2).await;
+    control.worker_ends("m1");
+    looks(&a, &b, 4).await;
+    (a, b, m2)
+}
+
+/// Every fork is a machine of its own: it is protected, and the original keeps its place.
+async fn stay_apart(control: &Control, a: &Arc<Agent>, b: &Arc<Agent>, original: &str, forks: &[&str]) {
+    for _ in 0..12 {
+        looks(a, b, 1).await;
+        forks.iter().chain([&original]).for_each(|id| control.worker_ends(id));
+    }
+    assert_eq!((mark(control, original).as_deref(), control.port().as_deref()), (Some("on"), Some(original)));
+    for id in forks.iter().chain([&original]) {
+        let own = |(_, of, ready): &(String, String, bool)| of == id && *ready;
+        assert!(
+            mark(control, id).as_deref() == Some("on") && control.points().iter().any(own),
+            "{id} is not protected"
+        );
+    }
+}
+
+/// Then the server of the original and of one of the forks dies. Each goes on from a point of its own.
+#[tokio::test]
+async fn forks_leave_the_original_alone() {
+    let (control, _running) = cluster(ONE_NET).await;
+    let (a, b, m2) = taken_over_once(&control).await;
+    let labels = seen(&a, &m2).await.labels;
+    fork(&control, "fork-1", "w0", "10.0.0.98", &labels);
+    fork(&control, "fork-2", "w1", "10.0.0.99", &labels);
+    stay_apart(&control, &a, &b, &m2, &["fork-1", "fork-2"]).await;
+    look(&a, &["w1"]).await;
+    for (id, address) in [(m2.as_str(), "10.0.0.2"), ("fork-2", "10.0.0.99")] {
+        wait_for("a machine in its place", || after(&control, id).is_some()).await;
+        let next = after(&control, id).unwrap();
+        has_let_out(&control, &next).await;
+        assert_eq!(addresses(&control.machine(&next).unwrap().shape), [address]);
+    }
+    assert_eq!((control.port(), after(&control, "fork-1")), (after(&control, &m2), None));
+}
+
+/// The point is one that the agent took, right after the takeover. Another one, that somebody took of the fork, is not the agent's.
+#[tokio::test]
+async fn a_fork_from_a_point_of_the_agent_leaves_the_original_alone() {
+    let (control, _running) = cluster(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let slow = control.gate("B capture m2", 1, false, false);
+    look(&b, &["w0"]).await;
+    slow.reached().await;
+    let first = a.client.points().list().of(MachineId::from("m2".to_owned())).await.unwrap().remove(0);
+    slow.open();
+    has_let_out(&control, "m2").await;
+    control.worker_ends("m1");
+    looks(&a, &b, 4).await;
+    fork(&control, "fork-1", "w0", "10.0.0.98", &first.labels);
+    let made = control.machine("fork-1").unwrap();
+    lock(&control.world).points.push(point("by hand", &made, made.labels.clone()));
+    stay_apart(&control, &a, &b, "m2", &["fork-1"]).await;
+    look(&a, &["w1"]).await;
+    wait_for("m2 is taken over", || after(&control, "m2").is_some()).await;
+    has_let_out(&control, &after(&control, "m2").unwrap()).await;
+    assert!(control.points().iter().any(|(id, ..)| id == "by hand"), "the agent removed a point that is not its own");
+}
+
+/// The same with a machine that nobody has taken over yet, and the fork is taken over.
+#[tokio::test]
+async fn a_fork_of_the_first_machine_goes_its_own_way() {
+    let (control, _running) = cluster(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    look(&a, &[]).await;
+    has_let_out(&control, "m1").await;
+    let of_the_agent = a.client.points().list().of(MachineId::from("m1".to_owned())).await.unwrap().remove(0);
+    fork(&control, "fork-1", "w1", "10.0.0.98", &of_the_agent.labels);
+    let made = control.machine("fork-1").unwrap();
+    lock(&control.world).points.push(point("by hand", &made, made.labels.clone()));
+    stay_apart(&control, &a, &b, "m1", &["fork-1"]).await;
+    look(&a, &["w1"]).await;
+    wait_for("the fork is taken over", || after(&control, "fork-1").is_some()).await;
+    has_let_out(&control, &after(&control, "fork-1").unwrap()).await;
+    assert!(control.points().iter().any(|(id, ..)| id == "by hand"), "the agent removed a point that is not its own");
+}
+
 /// Somebody stops the new machine, or its command ends, before the takeover is done, and starts it again later.
 #[tokio::test]
 async fn a_machine_stopped_in_the_middle_of_a_takeover_may_speak_later() {

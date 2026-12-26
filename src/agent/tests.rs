@@ -24,6 +24,7 @@ struct World {
     points: Vec<mp::Point>,
     ports: Vec<cp::PublicPort>,
     count: usize,
+    copies: usize,
     /// The points that a machine was asked from, whether it was made or not.
     asked: Vec<String>,
     /// The machines that were made, each with its point. virtax forgets that once a machine has started.
@@ -381,10 +382,12 @@ impl api::point::point_server::Point for Served {
 #[tonic::async_trait]
 impl api::disk::disk_server::Disk for Served {
     async fn copy(&self, _: Request<api::disk::CopyRequest>) -> Answer<mp::Disk> {
-        Ok(Response::new(mp::Disk { id: "copy".into(), ready: true, ..Default::default() }))
+        let mut world = lock(&self.0.world);
+        world.copies += 1;
+        Ok(Response::new(mp::Disk { id: format!("copy-{}", world.copies), ready: true, ..Default::default() }))
     }
-    async fn remove(&self, _: Request<api::disk::RemoveRequest>) -> Answer<api::disk::RemoveAnswer> {
-        Ok(Response::new(api::disk::RemoveAnswer { removed: "copy".into() }))
+    async fn remove(&self, request: Request<api::disk::RemoveRequest>) -> Answer<api::disk::RemoveAnswer> {
+        Ok(Response::new(api::disk::RemoveAnswer { removed: request.into_inner().disk }))
     }
 }
 
