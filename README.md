@@ -100,6 +100,10 @@ these cuts showed them. Each is named there, with how it was found. Four tests n
   the other again and again. Meanwhile agents are stopped or killed and servers are cut off, and every fifth round ends with a power cut. In
   360 rounds there were 2,134 takeovers and 72 power cuts. 1,713 takeovers were of a machine that had let nothing out yet, up to 24 in a
   row. No round went wrong: the client went on over its one connection, every number in order.
+  Two more runs of 90 rounds each went the same way, with 1,007 takeovers and 36 power cuts. We made them because of a limit that was reported
+  on 26 December ([issue 2398](https://github.com/boxd-sh/virtax/issues/2398)): when machines are started one from the other in a line and
+  each one's point is kept while the next is captured, virtax cannot capture the 63rd copy. The agent removes the points of the machine before
+  as soon as the new one has its own. The lines of these two runs were 106 and 101 machines long, and every capture went through.
   The version before, `8a26d79`, went through 360 other such rounds in the same way. Two versions before that one had failed in
   2 of 50 and in 3 of 180. So a fault that shows that often is gone, and a rarer one may still be there.
 - **400 single cuts of 1 to 5 s** ([`lab/short.py`](lab/short.py)). None went wrong. They say little about chains: each
@@ -190,7 +194,10 @@ Everything in this repository was written during the hackathon (22 December 2026
 ## Limits
 
 - A server's death costs a pause: it has to be noticed, and the machine started. See the numbers.
-- **virtax 0.1.21 or later is needed.** Before 0.1.20 a machine that always has a point could be captured only 63 times ([issue
+- **virtax 0.1.21 is needed, and 0.1.22 does not do yet.** 0.1.22 came out on 26 December, after our measurements. With the same agent
+  on it, 17 power cuts kept every connection and lost nothing. But in 3 of 18 rounds of takeovers in a row, and in one of two runs of the
+  checks, the client's connection got no answer any more after a takeover ([what we ran](results/virtax-0.1.22)). We do not know the
+  cause yet. Before 0.1.20 a machine that always has a point could be captured only 63 times ([issue
   1935](https://github.com/boxd-sh/virtax/issues/1935)), and before 0.1.21 every point took room in the pool ([issue
   1936](https://github.com/boxd-sh/virtax/issues/1936)). virtax fixed both after our reports, during the contest. The two releases
   also fix the faults of a point's disk ([issues 1987](https://github.com/boxd-sh/virtax/issues/1987) and
@@ -210,8 +217,8 @@ Everything in this repository was written during the hackathon (22 December 2026
   still says so in its log if a worker stands still, and the lab still counts it.
 - What leaves through virtax's own channel (`exec`, `logs`, `console`, `fs`) is not held.
 - **A command that somebody runs with `vx machine exec` does not survive a takeover on virtax 0.1.21.** Its caller stays behind with the old
-  server, and in the new machine it is ended within 30 seconds. On 0.1.20 it ran on until it wrote something. virtax has confirmed this and
-  will fix it in the release after 0.1.21 ([issue 2141](https://github.com/boxd-sh/virtax/issues/2141)); we know it from that report and have
+  server, and in the new machine it is ended within 30 seconds. On 0.1.20 it ran on until it wrote something. virtax
+  fixed this in 0.1.22 ([issue 2141](https://github.com/boxd-sh/virtax/issues/2141)); we know it from that report and have
   not tested it. The machine's own command and what that has started go on.
 - Connections that came in through a public port go on, for a machine whose image has `cat`: the agent asks it for its
   connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for hosts,
