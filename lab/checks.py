@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The promises of docs/correctness.md, one after the other, on the cluster of the lab. Every line must say "pass".
-usage: checks.py"""
+usage: checks.py [11]      all parts, or part 11 alone"""
 import base64, random, re, subprocess, sys, threading, time
 import cuts
 from cuts import Writer, machine, on, safe, until, vj, vx
@@ -82,26 +82,32 @@ def forks(writer):
 
 def stopped_early():
     """Somebody stops the new machine by force before its takeover is done, as soon as its hold is closed, and starts it again later. It has another
-    tap then. Until a point of its own is safe nothing may leave its server, because it would still be taken back to the point of the one before."""
-    _, port = cuts.start("stopped-" + time.strftime("%H%M%S"), "--label understudy=on"); m = until("a safe point", safe)["id"]; address = address_of(m)
-    talk = base64.b64encode(b"i=0; while :; do i=$((i+1)); echo $i; sleep 0.05; done | nc -u 172.30.0.1 9998").decode(); shell(m, f"echo {talk} | base64 -d > /tmp/talk.sh; nohup sh /tmp/talk.sh > /dev/null 2>&1 &")  # it always has something to say
-    time.sleep(6); power("w0", "cut"); m, end = None, time.time() + 60
-    while not m and time.time() < end: m = next((x["id"] for x in vj("machine list --label understudy=on")["machines"] if x.get("on") == "worker-1" and "understudy.held" in x["labels"]), None)
-    vx(f"machine stop {m} --force --wait"); had_run = not vj(f"machine get {m}").get("from"); time.sleep(4)  # `from` is the point it starts from, until it has run
-    # What it says to the outside leaves under the address of its server, and its answers to clients under its own.
-    leaving = f"sudo timeout 60 tcpdump -tt -lni any -Q out '(ip and src host {address}) or udp dst port 9998' 2>/dev/null | grep -vE 'virtax-x|us[01]' || true"
+    tap then. As long as an older point is there to which it would be taken back, nothing may leave its server past the hold."""
+    _, port = cuts.start("stopped-" + time.strftime("%H%M%S"), "--label understudy=on"); old = until("a safe point", safe)["id"]; address = address_of(old)
+    talk = base64.b64encode(b"i=0; while :; do i=$((i+1)); echo $i; sleep 0.05; done | nc -u 172.30.0.1 9998").decode(); shell(old, f"echo {talk} | base64 -d > /tmp/talk.sh; nohup sh /tmp/talk.sh > /dev/null 2>&1 &")  # it always has something to say
+    time.sleep(6); power("w0", "cut")
+    # In one loop on the control node: between the closing of the hold and the moment in which the machine runs there are some tenths of a second.
+    vx_there = f"export VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key); "; held = "vx machine list --label understudy.held=yes --label understudy.at=worker-1 --json | grep -oE 'mch_[0-9a-z]+' | head -1"
+    m = on("ctl", vx_there + f"for i in $(seq 1500); do m=$({held}); [ -n \"$m\" ] && break; sleep 0.02; done; vx machine stop $m --force --wait > /dev/null; echo $m").split()[-1]
+    had_run = not vj(f"machine get {m}").get("from"); time.sleep(4)  # `from` is the point it starts from, until it has run
+    # What it says to the outside leaves under the address of its server, and its answers to clients under its own. What a hold lets out passes a device us0-... or us1-... before.
+    leaving = f"sudo timeout 45 tcpdump -tt -lni any -Q out '(ip and src host {address}) or udp dst port 9998' 2>/dev/null | grep -v virtax-x || true"
     listening = subprocess.Popen([f"{cuts.here}/on", "w1", leaving], stdout=subprocess.PIPE, text=True); time.sleep(2)
+    older = [p["id"] for p in vj("point list").get("points", []) if p["of"] in (old, m) and "understudy.epoch" in p["labels"]]
     began = float(on("w1", "date +%s.%N")); until("it is started", lambda: vx(f"machine start {m}") or True, 30)
     heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG")
     check("a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point", heard and holds("a safe point", safe) and machine()["id"] == m)
-    left = times(listening.communicate()[0]); log = on("w1", "sudo journalctl -u understudy -o short-unix --no-pager -q"); log = [(float(at), line) for at, of, line in re.findall(r"^([\d.]+) \S+ understudy\[\d+\]: (\S+): (.*)$", log, re.M) if float(at) > began and (of == m or "tap" in line)]
-    safe_at = min((at for at, line in log if re.match(r"epoch \d+ safe in", line)), default=time.time()); bare = [t for t in left if began < t < safe_at - 0.1]
-    print("      the agent:", " | ".join(f"{at - began:.2f} s {line[:70]}" for at, line in log[:6]))
-    # One that had run has lost the older points when it was stopped, so nobody can take it back to them, and it may speak as any other that is started.
-    check("until then nothing leaves its server without a hold", len(left) > 0 and (had_run or not bare), f"{'it had run before, so this does not count: ' if had_run else ''}{len(bare)} packets in the {safe_at - began:.2f} s before its first safe point, {len(left)} in all")
+    seen = [(float(at), device, rest) for at, device, rest in re.findall(r"^(\d+\.\d+) (\S+) +Out (.*)$", listening.communicate()[0], re.M) if float(at) > began]
+    let_out = min((at for at, device, _ in seen if re.match("us[01]-", device)), default=9e9); left = [x for x in seen if not re.match("us[01]", x[1])]; bare = [x for x in left if x[0] < let_out]
+    log = re.findall(r"^([\d.]+) \S+ understudy\[\d+\]: (\S+): (.*)$", on("w1", "sudo journalctl -u understudy -o short-unix --no-pager -q"), re.M)
+    print("      the agent:", " | ".join([f"{float(at) - began:.2f} s {line[:70]}" for at, of, line in log if float(at) > began and (of == m or "tap" in line)][:7]))
+    print(f"      it had run before it was stopped: {had_run}; points that it could be taken back to: {len(older)}; the hold let the first packet out after {let_out - began:.2f} s; {len(left)} left in all")
+    for at, device, rest in bare[:5]: print(f"      past the hold: {at - began:.3f} s {device} {rest[:110]}")
+    check("as long as it could be taken back, nothing leaves its server past the hold", let_out < 9e9 and not (older and bare), f"{len(bare)} packets")
     power("w0", "on"); cuts.returned("the old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"])
 
 def main():
+    if sys.argv[1:] == ["11"]: print("The cluster:", vj("cluster version"), "\n\n11. alone"); stopped_early(); print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
     print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
 
     print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
