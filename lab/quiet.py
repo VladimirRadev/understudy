@@ -38,8 +38,10 @@ def kept(address, own):
     return found
 def tell(port, what): return ask(port, b"PUBLISH", b"room", what.encode()).decode()
 def listen():
-    """Every packet of a public port and every one between the servers, seen on the bridge outside them, for lab/packets.log."""
-    subprocess.Popen(["sudo", "timeout", "7000", "tcpdump", "-ttlnni", "lab0", f"(host {public} and tcp) or udp port 6081"], stdout=open(f"{cuts.here}/packets.log", "a"), stderr=subprocess.DEVNULL)
+    """What goes between the client and the servers, for lab/packets.log, and between the servers in virtax's tunnel (UDP port 6082), for
+    lab/tunnel.pcap.log. Seen on the bridge outside the servers."""
+    for name, what in ("packets.log", ["-ttlnn", f"tcp and not port 22 and (host {public} or host 172.30.0.1)"]), ("tunnel.pcap.log", ["-U", "-s", "200", "-w", "-", "udp port 6082"]):
+        subprocess.Popen(["sudo", "timeout", "7000", "tcpdump", "-i", "lab0", *what], stdout=open(f"{cuts.here}/{name}", "a"), stderr=subprocess.DEVNULL)
     for vm in "ctl", "w0", "w1": subprocess.run([f"{cuts.here}/on", "-p", vm, f"{cuts.here}/node/maps.py"], check=True)
 def journal():
     with open(f"{cuts.here}/ingress.log", "w") as file: file.write(on("ctl", "sudo journalctl -u virtax-ingress -o short-unix --no-pager -q | sed 's/\\x1b\\[[0-9;]*m//g'"))
