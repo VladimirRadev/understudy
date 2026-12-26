@@ -1,0 +1,139 @@
+== run 51961453128
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+11. alone
+FAIL  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 53.31 s there is no safe point to go on from | 54.34 s there is no safe point to go on from | 55.36 s there is no safe point to go on from | 56.39 s there is no safe point to go on from | 57.41 s there is no safe point to go on from | 58.43 s there is no safe point to go on from | 59.46 s there is no safe point to go on from
+      it had run before it was stopped: False; points that it could be taken back to: 1; the hold let the first packet out after 7201704243.22 s; 0 left in all
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 0 packets
+
+2 failed
+active
+active
+== checks 11 
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+11. alone
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 1.23 s in the place of mch_862d92f0953a9872bf64 after 8312 ms; 0 callers | 1.25 s guarded from epoch 20 | 1.77 s guarded from epoch 1 | 2.00 s epoch 1 safe in 219ms, asked for in 5ms, ready after 211ms | 2.43 s epoch 2 safe in 406ms, asked for in 9ms, ready after 397ms | 2.74 s epoch 3 safe in 271ms, asked for in 5ms, ready after 265ms | 2.99 s epoch 4 safe in 229ms, asked for in 10ms, ready after 222ms
+      it had run before it was stopped: False; points that it could be taken back to: 2; the hold let the first packet out after 2.00 s; 226 left in all
+      past the hold: 1.272 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.50174: Flags [S.], seq 3630678452, ack 3281111340, win 64308, options [mss 1410
+      past the hold: 1.279 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.50174: Flags [.], ack 15, win 503, options [nop,nop,TS val 4102124905 ecr 37538
+      past the hold: 1.281 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 3
+      past the hold: 1.626 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 3
+      past the hold: 1.713 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.50174: Flags [P.], seq 1:8, ack 15, win 503, options [nop,nop,TS val 4102125340
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 6 packets
+
+1 failed
+active
+active
+== checks 11 
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+11. alone
+FAIL  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 53.41 s there is no safe point to go on from | 54.44 s there is no safe point to go on from | 55.46 s there is no safe point to go on from | 56.49 s there is no safe point to go on from | 57.51 s there is no safe point to go on from | 58.55 s there is no safe point to go on from | 59.58 s there is no safe point to go on from
+      it had run before it was stopped: False; points that it could be taken back to: 2; the hold let the first packet out after 7201703997.49 s; 832 left in all
+      past the hold: 0.035 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.091 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.144 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.198 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.249 s net0 IP 172.30.0.221.56540 > 172.30.0.1.9998: UDP, length 4
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 832 packets
+
+2 failed
+
+== run 51961481316
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+11. alone
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 1.96 s in the place of mch_1eb51d3fdfca61a59e4e after 9123 ms; 0 callers | 1.98 s guarded from epoch 16 | 2.41 s guarded from epoch 1 | 2.90 s epoch 1 safe in 478ms, asked for in 5ms, ready after 472ms | 3.30 s epoch 2 safe in 387ms, asked for in 8ms, ready after 381ms | 4.22 s epoch 3 safe in 152ms, asked for in 6ms, ready after 145ms | 5.03 s epoch 4 safe in 196ms, asked for in 8ms, ready after 188ms
+      it had run before it was stopped: False; points that it could be taken back to: 1; the hold let the first packet out after 3.30 s; 131 left in all
+      past the hold: 1.252 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.55408: Flags [R.], seq 0, ack 2971731320, win 0, length 0
+      past the hold: 1.754 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.55416: Flags [R.], seq 0, ack 3756479456, win 0, length 0
+      past the hold: 2.013 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 3
+      past the hold: 2.276 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.55428: Flags [R.], seq 0, ack 3763848388, win 0, length 0
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 4 packets
+
+1 failed
+active
+active
+== checks 11 
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+11. alone
+FAIL  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 7.92 s its callers are not known, and their connections may end: the machine  | 8.02 s there is no safe point to go on from | 9.05 s there is no safe point to go on from | 10.07 s there is no safe point to go on from | 11.10 s there is no safe point to go on from | 12.13 s there is no safe point to go on from | 13.16 s there is no safe point to go on from
+      it had run before it was stopped: False; points that it could be taken back to: 1; the hold let the first packet out after 7201704159.96 s; 823 left in all
+      past the hold: 0.001 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.052 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.104 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.156 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 4
+      past the hold: 0.208 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 4
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 823 packets
+
+2 failed
+active
+active
+== checks 11 
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+11. alone
+FAIL  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 6.80 s its callers are not known, and their connections may end: the machine  | 6.95 s there is no safe point to go on from | 7.98 s there is no safe point to go on from | 9.01 s there is no safe point to go on from | 10.04 s there is no safe point to go on from | 11.07 s there is no safe point to go on from | 12.10 s there is no safe point to go on from
+      it had run before it was stopped: True; points that it could be taken back to: 2; the hold let the first packet out after 7201704012.50 s; 820 left in all
+      past the hold: 0.025 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 5
+      past the hold: 0.077 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 5
+      past the hold: 0.130 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 5
+      past the hold: 0.186 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 5
+      past the hold: 0.244 s net0 IP 172.30.0.221.59498 > 172.30.0.1.9998: UDP, length 5
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 820 packets
+
+2 failed
+
+== run 51963882798
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+A known limit, expected to fail:
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 1.43 s in the place of mch_8e0f5a6e50844f11e0bd after 8627 ms; 0 callers | 1.45 s guarded from epoch 19 | 1.86 s guarded from epoch 1 | 2.14 s epoch 1 safe in 263ms, asked for in 5ms, ready after 254ms | 2.35 s epoch 2 safe in 190ms, asked for in 5ms, ready after 179ms | 2.78 s epoch 3 safe in 148ms, asked for in 5ms, ready after 142ms | 3.13 s epoch 4 safe in 170ms, asked for in 5ms, ready after 164ms
+      it was started again on worker-1; it had run before it was stopped: False; points that it could be taken back to: 1; the hold let the first packet out after 2.35 s; 4 left in all
+      past the hold: 0.655 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.59110: Flags [S.], seq 230361017, ack 2398663852, win 64308, options [mss 1410,
+      past the hold: 0.668 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.59110: Flags [.], ack 15, win 503, options [nop,nop,TS val 3581269503 ecr 20826
+      past the hold: 1.152 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.59110: Flags [P.], seq 1:8, ack 15, win 503, options [nop,nop,TS val 3581269989
+      past the hold: 1.179 s virtax-net-tun IP 10.64.0.2.6379 > 172.30.0.1.59110: Flags [F.], seq 8, ack 16, win 503, options [nop,nop,TS val 3581270015 e
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 4 packets
+
+1 failed
+active
+active
+== known-limit 0 
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+A known limit, expected to fail:
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 1.50 s in the place of mch_ebfe95373a3636c3dc62 after 8574 ms; 0 callers | 1.52 s guarded from epoch 18 | 1.76 s guarded from epoch 1 | 2.10 s epoch 1 safe in 312ms, asked for in 6ms, ready after 299ms | 2.48 s epoch 2 safe in 320ms, asked for in 5ms, ready after 310ms | 2.92 s epoch 3 safe in 216ms, asked for in 4ms, ready after 209ms | 3.26 s epoch 4 safe in 165ms, asked for in 6ms, ready after 157ms
+      it was started again on worker-1; it had run before it was stopped: False; points that it could be taken back to: 1; the hold let the first packet out after 2.47 s; 4 left in all
+      past the hold: 0.676 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.47976: Flags [S.], seq 1865155276, ack 1221768558, win 64308, options [mss 1410
+      past the hold: 0.689 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.47976: Flags [.], ack 15, win 503, options [nop,nop,TS val 1727991592 ecr 17642
+      past the hold: 1.092 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.47976: Flags [P.], seq 1:8, ack 15, win 503, options [nop,nop,TS val 1727991996
+      past the hold: 1.124 s virtax-net-tun IP 10.64.0.3.6379 > 172.30.0.1.47976: Flags [F.], seq 8, ack 16, win 503, options [nop,nop,TS val 1727992029 e
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 4 packets
+
+1 failed
+active
+active
+== known-limit 0 
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10} 
+
+A known limit, expected to fail:
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point
+      the agent: 1.43 s in the place of mch_781c77349f871e8e0fb7 after 8555 ms; 0 callers | 1.45 s guarded from epoch 18 | 2.00 s guarded from epoch 1 | 2.31 s epoch 1 safe in 291ms, asked for in 4ms, ready after 284ms | 2.61 s epoch 2 safe in 281ms, asked for in 6ms, ready after 273ms | 3.09 s epoch 3 safe in 440ms, asked for in 7ms, ready after 434ms | 3.66 s epoch 4 safe in 282ms, asked for in 13ms, ready after 272ms
+      it was started again on worker-1; it had run before it was stopped: False; points that it could be taken back to: 1; the hold let the first packet out after 2.31 s; 11 left in all
+      past the hold: 1.676 s virtax-net-tun IP 10.64.0.4.6379 > 172.30.0.1.44752: Flags [S.], seq 1592224903, ack 76542418, win 64308, options [mss 1410,s
+      past the hold: 1.710 s virtax-net-tun IP 10.64.0.4.6379 > 172.30.0.1.44752: Flags [.], ack 15, win 503, options [nop,nop,TS val 653396085 ecr 298297
+FAIL  as long as it could be taken back, nothing leaves its server past the hold: 2 packets
+
+1 failed
+
