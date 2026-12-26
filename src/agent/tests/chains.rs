@@ -561,6 +561,43 @@ async fn a_machine_stopped_before_it_ran_keeps_its_point() {
     assert_eq!((egress, control.port().as_deref()), (Egress::Everything, Some("m2")));
 }
 
+/// Somebody stops the new machine by force before it has run, when its hold is closed already, and starts it again. Its tap is another
+/// one then, and the hold went with the first. The agent was busy with the takeover all the time, and must not open the net.
+#[tokio::test]
+async fn a_net_stays_shut_when_its_hold_went_with_its_tap() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let a = agent("A", "w0").await;
+    let mut b = Arc::into_inner(agent("B", "w1").await).unwrap();
+    b.settings.no_hold = None;
+    let b = Arc::new(b);
+    lock(&control.world).slow_start = true;
+    let slow = control.gate("B ports", 0, false, false);
+    look(&b, &["w0"]).await;
+    wait_for("m2", || after(&control, "m1").is_some()).await;
+    let tap = hold::tap_name("m2", "eth0");
+    hold::make(&tap);
+    slow.reached().await;
+    assert!(hold::is_closed(&tap) && control.machine("m2").unwrap().labels.contains_key(HELD));
+    hold::make(&tap);
+    let runs = |m: &mut cp::Placed| (m.phase, m.wanted, m.on, m.from) = (RUNNING, RUNNING, Some("w1".into()), None);
+    control.change("m2", runs).unwrap();
+    slow.open();
+    for _ in 0..300 {
+        if seen(&a, "m2").await.shape.nets().all(|net| net.egress == Egress::Everything) {
+            break;
+        }
+        sleep(Duration::from_millis(5)).await;
+        look(&b, &[]).await;
+    }
+    let m2 = seen(&a, "m2").await;
+    let back_to = a.newest_safe(&m2).await.unwrap().map(|point| point.id.to_string());
+    let is_held = hold::is_closed(&tap);
+    hold::forget(&tap).unwrap();
+    std::fs::remove_file(&tap).unwrap();
+    assert_eq!(m2.shape.nets().next().unwrap().egress, Egress::Everything, "it is never heard");
+    assert!(is_held || back_to.is_none(), "it speaks without a hold, and would be taken back to {back_to:?}");
+}
+
 /// Somebody stops a machine that took another one's place long ago. Its first point is gone, and it is off, and that is right.
 #[tokio::test]
 async fn a_machine_that_somebody_stopped_keeps_its_net() {

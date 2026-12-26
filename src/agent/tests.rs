@@ -14,6 +14,7 @@ use virtax_machine::proto as mp;
 use super::*;
 
 mod chains;
+pub mod hold;
 
 const RUNNING: i32 = mp::Phase::Running as i32;
 const STOPPED: i32 = mp::Phase::Stopped as i32;

@@ -17,6 +17,7 @@ use virtax::{
 };
 
 use crate::flows;
+#[cfg(not(test))]
 use crate::hold::{self, Hold, Passed, tap_name};
 
 /// The label that asks for protection: `understudy=on`. The machine a takeover makes has it too.
@@ -59,6 +60,8 @@ const STANDS_STILL: &str =
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+use tests::hold::{self, Hold, Passed, tap_name};
 
 pub struct Settings {
     pub worker: NodeName,
@@ -705,6 +708,10 @@ impl Agent {
             }
         }
         if mine {
+            // Somebody may have stopped and started it meanwhile. `look` takes it on again then, with its new tap.
+            if held.is_some() && !taps(new).iter().all(|tap| hold::is_closed(tap)) {
+                bail!("it was started again meanwhile, and its hold went with its tap");
+            }
             self.let_send(new).await?;
         }
         Ok(held)
