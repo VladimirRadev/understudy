@@ -7,13 +7,13 @@
 # meets one ends at once and WITHOUT an error, although it has measured nothing: it says so in its summary and in its check, and it has no
 # result file. Only a job with a result file has run. `gh run rerun --job ID` gives it another host.
 name: cuts
-run-name: "${{ inputs.line }}${{ inputs.agent && format(' with the agent of {0}', inputs.agent) }}"
+run-name: "${{ inputs.line }}${{ inputs.agent && format(' with the agent of {0}', inputs.agent) }}${{ inputs.virtax && format(' on virtax {0}', inputs.virtax) }}"
 on:
   push:
     branches-ignore: [main]
     paths: [lab/campaigns]
   workflow_dispatch:
-    inputs: {line: {description: "a line as in lab/campaigns", required: true}, agent: {description: "the full hash of the commit whose agent runs, if not this one"}}
+    inputs: {line: {description: "a line as in lab/campaigns", required: true}, agent: {description: "the full hash of the commit whose agent runs, if not this one"}, virtax: {description: "the release of virtax, if not the one in lab/cluster.toml.in"}}
 permissions: {contents: read, checks: write}
 jobs:
   campaigns:
@@ -64,6 +64,7 @@ jobs:
         run: 'true'
       - if: env.SKIP != '1'
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
+        env: {VIRTAX: "${{ inputs.virtax }}"}
       - if: env.SKIP != '1'
         run: |
           chmod +x understudy; failed=0
@@ -80,6 +81,7 @@ jobs:
             known-limit) timeout 20m lab/checks.py known-limit ;;
             short) timeout 105m lab/short.py "$seed" ;;
             record) timeout 10m lab/record.py "$seed" ;;
+            quiet) timeout 40m lab/quiet.py "$seed" ;;
             chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
             esac < /dev/null || failed=1
