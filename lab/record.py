@@ -55,7 +55,7 @@ def main():
     def said(vm, at, text): note(at, agent=vm, says=text.split("]: ", 1)[-1])
     for vm in SERVERS:
         follow(vm, LOOK, looked); follow(vm, "sudo journalctl -fu understudy -o short-unix -n 0 --no-pager", said)
-        follow(vm, f"sudo tcpdump -tt -lni any -Q out 'src host {address} or udp dst port {TICKS}' | grep --line-buffered -vE 'virtax-x|us[01]'", left)
+        if scene != "nohold": follow(vm, f"sudo tcpdump -tt -lni any -Q out 'src host {address} or udp dst port {TICKS}' | grep --line-buffered -vE 'virtax-x|us[01]'", left)
     def watch():
         seen = None
         while not stop.is_set():
@@ -85,8 +85,8 @@ def main():
         until("the old machine has ended", lambda: taps("w0") == "0", 60); note(event="the old machine has ended", server="w0"); time.sleep(5)
     after = who(now["id"], port); writer.stopping = True; writer.join(5); stop.set(); time.sleep(0.5)
     first = writer.confirmed - len(writer.replies) + 1; answers = [(at, first + i) for i, (at, _) in enumerate(writer.replies)]
-    # Of answers less than 10 ms apart only the last is kept. A silence is the time between two answers that follow one another.
-    kept = [a for a, b in zip(answers, answers[1:] + [(9e9, 0)]) if b[0] - a[0] >= 0.01]; rows.extend((at, {"answer": n}) for at, n in kept)
+    # Of the answers within the same 10 ms only the last is kept. A silence is the time between two answers that follow one another.
+    kept = [a for a, b in zip(answers, answers[1:] + [(9e9, 0)]) if int(a[0] * 100) != int(b[0] * 100)]; rows.extend((at, {"answer": n}) for at, n in kept)
     if scene != "nohold": asked(); told = writer.confirmed
     rows.sort(key=lambda row: row[0]); silent = max(((b[0] - a[0], a, b) for a, b in zip(answers, answers[1:]) if b[0] > zero), default=None)
     says = [(at - zero, x) for at, x in rows if "agent" in x]; gone = [at - zero for at, x in rows if x.get("left") == "w0"]; taken = min((t for t, x in says if "made in the place of" in x["says"]), default=None)
