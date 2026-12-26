@@ -81,12 +81,24 @@ def forks(writer):
     left = {p["id"] for p in vj("point list")["points"]}; check("the points that somebody took are left alone", set(ours) <= left, [p in left for p in ours])
 
 def stopped_early():
-    """Somebody stops the new machine before its takeover is done, perhaps before it has run at all, and starts it again later."""
-    _, port = cuts.start("stopped-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); time.sleep(3); power("w0", "cut")
-    m = until("the new machine", lambda: next((x["id"] for x in vj("machine list --label understudy=on")["machines"] if x.get("on") == "worker-1"), None), 60); vx(f"machine stop {m} --force --wait")
-    let_out = on("w1", f"sudo journalctl -u understudy -o cat --no-pager | grep -cE '^{m}: epoch [0-9]+ safe in' || true").strip(); time.sleep(4); until("it is started", lambda: vx(f"machine start {m}") or True, 30)
+    """Somebody stops the new machine by force before its takeover is done, as soon as its hold is closed, and starts it again later. It has another
+    tap then. Until a point of its own is safe nothing may leave its server, because it would still be taken back to the point of the one before."""
+    _, port = cuts.start("stopped-" + time.strftime("%H%M%S"), "--label understudy=on"); m = until("a safe point", safe)["id"]; address = address_of(m)
+    talk = base64.b64encode(b"i=0; while :; do i=$((i+1)); echo $i; sleep 0.05; done | nc -u 172.30.0.1 9998").decode(); shell(m, f"echo {talk} | base64 -d > /tmp/talk.sh; nohup sh /tmp/talk.sh > /dev/null 2>&1 &")  # it always has something to say
+    time.sleep(6); power("w0", "cut"); m, end = None, time.time() + 60
+    while not m and time.time() < end: m = next((x["id"] for x in vj("machine list --label understudy=on")["machines"] if x.get("on") == "worker-1" and "understudy.held" in x["labels"]), None)
+    vx(f"machine stop {m} --force --wait"); had_run = not vj(f"machine get {m}").get("from"); time.sleep(4)  # `from` is the point it starts from, until it has run
+    # What it says to the outside leaves under the address of its server, and its answers to clients under its own.
+    leaving = f"sudo timeout 60 tcpdump -tt -lni any -Q out '(ip and src host {address}) or udp dst port 9998' 2>/dev/null | grep -vE 'virtax-x|us[01]' || true"
+    listening = subprocess.Popen([f"{cuts.here}/on", "w1", leaving], stdout=subprocess.PIPE, text=True); time.sleep(2)
+    began = float(on("w1", "date +%s.%N")); until("it is started", lambda: vx(f"machine start {m}") or True, 30)
     heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG")
-    check("a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point", heard and holds("a safe point", safe) and machine()["id"] == m, f"it had let out {let_out} epochs before")
+    check("a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point", heard and holds("a safe point", safe) and machine()["id"] == m)
+    left = times(listening.communicate()[0]); log = on("w1", "sudo journalctl -u understudy -o short-unix --no-pager -q"); log = [(float(at), line) for at, of, line in re.findall(r"^([\d.]+) \S+ understudy\[\d+\]: (\S+): (.*)$", log, re.M) if float(at) > began and (of == m or "tap" in line)]
+    safe_at = min((at for at, line in log if re.match(r"epoch \d+ safe in", line)), default=time.time()); bare = [t for t in left if began < t < safe_at - 0.1]
+    print("      the agent:", " | ".join(f"{at - began:.2f} s {line[:70]}" for at, line in log[:6]))
+    # One that had run has lost the older points when it was stopped, so nobody can take it back to them, and it may speak as any other that is started.
+    check("until then nothing leaves its server without a hold", len(left) > 0 and (had_run or not bare), f"{'it had run before, so this does not count: ' if had_run else ''}{len(bare)} packets in the {safe_at - began:.2f} s before its first safe point, {len(left)} in all")
     power("w0", "on"); cuts.returned("the old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"])
 
 def main():
