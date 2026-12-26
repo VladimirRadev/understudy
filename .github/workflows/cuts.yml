@@ -1,12 +1,20 @@
 # Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
-# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "record NAME" lab/record.py. A ";"
-# puts several into one job, one after the other. Changing the file starts them.
+# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "known-limit 0" a case in it that is expected to fail, "short SEED" lab/short.py, "record NAME" lab/record.py. A ";"
+# puts several into one job, one after the other. Changing the file starts them; `gh workflow run cuts.yml -f line="17 2027"` starts one. With `-f
+# agent=COMMIT` the lab stays as it is and runs the agent of that commit, to see whether a check finds a fault that is known.
+#
+# Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts that GitHub gives out, not on Intel's. A job that
+# meets one ends at once and WITHOUT an error, although it has measured nothing: it says so in its summary and in its check, and it has no
+# result file. Only a job with a result file has run. `gh run rerun --job ID` gives it another host.
 name: cuts
+run-name: "${{ inputs.line }}${{ inputs.agent && format(' with the agent of {0}', inputs.agent) }}"
 on:
   push:
     branches-ignore: [main]
     paths: [lab/campaigns]
-permissions: {contents: read, actions: read, checks: write}
+  workflow_dispatch:
+    inputs: {line: {description: "a line as in lab/campaigns", required: true}, agent: {description: "the full hash of the commit whose agent runs, if not this one"}}
+permissions: {contents: read, checks: write}
 jobs:
   campaigns:
     runs-on: ubuntu-26.04
@@ -17,11 +25,15 @@ jobs:
         with: {path: "~/.cargo/registry\n~/.cargo/git\ntarget", key: "zig-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}", restore-keys: "zig-${{ hashFiles('Cargo.lock') }}-\nzig-"}
       - run: rustup toolchain install stable --profile minimal -t x86_64-unknown-linux-musl --no-self-update && rustup default stable
       - run: pip install --quiet --user --break-system-packages cargo-zigbuild ziglang && echo ~/.local/bin >> "$GITHUB_PATH"
+      - if: inputs.agent != ''
+        run: git fetch -q --depth 1 origin "$AGENT" && git checkout FETCH_HEAD -- src && git status --short
+        env: {AGENT: "${{ inputs.agent }}"}
       - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
       - uses: actions/upload-artifact@v6
         with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
       - id: read
-        run: echo "lines=$(grep -v '^#' lab/campaigns | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+        run: echo "lines=$(if [ -n "$LINE" ]; then echo "$LINE"; else grep -v '^#' lab/campaigns; fi | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+        env: {LINE: "${{ inputs.line }}"}
   cuts:
     needs: campaigns
     runs-on: ubuntu-26.04
@@ -32,7 +44,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with: {name: understudy-x86_64}
-      # Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts GitHub gives out, not on Intel's.
       - run: |
           lscpu | grep '^Model name'; df -h / /mnt
           # The results so far are kept outside this computer, as a check of the commit, after every measurement and every cut.
@@ -42,14 +53,20 @@ jobs:
           for swap in $(swapon --show=NAME --noheadings); do [ -f "$swap" ] && sudo swapoff "$swap" && sudo truncate -s 0 "$swap" && echo "swap file $swap emptied"; done || true
           df -h / | tail -1
           room=$(df --output=avail,target / /mnt | tail -n +2 | sort -n | tail -1 | awk '{print $2}'); sudo install -d -o "$USER" "${room%/}/lab"; echo "LAB=${room%/}/lab" >> "$GITHUB_ENV"
-          if lscpu | grep -q AMD; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "::warning::nothing ran: no campaign on this processor"; echo "Nothing ran on this processor." >> "$GITHUB_STEP_SUMMARY"; fi
+          if lscpu | grep -q AMD; then
+            echo "SKIP=1" >> "$GITHUB_ENV"; echo "::notice title=NOTHING RAN::Nothing ran on this processor. This job is not a measurement."
+            echo "## Nothing ran on this processor. This job is not a measurement." >> "$GITHUB_STEP_SUMMARY"
+            gh api -X PATCH "$results" -f conclusion=skipped -f 'output[title]=NOTHING RAN on this processor' -f 'output[summary]=This job is not a measurement.' --jq .output.title
+          fi
         env: {GH_TOKEN: "${{ github.token }}"}
+      - name: "Nothing ran on this processor: this job is not a measurement"
+        if: env.SKIP == '1'
+        run: 'true'
       - if: env.SKIP != '1'
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - if: env.SKIP != '1'
         run: |
-          run=$(gh run list --workflow worker --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$run" -n "virtax-worker-$RUNNER_ARCH" -D worker; chmod +x understudy; failed=0
+          chmod +x understudy; failed=0
           free() { df -h --output=avail "$LAB" | tail -1; }
           while sleep 60; do echo "-- disk:$(free) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
           while sleep 5; do
@@ -57,11 +74,13 @@ jobs:
             gh api -X PATCH "$RESULTS" -f "output[title]=disk:$(free) free" -f "output[summary]=$(cd "$LAB" && du -h *.img)" -f "output[text]=$(tail -c 60000 lab/cuts.jsonl 2>/dev/null)" --jq .id > /dev/null && before=$now
           done &
           while read -r count seed setting; do
-            export WORKER=$PWD/worker/virtax-worker; [ "${setting:-}" = STOCK=1 ] && WORKER= setting=
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
             case "$count" in
-            checks) timeout 25m lab/checks.py ;;
+            checks) timeout 40m lab/checks.py ;;
+            known-limit) timeout 20m lab/checks.py known-limit ;;
+            short) timeout 105m lab/short.py "$seed" ;;
             record) timeout 10m lab/record.py "$seed" ;;
+            chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
             esac < /dev/null || failed=1
           done <<< "$(sed 's/ *; */\n/g' <<< "${{ matrix.line }}")"
@@ -78,9 +97,9 @@ jobs:
         run: |
           for w in w0 w1; do
             lab/on $w 'for d in $(ls /sys/class/net | grep ^us[01]-); do tc -s qdisc show dev $d; done; ip -br link | grep -E "virtax-x|us[01]"' || true
-            lab/on $w 'sudo journalctl -b -u virtax-worker -u virtax-storage --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/$w.log || true
+            lab/on $w 'sudo journalctl -u virtax-worker -u virtax-storage --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/$w.log || true
           done
           lab/on ctl 'sudo journalctl -u virtax-control --no-pager -o short-precise | sed "s/\x1b\[[0-9;]*m//g"' > lab/ctl.log || true
       - uses: actions/upload-artifact@v6
-        if: always()
-        with: {name: "cuts-${{ strategy.job-index }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}
+        if: always() && env.SKIP != '1'
+        with: {name: "cuts-${{ strategy.job-index }}-${{ github.run_attempt }}", path: "lab/*.jsonl\nlab/*.log", if-no-files-found: ignore}

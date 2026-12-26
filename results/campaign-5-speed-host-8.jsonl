@@ -1,0 +1,12 @@
+{"at": 1798208707.3, "what": "the lab", "cluster": {"build": "8c7846ee18fee6db", "differing": [], "rules": 10}, "processor": "INTEL(R) XEON(R) PLATINUM 8573C"}
+{"at": 1798208735.9, "what": "one client, unprotected", "writes": 7159, "p50_ms": 1.41, "p99_ms": 4.34}
+{"at": 1798208745.9, "what": "100 clients with 1 writes on their way each, unprotected", "writes_per_s": 7533}
+{"at": 1798208758.9, "what": "100 clients with 50 writes on their way each, unprotected", "writes_per_s": 307380}
+{"at": 1798208771.9, "what": "1 clients with 1000 writes on their way each, unprotected", "writes_per_s": 241926}
+{"at": 1798208787.9, "what": "chat, unprotected", "writes": 100, "p50_ms": 2.95, "p99_ms": 13.14}
+{"at": 1798208807.7, "what": "one client, protected, host-8", "writes": 37, "p50_ms": 314.02, "p99_ms": 483.72}
+{"at": 1798208819.0, "what": "100 clients with 1 writes on their way each, protected, host-8", "writes_per_s": 108}
+{"at": 1798208832.6, "what": "100 clients with 50 writes on their way each, protected, host-8", "writes_per_s": 4580}
+{"at": 1798208846.4, "what": "1 clients with 1000 writes on their way each, protected, host-8", "writes_per_s": 2832}
+{"at": 1798208863.3, "what": "chat, protected, host-8", "writes": 100, "p50_ms": 524.55, "p99_ms": 840.49}
+{"at": 1798208874.4, "what": "packets sent again, host-8", "by_the_clients": 2, "by_the_machine": 1}

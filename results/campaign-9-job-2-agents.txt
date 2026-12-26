@@ -1,0 +1,312 @@
+1798276553.682734 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+-- Boot 9d97c65c27f94157af9b411aeb7b3157 --
+1798276643.751143 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276654.943465 w0 understudy[1275]: mch_fc431304de1ccb49e8fe: taken over from epoch 101
+1798276654.975661 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: made in the place of mch_fc431304de1ccb49e8fe, from epoch 101 of mch_fc431304de1ccb49e8fe
+1798276655.598924 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: its hold is closed after 661 ms and 0 packets
+1798276656.565585 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: in the place of mch_fc431304de1ccb49e8fe after 1628 ms; 1 callers
+1798276656.580504 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: guarded from epoch 102
+1798276656.809643 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 102 safe in 215ms, asked for in 4ms, ready after 201ms
+1798276657.070293 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 103 safe in 218ms, asked for in 5ms, ready after 209ms
+1798276657.367958 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 104 safe in 206ms, asked for in 7ms, ready after 199ms
+1798276657.613787 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 105 safe in 196ms, asked for in 6ms, ready after 188ms
+1798276657.925291 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 106 safe in 179ms, asked for in 7ms, ready after 174ms
+1798276658.347635 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 107 safe in 298ms, asked for in 11ms, ready after 275ms
+1798276663.629925 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 108 safe in 259ms, asked for in 8ms, ready after 251ms
+1798276669.039141 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 109 safe in 366ms, asked for in 9ms, ready after 355ms
+1798276674.265514 w0 understudy[1275]: mch_3bf4a75258ad8dcc195a: epoch 110 safe in 192ms, asked for in 6ms, ready after 183ms
+-- Boot a4f3b1d022bd496c9dadbbac58e0ee09 --
+1798276699.114211 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276712.653516 w0 understudy[1288]: mch_2e8cf488605bd62176af: taken over from epoch 186
+1798276712.684241 w0 understudy[1288]: mch_859ad867571c94c1b6c8: made in the place of mch_2e8cf488605bd62176af, from epoch 186 of mch_2e8cf488605bd62176af
+1798276713.147839 w0 understudy[1288]: mch_859ad867571c94c1b6c8: its hold is closed after 498 ms and 0 packets
+1798276713.899259 w0 understudy[1288]: mch_859ad867571c94c1b6c8: in the place of mch_2e8cf488605bd62176af after 1250 ms; 1 callers
+1798276713.914399 w0 understudy[1288]: mch_859ad867571c94c1b6c8: guarded from epoch 188
+1798276714.110365 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 188 safe in 182ms, asked for in 4ms, ready after 162ms
+1798276714.282436 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 189 safe in 152ms, asked for in 6ms, ready after 146ms
+1798276715.265332 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 190 safe in 159ms, asked for in 6ms, ready after 148ms
+1798276715.465607 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 191 safe in 134ms, asked for in 5ms, ready after 127ms
+1798276715.715498 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 192 safe in 143ms, asked for in 7ms, ready after 138ms
+1798276715.925411 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 193 safe in 131ms, asked for in 4ms, ready after 123ms
+1798276716.154024 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 194 safe in 133ms, asked for in 4ms, ready after 128ms
+1798276716.472506 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 195 safe in 235ms, asked for in 21ms, ready after 223ms
+1798276716.693465 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 196 safe in 194ms, asked for in 16ms, ready after 188ms
+1798276721.350872 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 197 safe in 163ms, asked for in 5ms, ready after 154ms
+1798276726.608910 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 198 safe in 235ms, asked for in 11ms, ready after 225ms
+1798276727.017563 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 199 safe in 381ms, asked for in 6ms, ready after 367ms
+1798276727.469461 w0 understudy[1288]: mch_859ad867571c94c1b6c8: epoch 200 safe in 382ms, asked for in 40ms, ready after 370ms
+-- Boot 21ed80447b774ab08857b66171354e28 --
+1798276751.906059 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276765.590471 w0 understudy[1297]: mch_eae93c620e5655a65cb3: taken over from epoch 259
+1798276765.620025 w0 understudy[1297]: mch_521495b4c2589ce6f16f: made in the place of mch_eae93c620e5655a65cb3, from epoch 259 of mch_eae93c620e5655a65cb3
+1798276766.112586 w0 understudy[1297]: mch_521495b4c2589ce6f16f: its hold is closed after 526 ms and 0 packets
+1798276766.946880 w0 understudy[1297]: mch_521495b4c2589ce6f16f: in the place of mch_eae93c620e5655a65cb3 after 1361 ms; 1 callers
+1798276766.962036 w0 understudy[1297]: mch_521495b4c2589ce6f16f: guarded from epoch 260
+1798276767.145371 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 260 safe in 170ms, asked for in 4ms, ready after 154ms
+1798276767.338129 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 261 safe in 177ms, asked for in 4ms, ready after 172ms
+1798276767.597317 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 262 safe in 220ms, asked for in 7ms, ready after 215ms
+1798276767.866110 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 263 safe in 187ms, asked for in 5ms, ready after 180ms
+1798276768.206690 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 264 safe in 183ms, asked for in 5ms, ready after 175ms
+1798276768.647656 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 265 safe in 299ms, asked for in 5ms, ready after 287ms
+1798276774.032497 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 266 safe in 348ms, asked for in 10ms, ready after 337ms
+1798276779.448737 w0 understudy[1297]: mch_521495b4c2589ce6f16f: epoch 267 safe in 370ms, asked for in 10ms, ready after 363ms
+-- Boot 8a8349bd0952444382552eb30c6b380f --
+1798276804.721600 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276812.561098 w0 understudy[1272]: mch_f45e683b074b02322c3d: taken over from epoch 304
+1798276812.598348 w0 understudy[1272]: mch_468c34442cf195664abc: made in the place of mch_f45e683b074b02322c3d, from epoch 304 of mch_f45e683b074b02322c3d
+1798276812.980955 w0 understudy[1272]: mch_468c34442cf195664abc: its hold is closed after 425 ms and 0 packets
+1798276813.839012 w0 understudy[1272]: mch_468c34442cf195664abc: in the place of mch_f45e683b074b02322c3d after 1284 ms; 1 callers
+1798276813.855743 w0 understudy[1272]: mch_468c34442cf195664abc: guarded from epoch 306
+1798276814.072392 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 306 safe in 203ms, asked for in 6ms, ready after 177ms
+1798276814.280771 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 307 safe in 160ms, asked for in 6ms, ready after 152ms
+1798276814.555508 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 308 safe in 186ms, asked for in 8ms, ready after 180ms
+1798276814.837951 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 309 safe in 172ms, asked for in 9ms, ready after 160ms
+1798276815.109368 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 310 safe in 174ms, asked for in 12ms, ready after 167ms
+1798276815.374174 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 311 safe in 169ms, asked for in 6ms, ready after 162ms
+1798276815.824739 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 312 safe in 279ms, asked for in 8ms, ready after 268ms
+1798276821.045634 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 313 safe in 199ms, asked for in 5ms, ready after 194ms
+1798276821.331080 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 314 safe in 267ms, asked for in 8ms, ready after 259ms
+1798276826.661857 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 315 safe in 293ms, asked for in 16ms, ready after 284ms
+1798276831.940682 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 316 safe in 240ms, asked for in 7ms, ready after 226ms
+1798276832.820653 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 317 safe in 251ms, asked for in 7ms, ready after 236ms
+1798276833.110497 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 318 safe in 218ms, asked for in 16ms, ready after 207ms
+1798276833.409731 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 319 safe in 181ms, asked for in 7ms, ready after 171ms
+1798276833.642129 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 320 safe in 181ms, asked for in 7ms, ready after 174ms
+1798276833.918944 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 321 safe in 193ms, asked for in 6ms, ready after 184ms
+1798276834.279344 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 322 safe in 236ms, asked for in 7ms, ready after 228ms
+1798276834.540227 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 323 safe in 171ms, asked for in 7ms, ready after 165ms
+1798276834.799864 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 324 safe in 180ms, asked for in 7ms, ready after 173ms
+1798276835.131008 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 325 safe in 234ms, asked for in 6ms, ready after 225ms
+1798276835.380348 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 326 safe in 184ms, asked for in 9ms, ready after 175ms
+1798276835.658319 w0 understudy[1272]: mch_468c34442cf195664abc: epoch 327 safe in 207ms, asked for in 7ms, ready after 200ms
+-- Boot 7582a996736f4588b26d437565752cb8 --
+1798276856.779372 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276870.710771 w0 understudy[1268]: mch_583b06280484cab0eb81: taken over from epoch 390
+1798276870.746576 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: made in the place of mch_583b06280484cab0eb81, from epoch 390 of mch_583b06280484cab0eb81
+1798276871.272564 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: its hold is closed after 567 ms and 0 packets
+1798276872.114245 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: in the place of mch_583b06280484cab0eb81 after 1408 ms; 1 callers
+1798276872.133313 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: guarded from epoch 391
+1798276872.346490 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 391 safe in 197ms, asked for in 6ms, ready after 179ms
+1798276872.533167 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 392 safe in 164ms, asked for in 5ms, ready after 156ms
+1798276872.950206 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 393 safe in 144ms, asked for in 7ms, ready after 139ms
+1798276873.213351 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 394 safe in 157ms, asked for in 6ms, ready after 149ms
+1798276873.462611 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 395 safe in 151ms, asked for in 6ms, ready after 145ms
+1798276873.862438 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 396 safe in 248ms, asked for in 12ms, ready after 237ms
+1798276879.149170 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 397 safe in 250ms, asked for in 7ms, ready after 243ms
+1798276884.458078 w0 understudy[1268]: mch_33c8ba4159df85ccf2c1: epoch 398 safe in 267ms, asked for in 9ms, ready after 260ms
+-- Boot 2321df17b82543b6b64bd3927d3dea63 --
+1798276912.493506 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276926.619525 w0 understudy[1287]: mch_e5094820aff59d7863a4: taken over from epoch 467
+1798276926.650403 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: made in the place of mch_e5094820aff59d7863a4, from epoch 467 of mch_e5094820aff59d7863a4
+1798276927.164638 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: its hold is closed after 551 ms and 0 packets
+1798276928.074958 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: in the place of mch_e5094820aff59d7863a4 after 1461 ms; 1 callers
+1798276928.091302 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: guarded from epoch 469
+1798276928.295083 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 469 safe in 191ms, asked for in 5ms, ready after 170ms
+1798276928.504367 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 470 safe in 186ms, asked for in 5ms, ready after 179ms
+1798276928.924425 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 471 safe in 205ms, asked for in 6ms, ready after 198ms
+1798276929.210615 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 472 safe in 183ms, asked for in 5ms, ready after 177ms
+1798276929.727638 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 473 safe in 311ms, asked for in 11ms, ready after 303ms
+1798276934.976275 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 474 safe in 215ms, asked for in 8ms, ready after 209ms
+1798276940.364430 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 475 safe in 356ms, asked for in 33ms, ready after 339ms
+1798276940.785329 w0 understudy[1287]: mch_aa05e959caa0e6a57d43: epoch 476 safe in 391ms, asked for in 16ms, ready after 380ms
+-- Boot ce7a483065c34e159ceda91f2a91124a --
+1798276971.955252 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276980.016378 w0 understudy[1299]: mch_c83923a73065add90bcc: taken over from epoch 530
+1798276980.055031 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: made in the place of mch_c83923a73065add90bcc, from epoch 530 of mch_c83923a73065add90bcc
+1798276980.640275 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: its hold is closed after 630 ms and 0 packets
+1798276981.514661 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: in the place of mch_c83923a73065add90bcc after 1504 ms; 1 callers
+1798276981.538296 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: guarded from epoch 531
+1798276981.777068 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 531 safe in 225ms, asked for in 8ms, ready after 208ms
+1798276981.996687 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 532 safe in 166ms, asked for in 6ms, ready after 158ms
+1798276982.259523 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 533 safe in 163ms, asked for in 6ms, ready after 153ms
+1798276982.504957 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 534 safe in 169ms, asked for in 7ms, ready after 161ms
+1798276982.778847 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 535 safe in 154ms, asked for in 4ms, ready after 149ms
+1798276983.187474 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 536 safe in 284ms, asked for in 17ms, ready after 274ms
+1798276988.435055 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 537 safe in 219ms, asked for in 8ms, ready after 207ms
+1798276993.733190 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 538 safe in 266ms, asked for in 9ms, ready after 262ms
+1798276994.019766 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 539 safe in 253ms, asked for in 14ms, ready after 237ms
+1798276999.235794 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 540 safe in 183ms, asked for in 7ms, ready after 175ms
+1798276999.566815 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 541 safe in 245ms, asked for in 9ms, ready after 228ms
+1798276999.837755 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 542 safe in 178ms, asked for in 6ms, ready after 169ms
+1798277000.124107 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 543 safe in 209ms, asked for in 7ms, ready after 202ms
+1798277000.461922 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 544 safe in 236ms, asked for in 7ms, ready after 227ms
+1798277000.948597 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 545 safe in 364ms, asked for in 13ms, ready after 351ms
+1798277001.183124 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 546 safe in 190ms, asked for in 6ms, ready after 178ms
+1798277001.437609 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 547 safe in 182ms, asked for in 6ms, ready after 173ms
+1798277001.738916 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 548 safe in 181ms, asked for in 7ms, ready after 172ms
+1798277002.008603 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 549 safe in 195ms, asked for in 7ms, ready after 189ms
+1798277002.262616 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 550 safe in 177ms, asked for in 6ms, ready after 170ms
+1798277002.560918 w0 understudy[1299]: mch_c46a6fb01d8bbd9bc477: epoch 551 safe in 181ms, asked for in 6ms, ready after 174ms
+-- Boot 8361883aa0b74b08924af26fd740ad51 --
+1798277019.543495 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276556.215717 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276581.735289 w1 understudy[5391]: mch_95b372a81bca15fb2122: taken over from epoch 23
+1798276581.761106 w1 understudy[5391]: mch_e033058fadddb0dc00cb: made in the place of mch_95b372a81bca15fb2122, from epoch 23 of mch_95b372a81bca15fb2122
+1798276582.193544 w1 understudy[5391]: mch_e033058fadddb0dc00cb: its hold is closed after 463 ms and 0 packets
+1798276582.998931 w1 understudy[5391]: mch_e033058fadddb0dc00cb: in the place of mch_95b372a81bca15fb2122 after 1269 ms; 1 callers
+1798276583.013413 w1 understudy[5391]: mch_e033058fadddb0dc00cb: guarded from epoch 24
+1798276583.209042 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 24 safe in 182ms, asked for in 4ms, ready after 167ms
+1798276583.430614 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 25 safe in 166ms, asked for in 4ms, ready after 151ms
+1798276583.639286 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 26 safe in 172ms, asked for in 3ms, ready after 164ms
+1798276583.854237 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 27 safe in 160ms, asked for in 3ms, ready after 153ms
+1798276584.083896 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 28 safe in 181ms, asked for in 5ms, ready after 176ms
+1798276584.401148 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 29 safe in 157ms, asked for in 7ms, ready after 149ms
+1798276584.834516 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 30 safe in 279ms, asked for in 7ms, ready after 265ms
+1798276586.562910 w1 understudy[5391]: mch_e033058fadddb0dc00cb: epoch 31 safe in 323ms, asked for in 5ms, ready after 304ms
+-- Boot d96766cbaa1b44fb9e5aa1c9a2b55ca7 --
+1798276619.919709 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276627.191003 w1 understudy[1271]: mch_9735a0a25d9be455a0f4: taken over from epoch 70
+1798276627.223582 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: made in the place of mch_9735a0a25d9be455a0f4, from epoch 70 of mch_9735a0a25d9be455a0f4
+1798276627.743558 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: its hold is closed after 556 ms and 0 packets
+1798276628.657434 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: in the place of mch_9735a0a25d9be455a0f4 after 1471 ms; 1 callers
+1798276628.676442 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: guarded from epoch 72
+1798276628.883529 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 72 safe in 193ms, asked for in 6ms, ready after 167ms
+1798276629.403920 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 73 safe in 495ms, asked for in 17ms, ready after 487ms
+1798276629.853020 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 74 safe in 177ms, asked for in 4ms, ready after 171ms
+1798276630.153094 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 75 safe in 200ms, asked for in 5ms, ready after 193ms
+1798276630.445069 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 76 safe in 178ms, asked for in 6ms, ready after 169ms
+1798276630.962396 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 77 safe in 290ms, asked for in 18ms, ready after 279ms
+1798276631.334140 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 78 safe in 340ms, asked for in 9ms, ready after 327ms
+1798276636.569971 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 79 safe in 212ms, asked for in 5ms, ready after 205ms
+1798276636.834610 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 80 safe in 236ms, asked for in 8ms, ready after 227ms
+1798276637.107142 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 81 safe in 251ms, asked for in 7ms, ready after 237ms
+1798276639.255015 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 82 safe in 218ms, asked for in 5ms, ready after 213ms
+1798276642.621242 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 83 safe in 328ms, asked for in 6ms, ready after 320ms
+1798276647.925974 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 84 safe in 260ms, asked for in 7ms, ready after 252ms
+1798276649.263768 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 85 safe in 301ms, asked for in 10ms, ready after 294ms
+1798276649.663670 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 86 safe in 209ms, asked for in 6ms, ready after 195ms
+1798276649.970460 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 87 safe in 194ms, asked for in 5ms, ready after 177ms
+1798276650.273686 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 88 safe in 218ms, asked for in 12ms, ready after 209ms
+1798276650.580192 w1 understudy[1271]: mch_fc431304de1ccb49e8fe: epoch 89 safe in 180ms, asked for in 11ms, ready after 173ms
+-- Boot 1b3bd4219e454b7fa718fcff711f743e --
+1798276669.598507 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276685.414168 w1 understudy[1286]: mch_3bf4a75258ad8dcc195a: taken over from epoch 146
+1798276685.454466 w1 understudy[1286]: mch_2e8cf488605bd62176af: made in the place of mch_3bf4a75258ad8dcc195a, from epoch 146 of mch_3bf4a75258ad8dcc195a
+1798276685.925669 w1 understudy[1286]: mch_2e8cf488605bd62176af: its hold is closed after 522 ms and 0 packets
+1798276686.730910 w1 understudy[1286]: mch_2e8cf488605bd62176af: in the place of mch_3bf4a75258ad8dcc195a after 1327 ms; 1 callers
+1798276686.749010 w1 understudy[1286]: mch_2e8cf488605bd62176af: guarded from epoch 147
+1798276686.916861 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 147 safe in 155ms, asked for in 6ms, ready after 137ms
+1798276687.244521 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 148 safe in 193ms, asked for in 5ms, ready after 184ms
+1798276687.460036 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 149 safe in 142ms, asked for in 5ms, ready after 134ms
+1798276687.656993 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 150 safe in 159ms, asked for in 4ms, ready after 153ms
+1798276687.890985 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 151 safe in 143ms, asked for in 5ms, ready after 136ms
+1798276688.263911 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 152 safe in 277ms, asked for in 19ms, ready after 258ms
+1798276693.075933 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 153 safe in 148ms, asked for in 4ms, ready after 141ms
+1798276698.337789 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 154 safe in 232ms, asked for in 9ms, ready after 224ms
+1798276698.638998 w1 understudy[1286]: mch_2e8cf488605bd62176af: epoch 155 safe in 275ms, asked for in 14ms, ready after 254ms
+-- Boot ae7395d05fb94ef7b32898ac093d1d38 --
+1798276728.142433 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276737.798406 w1 understudy[1286]: mch_859ad867571c94c1b6c8: taken over from epoch 217
+1798276737.832257 w1 understudy[1286]: mch_eae93c620e5655a65cb3: made in the place of mch_859ad867571c94c1b6c8, from epoch 217 of mch_859ad867571c94c1b6c8
+1798276738.336759 w1 understudy[1286]: mch_eae93c620e5655a65cb3: its hold is closed after 544 ms and 0 packets
+1798276739.125523 w1 understudy[1286]: mch_eae93c620e5655a65cb3: in the place of mch_859ad867571c94c1b6c8 after 1333 ms; 1 callers
+1798276739.140693 w1 understudy[1286]: mch_eae93c620e5655a65cb3: guarded from epoch 219
+1798276739.336976 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 219 safe in 183ms, asked for in 6ms, ready after 163ms
+1798276739.587163 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 220 safe in 161ms, asked for in 9ms, ready after 154ms
+1798276739.830623 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 221 safe in 151ms, asked for in 5ms, ready after 141ms
+1798276740.069508 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 222 safe in 164ms, asked for in 5ms, ready after 156ms
+1798276740.257811 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 223 safe in 140ms, asked for in 5ms, ready after 132ms
+1798276740.479218 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 224 safe in 143ms, asked for in 5ms, ready after 134ms
+1798276740.709743 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 225 safe in 151ms, asked for in 10ms, ready after 146ms
+1798276741.064060 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 226 safe in 239ms, asked for in 25ms, ready after 232ms
+1798276746.303523 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 227 safe in 211ms, asked for in 7ms, ready after 203ms
+1798276751.678073 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 228 safe in 348ms, asked for in 10ms, ready after 324ms
+1798276751.990250 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 229 safe in 283ms, asked for in 13ms, ready after 276ms
+1798276752.394042 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 230 safe in 367ms, asked for in 8ms, ready after 352ms
+1798276757.131946 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 231 safe in 210ms, asked for in 6ms, ready after 202ms
+1798276757.524812 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 232 safe in 300ms, asked for in 10ms, ready after 291ms
+1798276757.954628 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 233 safe in 332ms, asked for in 28ms, ready after 323ms
+1798276758.226696 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 234 safe in 168ms, asked for in 11ms, ready after 159ms
+1798276758.473683 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 235 safe in 175ms, asked for in 9ms, ready after 167ms
+1798276758.721628 w1 understudy[1286]: mch_eae93c620e5655a65cb3: epoch 236 safe in 172ms, asked for in 6ms, ready after 164ms
+-- Boot bb13091072344c1c92b66b7649ce6f6b --
+1798276779.986387 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276790.482133 w1 understudy[1310]: mch_521495b4c2589ce6f16f: taken over from epoch 286
+1798276790.515933 w1 understudy[1310]: mch_f45e683b074b02322c3d: made in the place of mch_521495b4c2589ce6f16f, from epoch 286 of mch_521495b4c2589ce6f16f
+1798276791.005781 w1 understudy[1310]: mch_f45e683b074b02322c3d: its hold is closed after 528 ms and 0 packets
+1798276791.840044 w1 understudy[1310]: mch_f45e683b074b02322c3d: in the place of mch_521495b4c2589ce6f16f after 1363 ms; 1 callers
+1798276791.854208 w1 understudy[1310]: mch_f45e683b074b02322c3d: guarded from epoch 287
+1798276792.073779 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 287 safe in 206ms, asked for in 5ms, ready after 193ms
+1798276792.268437 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 288 safe in 163ms, asked for in 6ms, ready after 157ms
+1798276792.552473 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 289 safe in 172ms, asked for in 7ms, ready after 164ms
+1798276792.802557 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 290 safe in 218ms, asked for in 5ms, ready after 212ms
+1798276793.049203 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 291 safe in 145ms, asked for in 7ms, ready after 137ms
+1798276793.321607 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 292 safe in 163ms, asked for in 5ms, ready after 156ms
+1798276793.664455 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 293 safe in 249ms, asked for in 8ms, ready after 237ms
+1798276794.046773 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 294 safe in 361ms, asked for in 10ms, ready after 347ms
+1798276798.545746 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 295 safe in 194ms, asked for in 6ms, ready after 185ms
+1798276803.900905 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 296 safe in 310ms, asked for in 11ms, ready after 302ms
+1798276809.153310 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 297 safe in 215ms, asked for in 8ms, ready after 209ms
+1798276809.534552 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 298 safe in 266ms, asked for in 11ms, ready after 256ms
+1798276810.043216 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 299 safe in 404ms, asked for in 36ms, ready after 391ms
+1798276810.347368 w1 understudy[1310]: mch_f45e683b074b02322c3d: epoch 300 safe in 203ms, asked for in 7ms, ready after 195ms
+-- Boot c8b6b6179b954f43a96497ff61cc3fe9 --
+1798276827.668648 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276843.404807 w1 understudy[1277]: mch_468c34442cf195664abc: taken over from epoch 350
+1798276843.444526 w1 understudy[1277]: mch_583b06280484cab0eb81: made in the place of mch_468c34442cf195664abc, from epoch 350 of mch_468c34442cf195664abc
+1798276843.887590 w1 understudy[1277]: mch_583b06280484cab0eb81: its hold is closed after 487 ms and 0 packets
+1798276844.607163 w1 understudy[1277]: mch_583b06280484cab0eb81: in the place of mch_468c34442cf195664abc after 1208 ms; 1 callers
+1798276844.622633 w1 understudy[1277]: mch_583b06280484cab0eb81: guarded from epoch 352
+1798276844.822209 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 352 safe in 187ms, asked for in 6ms, ready after 165ms
+1798276844.995286 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 353 safe in 145ms, asked for in 5ms, ready after 137ms
+1798276845.197992 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 354 safe in 143ms, asked for in 5ms, ready after 137ms
+1798276845.398870 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 355 safe in 139ms, asked for in 7ms, ready after 133ms
+1798276845.632788 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 356 safe in 156ms, asked for in 6ms, ready after 149ms
+1798276845.877799 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 357 safe in 151ms, asked for in 6ms, ready after 145ms
+1798276846.175594 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 358 safe in 235ms, asked for in 14ms, ready after 222ms
+1798276849.198119 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 359 safe in 185ms, asked for in 10ms, ready after 178ms
+1798276851.552634 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 360 safe in 342ms, asked for in 12ms, ready after 325ms
+1798276856.921317 w1 understudy[1277]: mch_583b06280484cab0eb81: epoch 361 safe in 317ms, asked for in 12ms, ready after 296ms
+-- Boot 45475e4dc21d474c82bd342391dad966 --
+1798276885.406158 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276897.677115 w1 understudy[1285]: mch_33c8ba4159df85ccf2c1: taken over from epoch 423
+1798276897.713843 w1 understudy[1285]: mch_e5094820aff59d7863a4: made in the place of mch_33c8ba4159df85ccf2c1, from epoch 423 of mch_33c8ba4159df85ccf2c1
+1798276898.245315 w1 understudy[1285]: mch_e5094820aff59d7863a4: its hold is closed after 573 ms and 0 packets
+1798276899.026365 w1 understudy[1285]: mch_e5094820aff59d7863a4: in the place of mch_33c8ba4159df85ccf2c1 after 1354 ms; 1 callers
+1798276899.042841 w1 understudy[1285]: mch_e5094820aff59d7863a4: guarded from epoch 425
+1798276899.241363 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 425 safe in 185ms, asked for in 7ms, ready after 155ms
+1798276899.444329 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 426 safe in 166ms, asked for in 5ms, ready after 158ms
+1798276899.690105 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 427 safe in 178ms, asked for in 6ms, ready after 172ms
+1798276899.890389 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 428 safe in 155ms, asked for in 5ms, ready after 148ms
+1798276900.121680 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 429 safe in 155ms, asked for in 5ms, ready after 150ms
+1798276900.389736 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 430 safe in 171ms, asked for in 5ms, ready after 165ms
+1798276900.801187 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 431 safe in 243ms, asked for in 30ms, ready after 237ms
+1798276906.066787 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 432 safe in 228ms, asked for in 8ms, ready after 218ms
+1798276911.371106 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 433 safe in 280ms, asked for in 12ms, ready after 268ms
+1798276911.645320 w1 understudy[1285]: mch_e5094820aff59d7863a4: epoch 434 safe in 237ms, asked for in 6ms, ready after 231ms
+-- Boot 6db091a3630e4f21bbe6c9032964e2f2 --
+1798276941.273528 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276957.836655 w1 understudy[1283]: mch_aa05e959caa0e6a57d43: taken over from epoch 511
+1798276957.868931 w1 understudy[1283]: mch_c83923a73065add90bcc: made in the place of mch_aa05e959caa0e6a57d43, from epoch 511 of mch_aa05e959caa0e6a57d43
+1798276958.269491 w1 understudy[1283]: mch_c83923a73065add90bcc: its hold is closed after 436 ms and 0 packets
+1798276959.044603 w1 understudy[1283]: mch_c83923a73065add90bcc: in the place of mch_aa05e959caa0e6a57d43 after 1212 ms; 1 callers
+1798276959.060908 w1 understudy[1283]: mch_c83923a73065add90bcc: guarded from epoch 513
+1798276959.265405 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 513 safe in 191ms, asked for in 5ms, ready after 171ms
+1798276959.526490 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 514 safe in 186ms, asked for in 8ms, ready after 179ms
+1798276959.771090 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 515 safe in 138ms, asked for in 6ms, ready after 131ms
+1798276960.030583 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 516 safe in 177ms, asked for in 6ms, ready after 163ms
+1798276960.293685 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 517 safe in 128ms, asked for in 6ms, ready after 120ms
+1798276960.755572 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 518 safe in 275ms, asked for in 10ms, ready after 265ms
+1798276966.086386 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 519 safe in 298ms, asked for in 9ms, ready after 289ms
+1798276971.450888 w1 understudy[1283]: mch_c83923a73065add90bcc: epoch 520 safe in 323ms, asked for in 9ms, ready after 301ms
+-- Boot a9433f1289d14eb39a8a1daa00a9c199 --
+1798276994.065498 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798277004.507330 w1 understudy[1289]: mch_c46a6fb01d8bbd9bc477: taken over from epoch 556
+1798277004.545218 w1 understudy[1289]: mch_b467ca545a621ee26e8b: made in the place of mch_c46a6fb01d8bbd9bc477, from epoch 556 of mch_c46a6fb01d8bbd9bc477
+1798277005.077278 w1 understudy[1289]: mch_b467ca545a621ee26e8b: its hold is closed after 574 ms and 0 packets
+1798277005.960093 w1 understudy[1289]: mch_b467ca545a621ee26e8b: in the place of mch_c46a6fb01d8bbd9bc477 after 1459 ms; 1 callers
+1798277005.976944 w1 understudy[1289]: mch_b467ca545a621ee26e8b: guarded from epoch 558
+1798277006.194518 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 558 safe in 204ms, asked for in 5ms, ready after 181ms
+1798277006.441619 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 559 safe in 167ms, asked for in 6ms, ready after 159ms
+1798277006.725448 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 560 safe in 187ms, asked for in 7ms, ready after 179ms
+1798277006.949695 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 561 safe in 173ms, asked for in 6ms, ready after 166ms
+1798277007.238379 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 562 safe in 181ms, asked for in 7ms, ready after 174ms
+1798277007.548006 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 563 safe in 182ms, asked for in 9ms, ready after 166ms
+1798277007.996007 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 564 safe in 279ms, asked for in 11ms, ready after 268ms
+1798277013.205179 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 565 safe in 179ms, asked for in 7ms, ready after 172ms
+1798277013.436465 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 566 safe in 213ms, asked for in 10ms, ready after 206ms
+1798277013.766099 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 567 safe in 230ms, asked for in 9ms, ready after 221ms
+1798277019.058307 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 568 safe in 248ms, asked for in 20ms, ready after 233ms
+1798277019.370631 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 569 safe in 275ms, asked for in 11ms, ready after 262ms
+1798277024.677888 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 570 safe in 282ms, asked for in 11ms, ready after 274ms
+1798277029.877282 w1 understudy[1289]: mch_b467ca545a621ee26e8b: epoch 571 safe in 168ms, asked for in 8ms, ready after 164ms

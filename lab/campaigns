@@ -1,5 +1,9 @@
-# COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "checks 0" or "record NAME", each with a [SETTING]; several in one job with
+# COUNT SEED, "speed NAME", "protected NAME", "restarts COUNT", "pool POINTS", "checks 0", "chains SEED:ROUNDS" or "record NAME", each with a [SETTING]; several in one job with
 # ";" between them
-# 23 Dec: what a client feels when virtax-control is started again (the figures of that in campaign 3 are too small, the script
-# stopped looking after 6 seconds), and the footage of the video. An earlier start failed: the clients came before Redis was ready.
-restarts 3; record hold
+# 26 Dec: the final agent. The speed.
+speed host-1
+speed host-2
+speed host-3
+speed host-4
+speed host-5
+speed host-6

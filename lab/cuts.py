@@ -6,8 +6,9 @@ usage: cuts.py COUNT SEED        COUNT cuts at the moments that SEED gives
        cuts.py speed NAME        how fast clients are served, first unprotected, then protected
        cuts.py protected NAME    the second part of that alone
        cuts.py restarts COUNT    what a client feels when virtax-control is started again, with no server cut
+       cuts.py pool POINTS       what so many points take of the pool, for a Redis that keeps its data in memory and for one that writes all to its disk
 Every result is one JSON line, in cuts.jsonl too."""
-import json, os, platform, random, selectors, shutil, socket, statistics, subprocess, sys, threading, time
+import base64, json, os, platform, random, re, selectors, shutil, socket, statistics, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); mac = platform.system() == "Darwin"
 public, api, arch = ("192.168.64.212", "192.168.104.210", "arm64") if mac else ("172.30.0.212", "172.30.0.210", "x86-64")
 
@@ -30,9 +31,9 @@ def until(what, true, limit=180):
     raise RuntimeError(f"waited {limit} s in vain: {what}")
 
 def returned(what, true, before=lambda: None):
-    """Waits until a server that lost its power does its work again. After a power cut virtax 0.1.18 sometimes never sends the
-    returned worker the entries of the log it lost (docs/correctness.md, "Two failures in a row"). Then the control node is
-    started again. Says whether that was needed."""
+    """Waits until a server that lost its power does its work again. After a power cut virtax 0.1.18 sometimes never sent the
+    returned worker the entries of the log it lost (docs/correctness.md, "Two failures in a row"). If a worker stands still, the
+    control node is started again. Says whether that was needed."""
     try: until(what, true, 60); return False
     except RuntimeError: before(); on("ctl", "sudo systemctl restart virtax-control"); until(what, true, 180); return True
 
@@ -68,7 +69,7 @@ def safe():  # a point of the machine that runs now is safe
     now = machine()
     return now and any(p.get("ready") and p.get("of") == now["id"] for p in vj("point list").get("points", [])) and now
 
-def start(name, labels=""):
+def start(name, labels="", port=""):
     """A Redis that keeps everything in memory alone, on worker-0, and its public port. Three levels of virtualization deep a
     guest's kernel sometimes hangs before it runs anything; then another machine is made."""
     for old in vj("machine list --label understudy=on").get("machines", []): vx(f"machine update {old['id']} --label understudy=failed")
@@ -80,7 +81,7 @@ def start(name, labels=""):
         try: until("the machine runs", lambda: vj(f"machine get {m}")["phase"] == "running", 40)
         except RuntimeError:
             print(f"a guest hung at boot, attempt {attempt + 1}", flush=True); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}"); continue
-        return m, vj(f"port allocate ports tcp --to {m}:eth0:6379 --name {name}")["port"]
+        return m, vj(f"port allocate ports tcp {port} --to {m}:eth0:6379 --name {name}")["port"]
     raise RuntimeError("no guest boots")
 
 def connect(port, clients):
@@ -136,6 +137,30 @@ def chat(port, seconds=10):
         while time.time() < end: speaker.sendall(b"PUBLISH room said:%.4f\r\n" % time.time()); time.sleep(0.1)
         time.sleep(3); return quantiles(ages)
 
+def write_blocks(m):
+    """The machine writes to its disk from now on, a number at a time. Each has a block of its own, which is never written again, and
+    Redis gets it as `disk` once it is synced."""
+    script = base64.b64encode(b'i=0; while :; do i=$((i+1)); printf "%4095s\\n" $i >> /data/blocks; sync; redis-cli set disk $i > /dev/null; sleep 0.01; done').decode()
+    vx(f"machine exec {m} -- sh -c 'echo {script} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &'")
+
+def pool(points):
+    """How many places of 64 MiB the pool has given away, every 10 s until the machine has had that many points. A client writes at full
+    pace all the time, so that the points come as fast as they can. The second Redis syncs each write to its append-only file."""
+    def places(): return sum(int(v["used"]) for v in vj("cluster pool")["volumes"]) >> 26
+    def epoch(): return max(int(p["labels"]["understudy.epoch"]) for p in vj("point list")["points"])
+    def layers():  # the frozen layers of all disks on this worker so far, and how many hold something
+        log = re.sub(r"\x1b\[[0-9;]*m", "", on("w0", "sudo journalctl -u virtax-storage --no-pager -o cat | grep 'a frozen layer is whole in the pool' || true")); held = re.findall(r"extents=(\d+)", log)
+        return {"layers": len(held), "layers_with_data": sum(n != "0" for n in held)}
+    def disk_writes(m): return [int(line.split()[7]) for line in vx(f"machine exec {m} -- cat /proc/diskstats").splitlines() if line.split()[2] == "vda"]
+    for what in "keeps its data in memory", "writes all to its disk":
+        m, port = start("pool-" + time.strftime("%H%M%S")); say("pool, before the first point", machine=what, places=places(), guest_writes=disk_writes(m), **layers()); vx(f"machine update {m} --label understudy=on"); until("a safe point", safe)
+        until("Redis answers", lambda: ask(port, b"PING"))
+        if what == "writes all to its disk": [ask(port, b"CONFIG", b"SET", *words) for words in ((b"appendfsync", b"always"), (b"appendonly", b"yes"))]
+        writer = Writer(port); writer.start(); time.sleep(5); first = until("a point", epoch); had = 0
+        while had < points and writer.wrong is None: had = until("a point", epoch) - first; say("pool", machine=what, points=had, places=places(), worker_disk_mb=int(on("w0", "df -BM --output=used /var/lib/virtax | tail -1").strip(" M\n")), **layers()); time.sleep(10)
+        writer.stopping = True; vx(f"machine update {m} --label understudy=off"); until("no point is left", lambda: vj("point list").get("points", []) == []); time.sleep(20)
+        say("pool, 20 s after the last point is gone", machine=what, places=places(), guest_writes=disk_writes(m), wrong=writer.wrong, **layers()); end(m)
+
 def quantiles(seconds):
     ms = sorted(s * 1e3 for s in seconds)
     return {"writes": len(ms), "p50_ms": round(ms[len(ms) // 2], 2), "p99_ms": round(ms[len(ms) * 99 // 100], 2)} if ms else {"writes": 0}
@@ -149,12 +174,24 @@ def silence(writer, since):
     until("the client goes on or gives up", lambda: writer.wrong or sum(t > since + 4 for t, _ in writer.replies) > 5, 120)
     times = [t for t, _ in writer.replies]; return None if writer.wrong else round(max(b - a for a, b in zip(times, times[1:]) if b > since), 2)
 
+def frozen_early():
+    """Of the captures in the workers' logs, how many froze a disk before its machine was held still for them, so that the
+    point's disk is older than its memory. virtax 0.1.11 to 0.1.19 did that now and then (its issue 1987). From 0.1.21 on a disk that
+    was not written is not frozen at all."""
+    held, alone, kept = set(), set(), 0
+    for vm in "w0", "w1":
+        log = on(vm, "sudo journalctl -u virtax-worker --no-pager -o cat | grep -E 'names a newer live layer|machine.capture.*(Freeze|kept as they are)' || true"); log = re.sub(r"\x1b\[[0-9;]*m", "", log)
+        held |= set(re.findall(r'machine\.capture.*Freeze.*LayerName\("([\w.]+)"\)', log)); alone |= set(re.findall(r"names a newer live layer .*live=([\w.]+)", log)); kept += len(re.findall(r"machine\.capture.* kept=1 ", log))
+    return {"captures": len(held), "disks_not_written": kept, "disks_frozen_early": len(held & alone)}
+
 def end(m):
-    """Leaves the lab as it was, for what comes next."""
-    vx(f"machine update {m} --label understudy=off"); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
+    """Leaves the lab as it was, for what comes next. The agent removes the points of a machine that runs, not of one that is gone."""
+    vx(f"machine update {m} --label understudy=off"); until("no point is left", lambda: vj("point list").get("points", []) == []); vx(f"machine stop {m} --force --wait"); vx(f"machine remove {m}")
 
 def main():
     count, seed = sys.argv[1:3]
+    say("the lab", cluster=vj("cluster version"), processor=re.search(r"model name\s*: (.*)", open("/proc/cpuinfo").read())[1] if not mac else "Apple")
+    if count == "pool": pool(int(seed)); return
     m, port = start("cuts-" + time.strftime("%H%M%S"))
     def measure(what):
         writer = Writer(port); writer.start(); time.sleep(12); writer.stopping = True; time.sleep(3)
@@ -203,7 +240,8 @@ def main():
     writer.stopping = True; pauses = sorted(r["pause_s"] for r in results if r["pause_s"])
     say("all", cuts=len(results), lost_confirmed_writes=sum(r["lost"] or 0 for r in results), cuts_with_loss=sum(bool(r["lost"]) for r in results), connections_kept=sum(r["connection_kept"] for r in results),
         failed=sum("failed" in r for r in results), pause_s_median=round(statistics.median(pauses), 2) if pauses else None, pause_s_worst=pauses[-1] if pauses else None,
-        control_restarts=sum("control_restart_pause_s" in r for r in results), their_pauses_s=[r["control_restart_pause_s"] for r in results if "control_restart_pause_s" in r])
-    sys.exit(any(r["lost"] != 0 or "failed" in r for r in results) or len(results) < count)
+        control_restarts=sum("control_restart_pause_s" in r for r in results), their_pauses_s=[r["control_restart_pause_s"] for r in results if "control_restart_pause_s" in r], **frozen_early())
+    if last := machine(): end(last["id"])
+    sys.exit(any(r["lost"] != 0 or r.get("wrong") or "failed" in r for r in results) or len(results) < count)
 
 if __name__ == "__main__": main()

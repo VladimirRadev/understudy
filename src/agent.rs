@@ -12,8 +12,8 @@ use anyhow::{Context, Result, bail};
 use tokio::net::UdpSocket;
 use tokio::time::{interval, sleep, timeout};
 use virtax::{
-    Client, Conflict, Device, DiskId, Error, Health, HostTarget, Machine, MachineHandle, MachineId, Member, Missing,
-    NodeName, Overcommit, Phase, Point, PointId, PointState, Target, Worker,
+    Client, Conflict, Device, DiskId, Doing, Egress, Error, Health, HostTarget, Machine, MachineHandle, MachineId,
+    Member, Missing, NodeName, Overcommit, Phase, Point, PointId, PointState, Shape, Target, Worker,
 };
 
 use crate::flows;
@@ -28,9 +28,16 @@ const REPLACED: &str = "replaced";
 const EPOCH: &str = "understudy.epoch";
 const AT: &str = "understudy.at";
 const BOOT: &str = "understudy.boot";
-// Labels of a machine that took another one's place, beside `AT` and `BOOT`: that machine, and the point it goes on from.
+// Labels of a machine that took another one's place, beside `AT` and `BOOT`: that machine, the first one of all that took
+// one another's place, which is on their points too, and that its hold was closed before it said anything.
 const FROM: &str = "understudy.from";
-const POINT: &str = "understudy.point";
+const FIRST: &str = "understudy.first";
+const HELD: &str = "understudy.held";
+/// A takeover is taking the nets of this machine away.
+const TAKEN: &str = "understudy.taken";
+/// The boot disk of the machine that these labels are about, wherever there is one of them, but for `REPLACED`. A machine that
+/// somebody makes from a point gets the point's labels from virtax, but a disk of its own (see `without_inherited`).
+const DISK: &str = "understudy.disk";
 
 const PORT: u16 = 7415;
 const BEAT: Duration = Duration::from_millis(200);
@@ -48,7 +55,10 @@ const GATHER: [Duration; 3] = [Duration::from_millis(250), Duration::from_millis
 const STUCK: Duration = Duration::from_secs(30);
 /// What was wrong each time that happened (docs/correctness.md, "Two failures in a row").
 const STANDS_STILL: &str =
-    "after a power cut virtax 0.1.18 may not bring a worker up to date: start virtax-control again";
+    "after a power cut virtax 0.1.18 did not always bring a worker up to date: start virtax-control again";
+
+#[cfg(test)]
+mod tests;
 
 pub struct Settings {
     pub worker: NodeName,
@@ -63,6 +73,14 @@ pub struct Settings {
     pub late: Duration,
 }
 
+/// The control node has answered every look `since` then, the `last` one after it `took` so long.
+#[derive(Clone, Copy)]
+struct Answered {
+    since: Instant,
+    last: Instant,
+    took: Duration,
+}
+
 struct Agent {
     client: Client,
     settings: Settings,
@@ -72,8 +90,7 @@ struct Agent {
     busy: Mutex<HashSet<MachineId>>,
     /// Where the agents of the other workers are, and when each was last heard.
     others: Mutex<HashMap<NodeName, (SocketAddr, Instant)>>,
-    /// Since when the control node has answered without a break, and when it last did.
-    answered: Mutex<Option<(Instant, Instant)>>,
+    answered: Mutex<Option<Answered>>,
     /// Whether points of this worker's machines become safe.
     well: AtomicBool,
     /// Since when this worker has not ended a machine it should have.
@@ -96,6 +113,10 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
     loop {
         let began = Instant::now();
         let looked = timeout(ANSWER, agent.look()).await.context("no answer in time").flatten();
+        if looked.is_ok() && began.elapsed() > agent.settings.patience {
+            let took = began.elapsed();
+            eprintln!("the control node took {took:.1?} to answer; a server that dies now is noticed that much later");
+        }
         if let Err(error) = &looked {
             eprintln!("the control node: {error:#}");
         }
@@ -122,7 +143,7 @@ impl Agent {
         loop {
             tokio::select! {
                 _ = beat.tick() => {
-                    let answered = lock(&self.answered).is_some_and(|(_, last)| last.elapsed() < self.settings.patience);
+                    let answered = lock(&self.answered).is_some_and(|noted| noted.last.elapsed() < self.settings.patience);
                     if answered && self.well.load(Ordering::Relaxed) {
                         let all: Vec<SocketAddr> = lock(&self.others).values().map(|(at, _)| *at).collect();
                         for at in all {
@@ -141,20 +162,27 @@ impl Agent {
         }
     }
 
-    /// Notes whether the control node answered a look that `began` then.
+    /// Notes whether the control node answered the look that `began` then. After a look without an answer, or a pause of this
+    /// agent itself, it begins to listen anew: it may not have heard the others either.
     fn note(&self, answered: bool, began: Instant) {
+        let now = Instant::now();
         let mut noted = lock(&self.answered);
-        *noted = answered.then(|| (noted.map_or(began, |(since, _)| since), Instant::now()));
+        let before = noted.filter(|noted| began - noted.last < self.settings.patience);
+        let since = before.map_or(now, |before| before.since);
+        *noted = answered.then(|| Answered { since, last: now, took: now - began });
     }
 
-    /// Whether the agent of `worker` has been silent for longer than it may, all of which time this one was connected.
-    fn silent(&self, worker: &NodeName) -> bool {
+    /// Whether the agent of `worker` had been silent for too long when this look `began`. The time that the look before had
+    /// to wait for its answer does not count, because this agent may have been the one without a connection.
+    fn silent(&self, worker: &NodeName, began: Instant) -> bool {
         let patience = self.settings.patience;
-        lock(&self.answered).is_some_and(|(since, _)| since.elapsed() > patience)
-            && lock(&self.others).get(worker).is_some_and(|(_, last)| last.elapsed() > patience)
+        let Some(Answered { since, last, took }) = *lock(&self.answered) else { return false };
+        let connected = began - last < patience && began - since > patience;
+        connected && lock(&self.others).get(worker).is_some_and(|(_, heard)| began - *heard > patience + took)
     }
 
     async fn look(self: &Arc<Self>) -> Result<()> {
+        let began = Instant::now();
         for worker in self.workers().await? {
             if worker.name != self.settings.worker {
                 let at = SocketAddr::new(worker.at.parse()?, PORT);
@@ -162,7 +190,7 @@ impl Agent {
             }
         }
         let mut guarded = false;
-        let protected = self.client.machines().list().label(LABEL, "on").await?;
+        let protected = self.labelled("on").await?;
         for machine in protected.clone() {
             if lock(&self.busy).contains(&machine.id) {
                 guarded = true;
@@ -170,18 +198,36 @@ impl Agent {
             }
             let runs = (machine.phase, machine.wanted) == (Phase::Running, Phase::Running);
             let fenced = nets(&machine).is_empty();
-            if !fenced && matches!(machine.wanted, Phase::Stopped | Phase::Hibernated) {
-                // Somebody stopped it on purpose. What it is when it runs again has nothing to do with its last point.
-                self.drop_points(&machine).await?;
+            let others = || protected.iter().any(|other| other.id != machine.id && are_one(other, &machine));
+            if !fenced && can_never_start(&machine) && others() {
+                self.tend(machine, |agent, machine| async move { agent.fence(&machine).await.map(drop) });
+            } else if !fenced && matches!(machine.wanted, Phase::Stopped | Phase::Hibernated) {
+                // Somebody stopped it on purpose. What it is when it runs again has nothing to do with its last point. But one that has
+                // not run since it was made starts from its point then, and that is the one before's.
+                if machine.wanted == Phase::Hibernated || machine.from.is_none() {
+                    self.drop_points(&machine).await?;
+                }
             } else if machine.on.as_ref() == Some(&self.settings.worker) && !fenced && runs {
                 guarded = true;
                 let closed = taps(&machine).iter().all(|tap| hold::is_closed(tap));
                 let restarted = !closed && self.restarted(&machine).await?;
+                // Somebody began to take its nets away and has not gone on. Nobody asked for a machine with some of them.
+                let halved = machine.labels.contains_key(TAKEN)
+                    && self.newest_safe(&machine).await?.is_some_and(|p| p.shape.nets().count() > nets(&machine).len());
+                // The agent that made it may have ended before it was done. Without its callers it must not be heard.
+                let done = !machine.labels.contains_key(FROM)
+                    || self.newest_safe(&machine).await?.is_some_and(|point| point.of == machine.id);
                 self.tend(machine, move |agent, machine| async move {
-                    if restarted { agent.take_over(machine).await } else { agent.guard(machine, None).await }
+                    if restarted || halved {
+                        agent.take_over(machine).await
+                    } else if done {
+                        agent.guard(machine, None).await
+                    } else {
+                        agent.succeed(machine, Instant::now(), true).await
+                    }
                 });
-            } else if fenced && machine.wanted == Phase::Stopped
-                || machine.on.as_ref().is_some_and(|on| self.silent(on))
+            } else if fenced && (machine.wanted == Phase::Stopped || machine.labels.contains_key(TAKEN))
+                || machine.on.as_ref().is_some_and(|on| self.silent(on, began))
             {
                 self.tend(machine, |agent, machine| async move { agent.take_over(machine).await });
             }
@@ -190,30 +236,31 @@ impl Agent {
             self.well.store(true, Ordering::Relaxed);
         }
         for machine in self.client.machines().list().on(self.settings.worker.clone()).await? {
+            let machine = without_inherited(machine);
             // Nobody asks for its protection any more.
             let asks = machine.labels.get(LABEL).is_some_and(|label| label == "on" || label == REPLACED);
             let taps = taps(&machine);
-            if !asks && !lock(&self.busy).contains(&machine.id) && taps.iter().any(|tap| hold::is_closed(tap)) {
+            let free = !asks && !nets(&machine).is_empty() && !lock(&self.busy).contains(&machine.id);
+            if free && taps.iter().any(|tap| hold::is_closed(tap)) {
                 self.drop_points(&machine).await?;
                 taps.iter().try_for_each(|tap| hold::open(tap))?;
             }
         }
         let mut ending = false;
-        for machine in self.client.machines().list().label(LABEL, REPLACED).await? {
+        for machine in self.labelled(REPLACED).await? {
             ending |= machine.on.as_ref() == Some(&self.settings.worker) && machine.phase != Phase::Stopped;
-            let handle = self.client.machine(machine.id);
+            let handle = self.client.machine(machine.id.clone());
             if machine.wanted != Phase::Stopped {
                 handle.stop().force().await?;
             } else if machine.phase == Phase::Stopped {
                 // Its worker is back and has ended it. Its disks stay: what it wrote after its last point is on them alone.
-                // A point of it that is left is some machine's last resort or nobody's.
-                for point in self.client.points().list().of(handle.id().clone()).await? {
-                    let needed = protected
-                        .iter()
-                        .any(|machine| machine.labels.get(POINT).is_some_and(|of| of == point.id.as_ref()));
-                    if point.labels.contains_key(EPOCH) && !needed {
-                        self.remove_point(point.id).await?;
-                    }
+                // So do its points: the machine that went on from one of them removes them all when it needs them no more.
+                // And so does it as long as something public leads to it, because virtax would forget that with it.
+                let last = protected.iter().find(|last| are_one(last, &machine) && !nets(last).is_empty());
+                match last {
+                    Some(last) => drop(self.lead_to(std::slice::from_ref(&machine.id), last).await?),
+                    None if self.is_public(&machine.id).await? => continue,
+                    None => {}
                 }
                 match handle.remove().await {
                     Ok(_) | Err(Error::Conflict(Conflict::WrongPhase { .. }) | Error::Missing(_)) => {}
@@ -230,7 +277,7 @@ impl Agent {
         Ok(())
     }
 
-    /// Looks after `machine` in a task of its own, one at a time.
+    /// Looks after `machine` in a task of its own, one at a time. A takeover may have begun with it in the meantime.
     fn tend<F: Future<Output = Result<()>> + Send>(
         self: &Arc<Self>,
         machine: Machine,
@@ -238,7 +285,9 @@ impl Agent {
     ) {
         let agent = Arc::clone(self);
         let id = machine.id.clone();
-        lock(&self.busy).insert(id.clone());
+        if !lock(&self.busy).insert(id.clone()) {
+            return;
+        }
         tokio::spawn(async move {
             if let Err(error) = work(Arc::clone(&agent), machine).await {
                 eprintln!("{id}: {error:#}");
@@ -246,6 +295,12 @@ impl Agent {
             }
             lock(&agent.busy).remove(&id);
         });
+    }
+
+    /// The machines whose label `LABEL` says `what`.
+    async fn labelled(&self, what: &str) -> Result<Vec<Machine>> {
+        let machines = self.client.machines().list().label(LABEL, what).await?;
+        Ok(machines.into_iter().map(without_inherited).collect())
     }
 
     async fn workers(&self) -> Result<Vec<Worker>> {
@@ -318,7 +373,8 @@ impl Agent {
             let asked = Instant::now();
             // Labels given to a point replace the machine's, so they are all given.
             let asking = handle.capture().labels(machine.labels.clone()).label(EPOCH, epoch.to_string());
-            let point = asking.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot).await?;
+            let asking = asking.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot);
+            let point = asking.label(DISK, boot_disk(&machine.shape)).await?;
             let taken = asked.elapsed();
             let safe = match timeout(SAFE, self.client.point(point.id.clone()).ready()).await {
                 Ok(safe) => safe?,
@@ -334,16 +390,33 @@ impl Agent {
             }
             let ready = asked.elapsed();
             // First the point, then the machine. A machine that has its nets now had them when the point became ready, so
-            // a takeover, which begins by taking the nets away, finds this point.
-            let now = handle.get().await?;
-            if now.on.as_ref() != Some(&self.settings.worker) || self::nets(&now).is_empty() {
-                bail!("another machine or another worker has its place; it is not heard after epoch {}", epoch - 1);
-            }
-            if self::nets(&now) != nets {
-                // A net that came later was not held until now. Its machine is guarded anew, with all its nets.
-                self.drop_points(&now).await?;
-                bail!("its nets are others now");
-            }
+            // a takeover, which begins by taking the nets away, finds this point. So nobody needs the points of the machines
+            // before it any more, nor its own with other nets, and nobody may go on from them, also no agent that is late.
+            // They go before anything is let out, and then it looks once more: one could have been used until then
+            // (src/model.rs).
+            let now = loop {
+                let now = without_inherited(handle.get().await?);
+                if now.on.as_ref() != Some(&self.settings.worker) || self::nets(&now).is_empty() {
+                    bail!("another machine or another worker has its place; it is not heard after epoch {}", epoch - 1);
+                }
+                if self::nets(&now) != nets {
+                    // A net that came later was not held until now. Its machine is guarded anew, with all its nets. When one
+                    // is gone, that may be the first half of a takeover's fence, and the takeover needs the points.
+                    if self::nets(&now).iter().any(|net| !nets.contains(net)) {
+                        self.drop_points(&now).await?;
+                    }
+                    bail!("its nets are others now");
+                }
+                let mine = |point: &Point| point.of == machine.id && nets_of(&point.shape) == nets;
+                let (own, earlier): (Vec<_>, Vec<_>) = points.into_iter().partition(mine);
+                points = own;
+                if earlier.is_empty() {
+                    break now;
+                }
+                for old in earlier {
+                    self.remove_point(old.id).await?;
+                }
+            };
             if !self.settings.late.is_zero() {
                 println!("{}: epoch {epoch} confirmed, let out in {:?}", machine.id, self.settings.late);
                 sleep(self.settings.late).await;
@@ -372,13 +445,21 @@ impl Agent {
     /// which lost its power and has started the machine from its disks, or an earlier takeover was cut short.
     async fn take_over(&self, old: Machine) -> Result<()> {
         let began = Instant::now();
-        let protected = self.client.machines().list().label(LABEL, "on").await?;
-        let new = protected
-            .into_iter()
-            .find(|machine| machine.labels.get(FROM).is_some_and(|from| *from == old.id.to_string()));
-        let new = match new {
-            Some(new) if new.on.as_ref() != Some(&self.settings.worker) => return Ok(()),
-            Some(new) => new,
+        let protected = self.labelled("on").await?;
+        let chain = || protected.iter().filter(|other| other.id != old.id && are_one(other, &old));
+        // The one that has the address came after all the others.
+        let new = match chain().find(|other| !nets(other).is_empty()) {
+            Some(last) if last.on.as_ref() != Some(&self.settings.worker) => return Ok(()),
+            // This server has lost its power since it made that one, which is not what it was. `look` takes it back.
+            Some(last) if self.restarted(last).await? => return Ok(()),
+            Some(last) => last.clone(),
+            // One that came after `old` is fenced too, so it is that one that somebody goes on from.
+            None if chain().any(|other| {
+                label(&other.labels, FROM) == Some(old.id.as_ref()) || first_of(&old) == old.id.as_ref()
+            }) =>
+            {
+                return Ok(());
+            }
             None => {
                 let mut copies = Vec::new();
                 match self.replace(&old, &mut copies).await {
@@ -392,7 +473,69 @@ impl Agent {
                 }
             }
         };
-        self.succeed(&old, new, began).await
+        // It is somebody's already when an earlier takeover got this far.
+        let mine = lock(&self.busy).insert(new.id.clone());
+        let id = new.id.clone();
+        let done = self.succeed(new, began, mine).await;
+        if mine {
+            lock(&self.busy).remove(&id);
+        }
+        done
+    }
+
+    /// The machines whose place `machine` took, one after the other, and those that took it in vain. Every one that is there
+    /// while `machine` has its net came before it, because they have the same address.
+    async fn before(&self, machine: &Machine) -> Result<Vec<Machine>> {
+        let mut all = self.labelled("on").await?;
+        all.extend(self.labelled(REPLACED).await?);
+        all.retain(|other| other.id != machine.id && are_one(other, machine));
+        Ok(all)
+    }
+
+    /// Waits until it is certain that `new` can never start. Fails when another machine has its place.
+    async fn is_stranded(&self, new: &Machine) -> Result<()> {
+        loop {
+            let now = self.client.machine(new.id.clone()).get().await?;
+            if nets(&now).is_empty() {
+                bail!("another machine has its place already");
+            }
+            if can_never_start(&now) {
+                return Ok(());
+            }
+            sleep(LOOK).await;
+        }
+    }
+
+    /// The fence: takes the nets of `machine` away. From here on nothing it sends is ever let out (see `guard`), and its
+    /// addresses are free. Answers the machine as it is then.
+    async fn fence(&self, machine: &Machine) -> Result<Machine> {
+        let handle = self.client.machine(machine.id.clone());
+        let mut plugged = nets(machine);
+        if !plugged.is_empty() {
+            // If this agent ends in the middle, the next one to look finishes it, and gives the new machine all nets. Without the
+            // mark nobody would: somebody may have taken a net away on purpose.
+            let mut update = handle.update();
+            for (key, value) in &without_inherited(handle.get().await?).labels {
+                update = update.label(key, value);
+            }
+            update.label(TAKEN, "yes").label(DISK, boot_disk(&machine.shape)).await?;
+        }
+        let fenced = loop {
+            for net in plugged {
+                match handle.unplug(&net).await {
+                    Ok(_) | Err(Error::Missing(Missing::NoSuchDevice { .. })) => {}
+                    Err(error) => return Err(error).context("its net is not unplugged"),
+                }
+            }
+            let now = without_inherited(handle.get().await?);
+            plugged = nets(&now);
+            if plugged.is_empty() {
+                break now;
+            }
+            sleep(Duration::from_millis(5)).await;
+        };
+        handle.stop().force().await?;
+        Ok(fenced)
     }
 
     /// Makes the machine that carries on in the place of `old`. `copies` are the disks made for it on the way.
@@ -404,20 +547,9 @@ impl Agent {
         println!("{}: taken over from epoch {}", old.id, epoch_of(&point));
         // Copied before the fence, so that as little as possible is left to do while its public ports lead nowhere.
         let mut disks = self.copy_disks(old, &point, copies).await?;
-        // The fence. From here on nothing the old machine sends is ever let out (see `guard`), and its addresses are free.
-        let handle = self.client.machine(old.id.clone());
-        for net in nets(old) {
-            match handle.unplug(&net).await {
-                Ok(_) | Err(Error::Missing(Missing::NoSuchDevice { .. })) => {}
-                Err(error) => return Err(error).context("its net is not unplugged"),
-            }
-        }
-        while !nets(&handle.get().await?).is_empty() {
-            sleep(Duration::from_millis(5)).await;
-        }
-        handle.stop().force().await?;
+        let fenced = self.fence(old).await?;
         // Read after the fence, so that every point an epoch was let out for is there to be found.
-        let newest = self.newest_safe(old).await?.context("its safe point is gone")?;
+        let newest = self.newest_safe(&fenced).await?.context("its safe point is gone")?;
         if newest.id != point.id {
             for disk in copies.drain(..) {
                 self.client.disk(disk).remove().await?;
@@ -432,7 +564,17 @@ impl Agent {
                 Err(Error::Exhausted(_)) if began.elapsed() < Duration::from_secs(10) => {
                     sleep(Duration::from_millis(100)).await;
                 }
-                made => return made.context("no machine is made in its place"),
+                made => {
+                    let new = made.context("no machine is made in its place")?;
+                    println!(
+                        "{}: made in the place of {}, from epoch {} of {}",
+                        new.id,
+                        old.id,
+                        epoch_of(&point),
+                        point.of
+                    );
+                    return Ok(new);
+                }
             }
         }
     }
@@ -458,14 +600,16 @@ impl Agent {
         let disk = |name: &str| disks.get(name).cloned().unwrap_or_else(|| DiskId::from(String::new()));
         let mut making = self.client.machines().create_from_point(point.id.clone(), disk("boot"));
         making = making.name(&old.name).on(self.settings.worker.clone());
-        for (key, value) in &old.labels {
+        for (key, value) in old.labels.iter().filter(|(key, _)| ![HELD, TAKEN].contains(&key.as_str())) {
             making = making.label(key, value);
         }
-        making = making.label(FROM, old.id.to_string()).label(POINT, point.id.to_string());
+        making = making.label(FROM, old.id.to_string()).label(FIRST, first_of(old));
         making = making.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot);
+        making = making.label(DISK, disk("boot").to_string());
         for device in &point.shape.devices {
             making = match device {
-                Device::Net(net) => making.net(net.clone()),
+                // It keeps the address for itself, but what it says to the outside goes nowhere until its hold is closed.
+                Device::Net(net) => making.net(net.clone().egress(Egress::Nothing)),
                 Device::Block(block) if block.is_boot() => making,
                 Device::Block(block) => {
                     let mut block = block.clone();
@@ -477,36 +621,70 @@ impl Agent {
         making.await
     }
 
-    /// Gives `new` the place of `old`: its hold before its first packet, then what is public, and its callers.
-    async fn succeed(&self, old: &Machine, new: Machine, began: Instant) -> Result<()> {
-        // It is somebody's already when an earlier takeover got this far.
-        let mine = lock(&self.busy).insert(new.id.clone());
-        let done = self.succeed_as(old, &new, began, mine).await;
-        let guarded = match done {
-            Ok(held) if mine => self.guard(new.clone(), held).await,
-            done => done.map(|_| ()),
+    /// Gives `new` the place of those before it: its hold before its first packet, then what is public, and its callers.
+    /// Only one task may close and open its hold, which is this one if it is `mine`.
+    async fn succeed(&self, new: Machine, began: Instant, mine: bool) -> Result<()> {
+        let done = tokio::select! {
+            done = self.succeed_as(&new, began, mine) => done,
+            stranded = self.is_stranded(&new) => match stranded {
+                Ok(()) => self.fence(&new).await.and_then(|_| bail!("the point it was made from is gone, so it makes way")),
+                Err(error) => Err(error),
+            },
         };
-        if mine {
-            lock(&self.busy).remove(&new.id);
+        match done {
+            Ok(held) if mine => self.guard(new, held).await,
+            done => done.map(|_| ()),
         }
-        guarded
     }
 
-    async fn succeed_as(&self, old: &Machine, new: &Machine, began: Instant, mine: bool) -> Result<Option<Vec<Hold>>> {
+    async fn succeed_as(&self, new: &Machine, began: Instant, mine: bool) -> Result<Option<Vec<Hold>>> {
+        let handle = self.client.machine(new.id.clone());
         let mut held = None;
-        if mine && self.settings.no_hold.is_none() {
-            let holds = Self::close_early(&taps(new)).await?;
-            let early = passed(&holds)?.sent.packets;
-            println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
-            held = (early == 0).then_some(holds);
-            if held.is_none() {
+        if mine {
+            let mut early = 0;
+            // An agent that ended has closed it already, and all it said since is held.
+            let was_held = new.labels.contains_key(HELD) && taps(new).iter().all(|tap| hold::is_closed(tap));
+            if self.settings.no_hold.is_none() {
+                let holds = Self::close_early(&taps(new)).await?;
+                if !was_held {
+                    early = passed(&holds)?.sent.packets;
+                }
+                println!("{}: its hold is closed after {} ms and {early} packets", new.id, began.elapsed().as_millis());
+                held = (early == 0).then_some(holds);
+            }
+            if early > 0 {
+                // Not before it runs: a machine that has not started stops when its point is gone.
+                timeout(Duration::from_secs(60), handle.until(Phase::Running)).await.context("it does not run")??;
                 self.drop_points(new).await?;
+            } else if !was_held {
+                // It has said nothing yet, and says nothing before it has a point. So it may be taken back.
+                let mut update = handle.update();
+                for (key, value) in &new.labels {
+                    update = update.label(key, value);
+                }
+                update.label(HELD, "yes").await?;
             }
         }
-        let ports = self.lead_to(old, new).await?;
-        self.client.machine(old.id.clone()).update().label(LABEL, REPLACED).await?;
-        let handle = self.client.machine(new.id.clone());
+        // First the others, then this one: if it has its net now, none of them came after it.
+        let before = self.before(new).await?;
+        if nets(&handle.get().await?).is_empty() {
+            bail!("another machine has its place already");
+        }
+        let olds: Vec<MachineId> = before.iter().map(|old| old.id.clone()).collect();
+        let ports = self.lead_to(&olds, new).await?;
+        if nets(&handle.get().await?).is_empty() {
+            // It was taken over meanwhile. If something public was led here too late, `look` leads it on.
+            bail!("another machine has its place already");
+        }
         timeout(Duration::from_secs(60), handle.until(Phase::Running)).await.context("it does not run")??;
+        // Not before it runs. One that can never start has replaced nobody.
+        for old in before.iter().filter(|old| label(&old.labels, LABEL) == Some("on")) {
+            let update = self.client.machine(old.id.clone()).update();
+            match update.label(LABEL, REPLACED).label(FIRST, first_of(old)).await {
+                Ok(_) | Err(Error::Missing(_)) => {}
+                Err(error) => return Err(error).context("a replaced machine is not marked"),
+            }
+        }
         if !ports.is_empty() {
             // The machine runs a moment before its init answers. Until the first point of `guard` all it says is held.
             let mut callers = self.carry_callers(&handle, new, &ports).await;
@@ -518,7 +696,7 @@ impl Agent {
                 Ok(n) => println!(
                     "{}: in the place of {} after {} ms; {n} callers",
                     new.id,
-                    old.id,
+                    label(&new.labels, FROM).unwrap_or("another"),
                     began.elapsed().as_millis()
                 ),
                 Err(error) => {
@@ -526,7 +704,25 @@ impl Agent {
                 }
             }
         }
+        if mine {
+            self.let_send(new).await?;
+        }
         Ok(held)
+    }
+
+    /// Gives each net of `new` back what it may send to the outside, as the points of those before it have it. That comes last:
+    /// the server of the one before may still let out what it had confirmed, and must not send that under its own address.
+    async fn let_send(&self, new: &Machine) -> Result<()> {
+        let handle = self.client.machine(new.id.clone());
+        let mut points = self.points_of(new).await?;
+        points.sort_by_key(epoch_of);
+        for net in nets(&handle.get().await?) {
+            let had = points.iter().rev().find_map(|point| point.shape.nets().find(|had| had.name == net));
+            if let Some(had) = had {
+                handle.egress(&net, had.egress.clone()).await?;
+            }
+        }
+        Ok(())
     }
 
     /// Closes the holds of a machine that starts here, as soon as its taps are there.
@@ -541,12 +737,12 @@ impl Agent {
         taps.iter().map(|tap| Hold::close(tap)).collect()
     }
 
-    /// Leads what is public of `old` to `new`. Answers the ports of the machine that public ports lead to.
-    async fn lead_to(&self, old: &Machine, new: &Machine) -> Result<Vec<u16>> {
+    /// Leads what is public of `olds` to `new`. Answers the ports of the machine that public ports lead to.
+    async fn lead_to(&self, olds: &[MachineId], new: &Machine) -> Result<Vec<u16>> {
         let mut ports = Vec::new();
         for port in self.client.ports().list().await? {
             let Some(to) = port.to else { continue };
-            if to.machine == old.id {
+            if olds.contains(&to.machine) {
                 self.client.port(port.id).point(Some(Target::new(new.id.clone(), to.net, to.port))).await?;
             } else if to.machine != new.id {
                 continue;
@@ -554,7 +750,7 @@ impl Agent {
             ports.push(to.port);
         }
         for host in self.client.hosts().list().await? {
-            if let Some(to) = host.to.filter(|to| to.machine == old.id) {
+            if let Some(to) = host.to.filter(|to| olds.contains(&to.machine)) {
                 self.client.host(host.id).point(HostTarget::new(new.id.clone(), to.port)).await?;
             }
         }
@@ -599,44 +795,61 @@ impl Agent {
         Ok(taken_by.get(BOOT) != Some(&self.boot))
     }
 
-    /// The points taken of `machine` here, and the ones of the machine whose place it took.
+    /// Whether a public port or a host leads to `machine`.
+    async fn is_public(&self, machine: &MachineId) -> Result<bool> {
+        let ports = self.client.ports().list().await?;
+        let hosts = self.client.hosts().list().await?;
+        Ok(ports.iter().any(|port| port.to.as_ref().is_some_and(|to| to.machine == *machine))
+            || hosts.iter().any(|host| host.to.as_ref().is_some_and(|to| to.machine == *machine)))
+    }
+
+    /// The points taken of `machine`, and those of all machines before it.
     async fn points_of(&self, machine: &Machine) -> Result<Vec<Point>> {
-        let mut points = self.client.points().list().of(machine.id.clone()).await?;
-        if let Some(from) = machine.labels.get(FROM) {
-            points.extend(self.client.points().list().of(MachineId::from(from.clone())).await?);
+        let first = first_of(machine);
+        let mut points = self.client.points().list().label(FIRST, first).await?;
+        for of in [machine.id.as_ref(), first, label(&machine.labels, FROM).unwrap_or(first)] {
+            points.extend(self.client.points().list().of(MachineId::from(of.to_owned())).await?);
         }
-        // After two failures in a row it goes on from a point of the machine before that one.
-        if let Some(from) = machine.labels.get(POINT)
-            && points.iter().all(|point| point.id.as_ref() != from)
-        {
-            points.extend(self.client.point(PointId::from(from.clone())).get().await.ok());
-        }
-        points.retain(|point| point.labels.contains_key(EPOCH));
+        points.sort_by(|one, other| one.id.as_ref().cmp(other.id.as_ref()));
+        points.dedup_by(|one, other| one.id == other.id);
+        // One that somebody took of a fork has the labels of the point that this was made from.
+        points.retain(|point| point.labels.contains_key(EPOCH) && !is_inherited(&point.labels, &point.shape));
         Ok(points)
     }
 
     /// The newest point `machine` may be taken back to: nothing it said after that point was let out. That is so for the
-    /// points taken on the worker it is on. Until it has one there, it is so for the point it was made from, on the worker
-    /// it was made on.
+    /// points taken on the worker it is on. Until it has one there, it has said nothing, if its hold was closed in time, on
+    /// the worker it was made on. Then every point that is left of the machines before it will do, because none of them
+    /// has let anything out since (src/model.rs). The more nets, the better: a point can be taken when a fence has taken away
+    /// the first of two, and nothing was let out after that as long as there is one with both.
     async fn newest_safe(&self, machine: &Machine) -> Result<Option<Point>> {
         let mut points = self.points_of(machine).await?;
         points.retain(|point| is_safe(point) && point.shape.nets().count() > 0);
-        points.sort_by_key(|point| std::cmp::Reverse(epoch_of(point)));
+        points.sort_by_key(|point| std::cmp::Reverse((point.shape.nets().count(), epoch_of(point))));
         // Fenced by a takeover that was cut short, and ended by its worker since: it is on none, but it was on the last one.
-        let last = points.iter().find_map(|point| label(&point.labels, AT)).map(str::to_owned);
+        let own = points.iter().filter(|point| point.of == machine.id);
+        let last =
+            own.clone().find_map(|point| label(&point.labels, AT)).or(label(&machine.labels, AT)).map(str::to_owned);
         let on = machine.on.as_ref().map(NodeName::to_string).or(last);
         let on = on.as_deref();
-        let own = points.iter().find(|point| point.of == machine.id && label(&point.labels, AT) == on);
-        if let Some(own) = own {
-            return Ok(Some(own.clone()));
-        }
-        let made_here = label(&machine.labels, AT) == on;
-        Ok(points.into_iter().find(|point| made_here && label(&machine.labels, POINT) == Some(point.id.as_ref())))
+        // If its server has lost its power since and is back, its memory is gone, with whatever it may have said.
+        let is_back = on == Some(self.settings.worker.as_ref()) && label(&machine.labels, BOOT) != Some(&self.boot);
+        let silent = label(&machine.labels, AT) == on && (machine.labels.contains_key(HELD) || is_back);
+        let is_good = |point: &Point| if point.of == machine.id { label(&point.labels, AT) == on } else { silent };
+        Ok(points.iter().find(|point| is_good(point)).cloned())
     }
 
-    /// Removes every point `machine` could be taken back to.
+    /// Removes every point `machine` could be taken back to, if it is still the last one: one that came after it needs them.
     async fn drop_points(&self, machine: &Machine) -> Result<()> {
-        for point in self.points_of(machine).await? {
+        let points = self.points_of(machine).await?;
+        if nets(&self.client.machine(machine.id.clone()).get().await?).is_empty() {
+            bail!("another machine has its place already");
+        }
+        if !points.is_empty() && points.iter().all(|point| point.of != machine.id) {
+            // Its takeover was not done, so its nets may still be shut, and only these points say what it may send.
+            self.let_send(machine).await?;
+        }
+        for point in points {
             self.remove_point(point.id).await?;
         }
         Ok(())
@@ -651,7 +864,11 @@ impl Agent {
 }
 
 fn nets(machine: &Machine) -> Vec<String> {
-    machine.shape.nets().map(|net| net.name.clone()).collect()
+    nets_of(&machine.shape)
+}
+
+fn nets_of(shape: &Shape) -> Vec<String> {
+    shape.nets().map(|net| net.name.clone()).collect()
 }
 
 fn taps(machine: &Machine) -> Vec<String> {
@@ -660,6 +877,43 @@ fn taps(machine: &Machine) -> Vec<String> {
 
 fn label<'a>(labels: &'a std::collections::BTreeMap<String, String>, key: &str) -> Option<&'a str> {
     labels.get(key).map(String::as_str)
+}
+
+fn boot_disk(shape: &Shape) -> &str {
+    shape.blocks().find(|block| block.is_boot()).map_or("", |block| block.disk.as_ref())
+}
+
+/// Whether these labels are about another machine than the one of this shape.
+fn is_inherited(labels: &std::collections::BTreeMap<String, String>, shape: &Shape) -> bool {
+    label(labels, DISK).is_some_and(|disk| disk != boot_disk(shape))
+}
+
+/// `machine` without the labels that are about another one. Somebody made it from a point of that one, and it is a machine of its
+/// own. Every machine whose labels this agent goes by comes through here.
+fn without_inherited(mut machine: Machine) -> Machine {
+    if is_inherited(&machine.labels, &machine.shape) {
+        machine.labels.retain(|key, _| !key.starts_with("understudy."));
+    }
+    machine
+}
+
+/// The first machine of those that took one another's place, `machine` among them.
+fn first_of(machine: &Machine) -> &str {
+    label(&machine.labels, FIRST).unwrap_or(machine.id.as_ref())
+}
+
+/// Whether one of two machines took the other's place, at once or after others. An older agent did not name the first one.
+fn are_one(one: &Machine, other: &Machine) -> bool {
+    let after = |one: &Machine, other: &Machine| label(&one.labels, FROM) == Some(other.id.as_ref());
+    first_of(one) == first_of(other) || after(one, other) || after(other, one)
+}
+
+/// Whether the point that `machine` was made from was gone before it started. An agent was late then, and another machine had
+/// got further. virtax wants it stopped, but it keeps the address, and as long as it does nobody can go on.
+fn can_never_start(machine: &Machine) -> bool {
+    let called_off = machine.called_off.as_ref().is_some_and(|off| off.doing == Doing::Start);
+    let is_off = (machine.phase, machine.wanted) == (Phase::Stopped, Phase::Stopped);
+    machine.labels.contains_key(FROM) && called_off && is_off
 }
 
 fn is_safe(point: &Point) -> bool {

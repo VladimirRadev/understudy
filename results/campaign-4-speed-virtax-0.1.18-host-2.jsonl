@@ -1,0 +1,11 @@
+{"at": 1798191078.6, "what": "one client, unprotected", "writes": 16666, "p50_ms": 0.7, "p99_ms": 1.54}
+{"at": 1798191088.6, "what": "100 clients with 1 writes on their way each, unprotected", "writes_per_s": 3116}
+{"at": 1798191101.7, "what": "100 clients with 50 writes on their way each, unprotected", "writes_per_s": 80145}
+{"at": 1798191114.7, "what": "1 clients with 1000 writes on their way each, unprotected", "writes_per_s": 351624}
+{"at": 1798191130.7, "what": "chat, unprotected", "writes": 100, "p50_ms": 1.48, "p99_ms": 2.58}
+{"at": 1798191149.2, "what": "one client, protected, 0.1.18-host-2", "writes": 31, "p50_ms": 387.64, "p99_ms": 460.14}
+{"at": 1798191159.8, "what": "100 clients with 1 writes on their way each, protected, 0.1.18-host-2", "writes_per_s": 27}
+{"at": 1798191174.7, "what": "100 clients with 50 writes on their way each, protected, 0.1.18-host-2", "writes_per_s": 1250}
+{"at": 1798191188.7, "what": "1 clients with 1000 writes on their way each, protected, 0.1.18-host-2", "writes_per_s": 1949}
+{"at": 1798191206.0, "what": "chat, protected, 0.1.18-host-2", "writes": 100, "p50_ms": 725.11, "p99_ms": 1368.37}
+{"at": 1798191218.4, "what": "packets sent again, 0.1.18-host-2", "by_the_clients": 1, "by_the_machine": 0}

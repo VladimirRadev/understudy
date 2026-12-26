@@ -1,0 +1,1327 @@
+{"scene": "nohold", "commit": "5452708451b0b19dccea141362341afb4c0e5024", "run": "51896122095", "processor": "Intel(R) Xeon(R) 6975P-C", "cluster": {"build": "8c7846ee18fee6db", "differing": [], "rules": 10}, "zero": 1798259286.209, "clocks_ahead_s": {"w0": 0.0028, "w1": 0.0016}, "public_port": 3384}
+{"t": -21.717, "server": "w1", "taps_took_in": [], "waiting_in_holds": 0}
+{"t": -21.496, "server": "w0", "taps_took_in": [8], "waiting_in_holds": 0}
+{"t": -21.481, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 2 safe in 294ms, asked for in 6ms, ready after 293ms"}
+{"t": -21.432, "machines": [{"id": "mch_3e2fa5f8b1a7c250ad99", "on": "worker-0", "phase": "running", "has_its_net": true, "held": false}]}
+{"t": -21.353, "server": "w0", "taps_took_in": [9], "waiting_in_holds": 0}
+{"t": -20.813, "server": "w0", "taps_took_in": [10], "waiting_in_holds": 0}
+{"t": -20.406, "server": "w0", "taps_took_in": [11], "waiting_in_holds": 0}
+{"t": -20.295, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 3 safe in 178ms, asked for in 7ms, ready after 176ms"}
+{"t": -19.844, "server": "w0", "taps_took_in": [12], "waiting_in_holds": 0}
+{"t": -19.403, "server": "w0", "taps_took_in": [13], "waiting_in_holds": 0}
+{"t": -19.024, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 4 safe in 260ms, asked for in 5ms, ready after 258ms"}
+{"t": -18.823, "server": "w0", "taps_took_in": [14], "waiting_in_holds": 0}
+{"t": -18.29, "server": "w0", "taps_took_in": [17], "waiting_in_holds": 0}
+{"t": -18.26, "answer": 1}
+{"t": -18.252, "answer": 3}
+{"t": -18.24, "answer": 6}
+{"t": -18.231, "answer": 9}
+{"t": -18.221, "answer": 14}
+{"t": -18.213, "answer": 16}
+{"t": -18.202, "answer": 21}
+{"t": -18.19, "answer": 26}
+{"t": -18.182, "answer": 31}
+{"t": -18.171, "answer": 37}
+{"t": -18.16, "answer": 46}
+{"t": -18.149, "answer": 54}
+{"t": -18.143, "server": "w0", "taps_took_in": [78], "waiting_in_holds": 0}
+{"t": -18.141, "answer": 59}
+{"t": -18.129, "answer": 63}
+{"t": -18.12, "answer": 68}
+{"t": -18.113, "answer": 71}
+{"t": -18.107, "answer": 72}
+{"t": -18.09, "answer": 74}
+{"t": -18.081, "answer": 78}
+{"t": -18.071, "answer": 80}
+{"t": -18.059, "answer": 89}
+{"t": -18.049, "answer": 95}
+{"t": -18.039, "answer": 104}
+{"t": -18.03, "answer": 114}
+{"t": -18.019, "answer": 125}
+{"t": -18.01, "answer": 135}
+{"t": -18.002, "answer": 138}
+{"t": -17.997, "server": "w0", "taps_took_in": [157], "waiting_in_holds": 0}
+{"t": -17.996, "answer": 139}
+{"t": -17.98, "answer": 141}
+{"t": -17.971, "answer": 142}
+{"t": -17.959, "answer": 148}
+{"t": -17.949, "answer": 155}
+{"t": -17.944, "answer": 160}
+{"t": -17.856, "server": "w0", "taps_took_in": [178], "waiting_in_holds": 0}
+{"t": -17.803, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 5 safe in 210ms, asked for in 5ms, ready after 209ms"}
+{"t": -17.699, "server": "w0", "taps_took_in": [179], "waiting_in_holds": 0}
+{"t": -17.492, "answer": 162}
+{"t": -17.479, "answer": 170}
+{"t": -17.469, "answer": 178}
+{"t": -17.46, "answer": 185}
+{"t": -17.45, "answer": 193}
+{"t": -17.44, "answer": 201}
+{"t": -17.429, "answer": 211}
+{"t": -17.419, "answer": 220}
+{"t": -17.415, "server": "w0", "taps_took_in": [245], "waiting_in_holds": 0}
+{"t": -17.41, "answer": 223}
+{"t": -17.4, "answer": 229}
+{"t": -17.392, "answer": 235}
+{"t": -17.381, "answer": 238}
+{"t": -17.369, "answer": 246}
+{"t": -17.359, "answer": 256}
+{"t": -17.349, "answer": 265}
+{"t": -17.339, "answer": 275}
+{"t": -17.329, "answer": 285}
+{"t": -17.319, "answer": 296}
+{"t": -17.309, "answer": 304}
+{"t": -17.302, "answer": 309}
+{"t": -17.29, "answer": 317}
+{"t": -17.28, "server": "w0", "taps_took_in": [350], "waiting_in_holds": 0}
+{"t": -17.28, "answer": 324}
+{"t": -17.269, "answer": 332}
+{"t": -17.259, "answer": 336}
+{"t": -17.25, "answer": 341}
+{"t": -17.241, "answer": 344}
+{"t": -17.229, "answer": 350}
+{"t": -17.222, "answer": 356}
+{"t": -17.209, "answer": 362}
+{"t": -17.204, "answer": 364}
+{"t": -17.191, "answer": 369}
+{"t": -17.179, "answer": 377}
+{"t": -17.169, "answer": 385}
+{"t": -17.16, "answer": 394}
+{"t": -17.149, "answer": 403}
+{"t": -17.14, "answer": 413}
+{"t": -17.138, "server": "w0", "taps_took_in": [437], "waiting_in_holds": 0}
+{"t": -17.131, "answer": 417}
+{"t": -17.124, "answer": 418}
+{"t": -17.114, "answer": 420}
+{"t": -17.101, "answer": 424}
+{"t": -17.089, "answer": 429}
+{"t": -17.08, "answer": 437}
+{"t": -17.07, "answer": 447}
+{"t": -17.059, "answer": 458}
+{"t": -17.049, "answer": 473}
+{"t": -17.04, "answer": 483}
+{"t": -17.029, "answer": 495}
+{"t": -17.019, "answer": 509}
+{"t": -17.009, "answer": 518}
+{"t": -16.999, "answer": 529}
+{"t": -16.994, "answer": 533}
+{"t": -16.993, "server": "w0", "taps_took_in": [554], "waiting_in_holds": 0}
+{"t": -16.98, "answer": 537}
+{"t": -16.971, "answer": 541}
+{"t": -16.959, "answer": 545}
+{"t": -16.95, "answer": 548}
+{"t": -16.939, "answer": 553}
+{"t": -16.933, "answer": 557}
+{"t": -16.919, "answer": 566}
+{"t": -16.91, "answer": 577}
+{"t": -16.899, "answer": 586}
+{"t": -16.89, "answer": 595}
+{"t": -16.879, "answer": 607}
+{"t": -16.869, "answer": 619}
+{"t": -16.86, "answer": 626}
+{"t": -16.857, "server": "w0", "taps_took_in": [658], "waiting_in_holds": 0}
+{"t": -16.849, "answer": 637}
+{"t": -16.841, "answer": 643}
+{"t": -16.829, "answer": 648}
+{"t": -16.819, "answer": 655}
+{"t": -16.809, "answer": 664}
+{"t": -16.799, "answer": 677}
+{"t": -16.789, "answer": 690}
+{"t": -16.78, "answer": 694}
+{"t": -16.769, "answer": 696}
+{"t": -16.76, "answer": 704}
+{"t": -16.75, "answer": 709}
+{"t": -16.74, "answer": 716}
+{"t": -16.729, "answer": 723}
+{"t": -16.723, "server": "w0", "taps_took_in": [753], "waiting_in_holds": 0}
+{"t": -16.72, "answer": 730}
+{"t": -16.71, "answer": 738}
+{"t": -16.7, "answer": 739}
+{"t": -16.691, "answer": 741}
+{"t": -16.595, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 6 safe in 195ms, asked for in 8ms, ready after 194ms"}
+{"t": -16.588, "server": "w0", "taps_took_in": [761], "waiting_in_holds": 0}
+{"t": -16.452, "server": "w0", "taps_took_in": [762], "waiting_in_holds": 0}
+{"t": -16.233, "answer": 742}
+{"t": -16.222, "answer": 743}
+{"t": -16.209, "answer": 747}
+{"t": -16.199, "answer": 758}
+{"t": -16.191, "answer": 767}
+{"t": -16.181, "server": "w0", "taps_took_in": [800], "waiting_in_holds": 0}
+{"t": -16.18, "answer": 774}
+{"t": -16.169, "answer": 783}
+{"t": -16.16, "answer": 790}
+{"t": -16.151, "answer": 794}
+{"t": -16.141, "answer": 799}
+{"t": -16.13, "answer": 805}
+{"t": -16.119, "answer": 813}
+{"t": -16.11, "answer": 820}
+{"t": -16.1, "answer": 830}
+{"t": -16.089, "answer": 841}
+{"t": -16.079, "answer": 850}
+{"t": -16.071, "answer": 857}
+{"t": -16.061, "answer": 860}
+{"t": -16.05, "answer": 864}
+{"t": -16.039, "server": "w0", "taps_took_in": [893], "waiting_in_holds": 0}
+{"t": -16.039, "answer": 870}
+{"t": -16.031, "answer": 872}
+{"t": -16.019, "answer": 875}
+{"t": -16.009, "answer": 878}
+{"t": -16.0, "answer": 880}
+{"t": -15.991, "answer": 883}
+{"t": -15.979, "answer": 888}
+{"t": -15.969, "answer": 895}
+{"t": -15.959, "answer": 901}
+{"t": -15.95, "answer": 907}
+{"t": -15.939, "answer": 916}
+{"t": -15.929, "answer": 925}
+{"t": -15.92, "answer": 928}
+{"t": -15.91, "answer": 936}
+{"t": -15.903, "server": "w0", "taps_took_in": [966], "waiting_in_holds": 0}
+{"t": -15.902, "answer": 940}
+{"t": -15.889, "answer": 947}
+{"t": -15.879, "answer": 954}
+{"t": -15.869, "answer": 958}
+{"t": -15.859, "answer": 966}
+{"t": -15.849, "answer": 974}
+{"t": -15.839, "answer": 985}
+{"t": -15.829, "answer": 994}
+{"t": -15.819, "answer": 1001}
+{"t": -15.813, "answer": 1005}
+{"t": -15.799, "answer": 1010}
+{"t": -15.789, "answer": 1016}
+{"t": -15.779, "answer": 1024}
+{"t": -15.77, "answer": 1034}
+{"t": -15.766, "server": "w0", "taps_took_in": [1060], "waiting_in_holds": 0}
+{"t": -15.76, "answer": 1038}
+{"t": -15.749, "answer": 1042}
+{"t": -15.739, "answer": 1044}
+{"t": -15.731, "answer": 1048}
+{"t": -15.72, "answer": 1052}
+{"t": -15.709, "answer": 1058}
+{"t": -15.699, "answer": 1065}
+{"t": -15.689, "answer": 1073}
+{"t": -15.679, "answer": 1088}
+{"t": -15.67, "answer": 1100}
+{"t": -15.659, "answer": 1110}
+{"t": -15.649, "answer": 1121}
+{"t": -15.639, "answer": 1134}
+{"t": -15.631, "server": "w0", "taps_took_in": [1173], "waiting_in_holds": 0}
+{"t": -15.629, "answer": 1145}
+{"t": -15.619, "answer": 1154}
+{"t": -15.61, "answer": 1162}
+{"t": -15.599, "answer": 1167}
+{"t": -15.59, "answer": 1174}
+{"t": -15.579, "answer": 1179}
+{"t": -15.571, "answer": 1183}
+{"t": -15.569, "answer": 1184}
+{"t": -15.55, "answer": 1192}
+{"t": -15.54, "answer": 1200}
+{"t": -15.529, "answer": 1211}
+{"t": -15.522, "answer": 1216}
+{"t": -15.496, "server": "w0", "taps_took_in": [1238], "waiting_in_holds": 0}
+{"t": -15.383, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 7 safe in 197ms, asked for in 7ms, ready after 195ms"}
+{"t": -15.338, "server": "w0", "taps_took_in": [1239], "waiting_in_holds": 0}
+{"t": -15.206, "server": "w0", "taps_took_in": [1241], "waiting_in_holds": 0}
+{"t": -15.07, "server": "w0", "taps_took_in": [1243], "waiting_in_holds": 0}
+{"t": -15.068, "answer": 1217}
+{"t": -15.029, "answer": 1220}
+{"t": -15.02, "answer": 1226}
+{"t": -15.01, "answer": 1231}
+{"t": -15.0, "answer": 1236}
+{"t": -14.989, "answer": 1243}
+{"t": -14.979, "answer": 1253}
+{"t": -14.97, "answer": 1261}
+{"t": -14.961, "answer": 1268}
+{"t": -14.949, "answer": 1277}
+{"t": -14.941, "answer": 1284}
+{"t": -14.937, "server": "w0", "taps_took_in": [1321], "waiting_in_holds": 0}
+{"t": -14.929, "answer": 1292}
+{"t": -14.923, "answer": 1297}
+{"t": -14.911, "answer": 1302}
+{"t": -14.899, "answer": 1306}
+{"t": -14.89, "answer": 1313}
+{"t": -14.881, "answer": 1319}
+{"t": -14.874, "answer": 1320}
+{"t": -14.863, "answer": 1321}
+{"t": -14.849, "answer": 1325}
+{"t": -14.839, "answer": 1329}
+{"t": -14.832, "answer": 1333}
+{"t": -14.82, "answer": 1341}
+{"t": -14.809, "answer": 1350}
+{"t": -14.804, "answer": 1352}
+{"t": -14.798, "server": "w0", "taps_took_in": [1381], "waiting_in_holds": 0}
+{"t": -14.793, "answer": 1353}
+{"t": -14.785, "answer": 1355}
+{"t": -14.77, "answer": 1361}
+{"t": -14.759, "answer": 1367}
+{"t": -14.758, "answer": 1368}
+{"t": -14.741, "answer": 1372}
+{"t": -14.735, "answer": 1373}
+{"t": -14.719, "answer": 1377}
+{"t": -14.709, "answer": 1381}
+{"t": -14.699, "answer": 1387}
+{"t": -14.691, "answer": 1391}
+{"t": -14.679, "answer": 1396}
+{"t": -14.67, "answer": 1399}
+{"t": -14.66, "answer": 1404}
+{"t": -14.654, "server": "w0", "taps_took_in": [1437], "waiting_in_holds": 0}
+{"t": -14.65, "answer": 1408}
+{"t": -14.642, "answer": 1411}
+{"t": -14.632, "answer": 1415}
+{"t": -14.62, "answer": 1419}
+{"t": -14.609, "answer": 1424}
+{"t": -14.599, "answer": 1428}
+{"t": -14.59, "answer": 1431}
+{"t": -14.581, "answer": 1435}
+{"t": -14.569, "answer": 1437}
+{"t": -14.562, "answer": 1442}
+{"t": -14.549, "answer": 1445}
+{"t": -14.54, "answer": 1449}
+{"t": -14.531, "answer": 1455}
+{"t": -14.52, "answer": 1460}
+{"t": -14.515, "server": "w0", "taps_took_in": [1492], "waiting_in_holds": 0}
+{"t": -14.51, "answer": 1465}
+{"t": -14.502, "answer": 1468}
+{"t": -14.49, "answer": 1470}
+{"t": -14.479, "answer": 1476}
+{"t": -14.47, "answer": 1481}
+{"t": -14.459, "answer": 1485}
+{"t": -14.45, "answer": 1489}
+{"t": -14.439, "answer": 1494}
+{"t": -14.43, "answer": 1500}
+{"t": -14.421, "answer": 1505}
+{"t": -14.41, "answer": 1509}
+{"t": -14.4, "answer": 1512}
+{"t": -14.39, "answer": 1517}
+{"t": -14.383, "server": "w0", "taps_took_in": [1550], "waiting_in_holds": 0}
+{"t": -14.38, "answer": 1522}
+{"t": -14.373, "answer": 1525}
+{"t": -14.364, "answer": 1527}
+{"t": -14.35, "answer": 1529}
+{"t": -14.339, "answer": 1532}
+{"t": -14.335, "answer": 1534}
+{"t": -14.319, "answer": 1535}
+{"t": -14.31, "answer": 1537}
+{"t": -14.3, "answer": 1541}
+{"t": -14.29, "answer": 1546}
+{"t": -14.279, "answer": 1548}
+{"t": -14.269, "answer": 1552}
+{"t": -14.259, "answer": 1555}
+{"t": -14.253, "answer": 1557}
+{"t": -14.242, "server": "w0", "taps_took_in": [1586], "waiting_in_holds": 0}
+{"t": -14.242, "answer": 1559}
+{"t": -14.109, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 8 safe in 259ms, asked for in 5ms, ready after 258ms"}
+{"t": -13.95, "server": "w0", "taps_took_in": [1587], "waiting_in_holds": 0}
+{"t": -13.697, "answer": 1560}
+{"t": -13.687, "server": "w0", "taps_took_in": [1589], "waiting_in_holds": 0}
+{"t": -13.645, "answer": 1561}
+{"t": -13.63, "answer": 1563}
+{"t": -13.621, "answer": 1565}
+{"t": -13.611, "answer": 1567}
+{"t": -13.601, "answer": 1569}
+{"t": -13.589, "answer": 1572}
+{"t": -13.581, "answer": 1577}
+{"t": -13.57, "answer": 1581}
+{"t": -13.561, "answer": 1586}
+{"t": -13.549, "answer": 1593}
+{"t": -13.542, "server": "w0", "taps_took_in": [1628], "waiting_in_holds": 0}
+{"t": -13.539, "answer": 1598}
+{"t": -13.529, "answer": 1599}
+{"t": -13.511, "answer": 1600}
+{"t": -13.499, "answer": 1603}
+{"t": -13.481, "answer": 1606}
+{"t": -13.47, "answer": 1609}
+{"t": -13.459, "answer": 1614}
+{"t": -13.449, "answer": 1619}
+{"t": -13.443, "answer": 1621}
+{"t": -13.43, "answer": 1625}
+{"t": -13.421, "answer": 1626}
+{"t": -13.414, "answer": 1628}
+{"t": -13.41, "server": "w0", "taps_took_in": [1660], "waiting_in_holds": 0}
+{"t": -13.401, "answer": 1630}
+{"t": -13.391, "answer": 1632}
+{"t": -13.379, "answer": 1636}
+{"t": -13.369, "answer": 1638}
+{"t": -13.36, "answer": 1641}
+{"t": -13.35, "answer": 1645}
+{"t": -13.339, "answer": 1648}
+{"t": -13.331, "answer": 1655}
+{"t": -13.322, "answer": 1659}
+{"t": -13.31, "answer": 1662}
+{"t": -13.3, "answer": 1669}
+{"t": -13.29, "answer": 1674}
+{"t": -13.28, "answer": 1677}
+{"t": -13.269, "answer": 1682}
+{"t": -13.265, "server": "w0", "taps_took_in": [1717], "waiting_in_holds": 0}
+{"t": -13.259, "answer": 1686}
+{"t": -13.255, "answer": 1689}
+{"t": -13.241, "answer": 1694}
+{"t": -13.23, "answer": 1698}
+{"t": -13.223, "answer": 1701}
+{"t": -13.21, "answer": 1704}
+{"t": -13.2, "answer": 1707}
+{"t": -13.189, "answer": 1712}
+{"t": -13.181, "answer": 1716}
+{"t": -13.169, "answer": 1723}
+{"t": -13.16, "answer": 1727}
+{"t": -13.149, "answer": 1731}
+{"t": -13.14, "answer": 1736}
+{"t": -13.13, "server": "w0", "taps_took_in": [1768], "waiting_in_holds": 0}
+{"t": -13.129, "answer": 1738}
+{"t": -13.113, "answer": 1739}
+{"t": -13.1, "answer": 1742}
+{"t": -13.09, "answer": 1745}
+{"t": -13.081, "answer": 1747}
+{"t": -13.059, "answer": 1749}
+{"t": -13.05, "answer": 1753}
+{"t": -13.029, "answer": 1758}
+{"t": -13.02, "answer": 1761}
+{"t": -13.012, "answer": 1764}
+{"t": -13.0, "answer": 1769}
+{"t": -12.99, "server": "w0", "taps_took_in": [1800], "waiting_in_holds": 0}
+{"t": -12.982, "answer": 1770}
+{"t": -12.969, "answer": 1773}
+{"t": -12.964, "answer": 1775}
+{"t": -12.846, "server": "w0", "taps_took_in": [1805], "waiting_in_holds": 0}
+{"t": -12.806, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 9 safe in 290ms, asked for in 10ms, ready after 280ms"}
+{"t": -12.686, "server": "w0", "taps_took_in": [1806], "waiting_in_holds": 0}
+{"t": -12.302, "answer": 1776}
+{"t": -12.288, "server": "w0", "taps_took_in": [1808], "waiting_in_holds": 0}
+{"t": -12.263, "answer": 1777}
+{"t": -12.248, "answer": 1778}
+{"t": -12.236, "answer": 1779}
+{"t": -12.226, "answer": 1780}
+{"t": -12.218, "answer": 1781}
+{"t": -12.202, "answer": 1785}
+{"t": -12.189, "answer": 1789}
+{"t": -12.18, "answer": 1796}
+{"t": -12.17, "answer": 1802}
+{"t": -12.16, "answer": 1807}
+{"t": -12.151, "server": "w0", "taps_took_in": [1846], "waiting_in_holds": 0}
+{"t": -12.149, "answer": 1812}
+{"t": -12.142, "answer": 1815}
+{"t": -12.132, "answer": 1818}
+{"t": -12.12, "answer": 1824}
+{"t": -12.11, "answer": 1828}
+{"t": -12.103, "answer": 1830}
+{"t": -12.092, "answer": 1833}
+{"t": -12.079, "answer": 1836}
+{"t": -12.069, "answer": 1840}
+{"t": -12.059, "answer": 1844}
+{"t": -12.05, "answer": 1849}
+{"t": -12.039, "answer": 1854}
+{"t": -12.035, "answer": 1857}
+{"t": -12.028, "answer": 1858}
+{"t": -12.017, "server": "w0", "taps_took_in": [1894], "waiting_in_holds": 0}
+{"t": -12.01, "answer": 1861}
+{"t": -12.001, "answer": 1864}
+{"t": -11.951, "answer": 1866}
+{"t": -11.943, "answer": 1870}
+{"t": -11.93, "answer": 1876}
+{"t": -11.92, "answer": 1880}
+{"t": -11.909, "answer": 1889}
+{"t": -11.9, "answer": 1896}
+{"t": -11.891, "answer": 1902}
+{"t": -11.88, "server": "w0", "taps_took_in": [1944], "waiting_in_holds": 0}
+{"t": -11.879, "answer": 1906}
+{"t": -11.872, "answer": 1909}
+{"t": -11.86, "answer": 1915}
+{"t": -11.849, "answer": 1921}
+{"t": -11.839, "answer": 1931}
+{"t": -11.83, "answer": 1939}
+{"t": -11.82, "answer": 1943}
+{"t": -11.811, "answer": 1949}
+{"t": -11.799, "answer": 1955}
+{"t": -11.79, "answer": 1962}
+{"t": -11.783, "answer": 1964}
+{"t": -11.769, "answer": 1967}
+{"t": -11.761, "answer": 1970}
+{"t": -11.742, "server": "w0", "taps_took_in": [2005], "waiting_in_holds": 0}
+{"t": -11.642, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 10 safe in 155ms, asked for in 6ms, ready after 153ms"}
+{"t": -11.446, "server": "w0", "taps_took_in": [2006], "waiting_in_holds": 0}
+{"t": -11.354, "answer": 1971}
+{"t": -11.342, "answer": 1975}
+{"t": -11.33, "answer": 1983}
+{"t": -11.319, "answer": 1988}
+{"t": -11.311, "answer": 1992}
+{"t": -11.31, "server": "w0", "taps_took_in": [2031], "waiting_in_holds": 0}
+{"t": -11.301, "answer": 1996}
+{"t": -11.29, "answer": 2002}
+{"t": -11.279, "answer": 2007}
+{"t": -11.27, "answer": 2011}
+{"t": -11.26, "answer": 2014}
+{"t": -11.257, "answer": 2015}
+{"t": -11.24, "answer": 2018}
+{"t": -11.23, "answer": 2025}
+{"t": -11.219, "answer": 2034}
+{"t": -11.209, "answer": 2045}
+{"t": -11.205, "answer": 2050}
+{"t": -11.189, "answer": 2056}
+{"t": -11.18, "answer": 2064}
+{"t": -11.176, "server": "w0", "taps_took_in": [2106], "waiting_in_holds": 0}
+{"t": -11.172, "answer": 2069}
+{"t": -11.159, "answer": 2074}
+{"t": -11.15, "answer": 2079}
+{"t": -11.139, "answer": 2088}
+{"t": -11.13, "answer": 2091}
+{"t": -11.124, "answer": 2093}
+{"t": -11.112, "answer": 2096}
+{"t": -11.099, "answer": 2104}
+{"t": -11.089, "answer": 2112}
+{"t": -11.079, "answer": 2121}
+{"t": -11.069, "answer": 2128}
+{"t": -11.059, "answer": 2136}
+{"t": -11.05, "answer": 2141}
+{"t": -11.04, "server": "w0", "taps_took_in": [2193], "waiting_in_holds": 0}
+{"t": -11.039, "answer": 2148}
+{"t": -11.03, "answer": 2156}
+{"t": -11.021, "answer": 2162}
+{"t": -11.009, "answer": 2168}
+{"t": -10.999, "answer": 2174}
+{"t": -10.992, "answer": 2178}
+{"t": -10.979, "answer": 2185}
+{"t": -10.969, "answer": 2194}
+{"t": -10.961, "answer": 2203}
+{"t": -10.949, "answer": 2213}
+{"t": -10.94, "answer": 2217}
+{"t": -10.929, "answer": 2225}
+{"t": -10.919, "answer": 2233}
+{"t": -10.91, "answer": 2242}
+{"t": -10.903, "server": "w0", "taps_took_in": [2293], "waiting_in_holds": 0}
+{"t": -10.899, "answer": 2253}
+{"t": -10.89, "answer": 2259}
+{"t": -10.88, "answer": 2265}
+{"t": -10.876, "answer": 2267}
+{"t": -10.861, "answer": 2272}
+{"t": -10.849, "answer": 2277}
+{"t": -10.84, "answer": 2283}
+{"t": -10.829, "answer": 2292}
+{"t": -10.819, "answer": 2301}
+{"t": -10.81, "answer": 2310}
+{"t": -10.799, "answer": 2319}
+{"t": -10.789, "answer": 2325}
+{"t": -10.779, "answer": 2335}
+{"t": -10.771, "answer": 2342}
+{"t": -10.765, "server": "w0", "taps_took_in": [2387], "waiting_in_holds": 0}
+{"t": -10.76, "answer": 2347}
+{"t": -10.749, "answer": 2354}
+{"t": -10.739, "answer": 2361}
+{"t": -10.729, "answer": 2363}
+{"t": -10.719, "answer": 2366}
+{"t": -10.712, "answer": 2370}
+{"t": -10.702, "answer": 2373}
+{"t": -10.691, "answer": 2378}
+{"t": -10.679, "answer": 2387}
+{"t": -10.67, "answer": 2394}
+{"t": -10.659, "answer": 2404}
+{"t": -10.65, "answer": 2418}
+{"t": -10.64, "answer": 2431}
+{"t": -10.632, "answer": 2438}
+{"t": -10.626, "server": "w0", "taps_took_in": [2481], "waiting_in_holds": 0}
+{"t": -10.62, "answer": 2441}
+{"t": -10.612, "answer": 2445}
+{"t": -10.59, "answer": 2448}
+{"t": -10.58, "answer": 2451}
+{"t": -10.572, "answer": 2455}
+{"t": -10.56, "answer": 2457}
+{"t": -10.549, "answer": 2465}
+{"t": -10.539, "answer": 2474}
+{"t": -10.531, "answer": 2480}
+{"t": -10.519, "answer": 2490}
+{"t": -10.509, "answer": 2500}
+{"t": -10.499, "answer": 2509}
+{"t": -10.475, "server": "w0", "taps_took_in": [2546], "waiting_in_holds": 0}
+{"t": -10.378, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 11 safe in 258ms, asked for in 7ms, ready after 253ms"}
+{"t": -10.296, "server": "w0", "taps_took_in": [2547], "waiting_in_holds": 0}
+{"t": -10.109, "answer": 2510}
+{"t": -10.07, "answer": 2511}
+{"t": -10.059, "answer": 2516}
+{"t": -10.053, "answer": 2519}
+{"t": -10.046, "answer": 2520}
+{"t": -10.029, "answer": 2524}
+{"t": -10.02, "answer": 2532}
+{"t": -10.016, "server": "w0", "taps_took_in": [2575], "waiting_in_holds": 0}
+{"t": -10.012, "answer": 2535}
+{"t": -10.006, "answer": 2537}
+{"t": -9.989, "answer": 2541}
+{"t": -9.979, "answer": 2543}
+{"t": -9.972, "answer": 2547}
+{"t": -9.961, "answer": 2553}
+{"t": -9.949, "answer": 2558}
+{"t": -9.94, "answer": 2563}
+{"t": -9.93, "answer": 2574}
+{"t": -9.921, "answer": 2582}
+{"t": -9.91, "answer": 2589}
+{"t": -9.9, "answer": 2600}
+{"t": -9.889, "answer": 2610}
+{"t": -9.879, "answer": 2620}
+{"t": -9.869, "server": "w0", "taps_took_in": [2670], "waiting_in_holds": 0}
+{"t": -9.869, "answer": 2630}
+{"t": -9.862, "answer": 2632}
+{"t": -9.84, "answer": 2633}
+{"t": -9.83, "answer": 2638}
+{"t": -9.82, "answer": 2648}
+{"t": -9.809, "answer": 2659}
+{"t": -9.8, "answer": 2665}
+{"t": -9.79, "answer": 2667}
+{"t": -9.779, "answer": 2674}
+{"t": -9.769, "answer": 2680}
+{"t": -9.76, "answer": 2684}
+{"t": -9.749, "answer": 2691}
+{"t": -9.74, "answer": 2699}
+{"t": -9.74, "server": "w0", "taps_took_in": [2740], "waiting_in_holds": 0}
+{"t": -9.732, "answer": 2702}
+{"t": -9.724, "answer": 2705}
+{"t": -9.712, "answer": 2706}
+{"t": -9.702, "answer": 2710}
+{"t": -9.692, "answer": 2716}
+{"t": -9.679, "answer": 2725}
+{"t": -9.669, "answer": 2731}
+{"t": -9.651, "answer": 2734}
+{"t": -9.639, "answer": 2744}
+{"t": -9.629, "answer": 2753}
+{"t": -9.62, "answer": 2761}
+{"t": -9.609, "answer": 2770}
+{"t": -9.605, "server": "w0", "taps_took_in": [2818], "waiting_in_holds": 0}
+{"t": -9.599, "answer": 2776}
+{"t": -9.59, "answer": 2779}
+{"t": -9.579, "answer": 2782}
+{"t": -9.572, "answer": 2783}
+{"t": -9.562, "answer": 2785}
+{"t": -9.55, "answer": 2791}
+{"t": -9.539, "answer": 2800}
+{"t": -9.53, "answer": 2811}
+{"t": -9.519, "answer": 2826}
+{"t": -9.51, "answer": 2839}
+{"t": -9.499, "answer": 2851}
+{"t": -9.489, "answer": 2865}
+{"t": -9.48, "answer": 2873}
+{"t": -9.47, "server": "w0", "taps_took_in": [2930], "waiting_in_holds": 0}
+{"t": -9.469, "answer": 2884}
+{"t": -9.461, "answer": 2889}
+{"t": -9.452, "answer": 2894}
+{"t": -9.44, "answer": 2896}
+{"t": -9.432, "answer": 2898}
+{"t": -9.419, "answer": 2902}
+{"t": -9.409, "answer": 2907}
+{"t": -9.4, "answer": 2914}
+{"t": -9.389, "answer": 2925}
+{"t": -9.38, "answer": 2933}
+{"t": -9.37, "answer": 2941}
+{"t": -9.362, "answer": 2943}
+{"t": -9.357, "answer": 2944}
+{"t": -9.339, "answer": 2948}
+{"t": -9.333, "server": "w0", "taps_took_in": [2997], "waiting_in_holds": 0}
+{"t": -9.329, "answer": 2954}
+{"t": -9.326, "answer": 2957}
+{"t": -9.312, "answer": 2960}
+{"t": -9.3, "answer": 2965}
+{"t": -9.297, "answer": 2967}
+{"t": -9.193, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 12 safe in 179ms, asked for in 6ms, ready after 175ms"}
+{"t": -9.192, "server": "w0", "taps_took_in": [3007], "waiting_in_holds": 0}
+{"t": -9.049, "server": "w0", "taps_took_in": [3008], "waiting_in_holds": 0}
+{"t": -8.929, "answer": 2970}
+{"t": -8.919, "answer": 2979}
+{"t": -8.914, "answer": 2982}
+{"t": -8.914, "server": "w0", "taps_took_in": [3026], "waiting_in_holds": 0}
+{"t": -8.9, "answer": 2986}
+{"t": -8.889, "answer": 2990}
+{"t": -8.879, "answer": 2997}
+{"t": -8.873, "answer": 2999}
+{"t": -8.859, "answer": 3005}
+{"t": -8.85, "answer": 3007}
+{"t": -8.839, "answer": 3016}
+{"t": -8.829, "answer": 3022}
+{"t": -8.819, "answer": 3032}
+{"t": -8.809, "answer": 3042}
+{"t": -8.8, "answer": 3049}
+{"t": -8.79, "answer": 3060}
+{"t": -8.781, "answer": 3067}
+{"t": -8.779, "server": "w0", "taps_took_in": [3116], "waiting_in_holds": 0}
+{"t": -8.77, "answer": 3074}
+{"t": -8.759, "answer": 3080}
+{"t": -8.754, "answer": 3083}
+{"t": -8.739, "answer": 3090}
+{"t": -8.729, "answer": 3099}
+{"t": -8.719, "answer": 3107}
+{"t": -8.711, "answer": 3115}
+{"t": -8.699, "answer": 3126}
+{"t": -8.69, "answer": 3136}
+{"t": -8.679, "answer": 3147}
+{"t": -8.669, "answer": 3155}
+{"t": -8.66, "answer": 3161}
+{"t": -8.65, "answer": 3165}
+{"t": -8.645, "server": "w0", "taps_took_in": [3214], "waiting_in_holds": 0}
+{"t": -8.639, "answer": 3170}
+{"t": -8.629, "answer": 3175}
+{"t": -8.619, "answer": 3181}
+{"t": -8.609, "answer": 3184}
+{"t": -8.6, "answer": 3190}
+{"t": -8.589, "answer": 3199}
+{"t": -8.579, "answer": 3208}
+{"t": -8.569, "answer": 3215}
+{"t": -8.56, "answer": 3225}
+{"t": -8.55, "answer": 3232}
+{"t": -8.539, "answer": 3241}
+{"t": -8.53, "answer": 3248}
+{"t": -8.52, "answer": 3254}
+{"t": -8.51, "server": "w0", "taps_took_in": [3308], "waiting_in_holds": 0}
+{"t": -8.509, "answer": 3260}
+{"t": -8.5, "answer": 3267}
+{"t": -8.492, "answer": 3269}
+{"t": -8.481, "answer": 3273}
+{"t": -8.471, "answer": 3277}
+{"t": -8.462, "answer": 3280}
+{"t": -8.449, "answer": 3284}
+{"t": -8.439, "answer": 3295}
+{"t": -8.43, "answer": 3302}
+{"t": -8.42, "answer": 3308}
+{"t": -8.41, "answer": 3315}
+{"t": -8.399, "answer": 3321}
+{"t": -8.389, "answer": 3335}
+{"t": -8.38, "answer": 3349}
+{"t": -8.377, "server": "w0", "taps_took_in": [3401], "waiting_in_holds": 0}
+{"t": -8.369, "answer": 3358}
+{"t": -8.359, "answer": 3367}
+{"t": -8.349, "answer": 3372}
+{"t": -8.341, "answer": 3377}
+{"t": -8.329, "answer": 3383}
+{"t": -8.319, "answer": 3388}
+{"t": -8.309, "answer": 3394}
+{"t": -8.299, "answer": 3404}
+{"t": -8.291, "answer": 3409}
+{"t": -8.28, "answer": 3415}
+{"t": -8.27, "answer": 3422}
+{"t": -8.26, "answer": 3431}
+{"t": -8.249, "answer": 3439}
+{"t": -8.244, "server": "w0", "taps_took_in": [3489], "waiting_in_holds": 0}
+{"t": -8.239, "answer": 3443}
+{"t": -8.23, "answer": 3450}
+{"t": -8.219, "answer": 3455}
+{"t": -8.211, "answer": 3457}
+{"t": -8.199, "answer": 3460}
+{"t": -8.191, "answer": 3465}
+{"t": -8.179, "answer": 3475}
+{"t": -8.172, "answer": 3478}
+{"t": -8.149, "answer": 3484}
+{"t": -8.139, "answer": 3493}
+{"t": -8.133, "answer": 3498}
+{"t": -8.123, "answer": 3499}
+{"t": -8.11, "answer": 3508}
+{"t": -8.1, "answer": 3517}
+{"t": -8.096, "server": "w0", "taps_took_in": [3567], "waiting_in_holds": 0}
+{"t": -8.089, "answer": 3524}
+{"t": -8.079, "answer": 3527}
+{"t": -8.073, "answer": 3530}
+{"t": -8.059, "answer": 3534}
+{"t": -7.983, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 13 safe in 197ms, asked for in 4ms, ready after 196ms"}
+{"t": -7.954, "server": "w0", "taps_took_in": [3576], "waiting_in_holds": 0}
+{"t": -7.81, "server": "w0", "taps_took_in": [3577], "waiting_in_holds": 0}
+{"t": -7.601, "answer": 3535}
+{"t": -7.589, "answer": 3537}
+{"t": -7.581, "answer": 3543}
+{"t": -7.569, "answer": 3549}
+{"t": -7.559, "answer": 3558}
+{"t": -7.55, "answer": 3569}
+{"t": -7.539, "answer": 3580}
+{"t": -7.53, "answer": 3590}
+{"t": -7.528, "server": "w0", "taps_took_in": [3642], "waiting_in_holds": 0}
+{"t": -7.521, "answer": 3598}
+{"t": -7.509, "answer": 3602}
+{"t": -7.5, "answer": 3604}
+{"t": -7.49, "answer": 3607}
+{"t": -7.481, "answer": 3611}
+{"t": -7.469, "answer": 3617}
+{"t": -7.459, "answer": 3627}
+{"t": -7.449, "answer": 3636}
+{"t": -7.439, "answer": 3648}
+{"t": -7.429, "answer": 3658}
+{"t": -7.419, "answer": 3668}
+{"t": -7.409, "answer": 3678}
+{"t": -7.399, "answer": 3689}
+{"t": -7.39, "answer": 3697}
+{"t": -7.389, "server": "w0", "taps_took_in": [3744], "waiting_in_holds": 0}
+{"t": -7.381, "answer": 3700}
+{"t": -7.371, "answer": 3703}
+{"t": -7.362, "answer": 3705}
+{"t": -7.353, "answer": 3706}
+{"t": -7.339, "answer": 3710}
+{"t": -7.33, "answer": 3716}
+{"t": -7.319, "answer": 3723}
+{"t": -7.31, "answer": 3729}
+{"t": -7.299, "answer": 3739}
+{"t": -7.29, "answer": 3749}
+{"t": -7.279, "answer": 3758}
+{"t": -7.269, "answer": 3764}
+{"t": -7.26, "answer": 3769}
+{"t": -7.249, "answer": 3779}
+{"t": -7.244, "server": "w0", "taps_took_in": [3826], "waiting_in_holds": 0}
+{"t": -7.242, "answer": 3782}
+{"t": -7.229, "answer": 3785}
+{"t": -7.22, "answer": 3789}
+{"t": -7.209, "answer": 3793}
+{"t": -7.2, "answer": 3802}
+{"t": -7.19, "answer": 3813}
+{"t": -7.179, "answer": 3825}
+{"t": -7.169, "answer": 3837}
+{"t": -7.16, "answer": 3846}
+{"t": -7.149, "answer": 3856}
+{"t": -7.139, "answer": 3867}
+{"t": -7.129, "answer": 3876}
+{"t": -7.119, "answer": 3885}
+{"t": -7.11, "answer": 3891}
+{"t": -7.103, "server": "w0", "taps_took_in": [3939], "waiting_in_holds": 0}
+{"t": -7.102, "answer": 3893}
+{"t": -7.09, "answer": 3897}
+{"t": -7.079, "answer": 3900}
+{"t": -7.071, "answer": 3904}
+{"t": -7.06, "answer": 3910}
+{"t": -7.049, "answer": 3918}
+{"t": -7.039, "answer": 3932}
+{"t": -7.029, "answer": 3948}
+{"t": -7.019, "answer": 3963}
+{"t": -7.009, "answer": 3977}
+{"t": -6.999, "answer": 3990}
+{"t": -6.989, "answer": 4002}
+{"t": -6.981, "answer": 4010}
+{"t": -6.971, "answer": 4015}
+{"t": -6.966, "server": "w0", "taps_took_in": [4063], "waiting_in_holds": 0}
+{"t": -6.961, "answer": 4018}
+{"t": -6.956, "answer": 4019}
+{"t": -6.929, "answer": 4023}
+{"t": -6.92, "answer": 4028}
+{"t": -6.912, "answer": 4030}
+{"t": -6.899, "answer": 4040}
+{"t": -6.889, "answer": 4049}
+{"t": -6.879, "answer": 4055}
+{"t": -6.878, "answer": 4056}
+{"t": -6.826, "server": "w0", "taps_took_in": [4100], "waiting_in_holds": 0}
+{"t": -6.757, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 14 safe in 219ms, asked for in 4ms, ready after 216ms"}
+{"t": -6.67, "server": "w0", "taps_took_in": [4102], "waiting_in_holds": 0}
+{"t": -6.46, "answer": 4060}
+{"t": -6.449, "answer": 4068}
+{"t": -6.439, "answer": 4072}
+{"t": -6.429, "answer": 4081}
+{"t": -6.419, "answer": 4093}
+{"t": -6.41, "answer": 4101}
+{"t": -6.399, "answer": 4112}
+{"t": -6.396, "server": "w0", "taps_took_in": [4169], "waiting_in_holds": 0}
+{"t": -6.39, "answer": 4119}
+{"t": -6.381, "answer": 4125}
+{"t": -6.372, "answer": 4128}
+{"t": -6.359, "answer": 4133}
+{"t": -6.349, "answer": 4142}
+{"t": -6.34, "answer": 4149}
+{"t": -6.331, "answer": 4158}
+{"t": -6.32, "answer": 4169}
+{"t": -6.31, "answer": 4179}
+{"t": -6.3, "answer": 4190}
+{"t": -6.289, "answer": 4201}
+{"t": -6.28, "answer": 4208}
+{"t": -6.269, "answer": 4216}
+{"t": -6.26, "server": "w0", "taps_took_in": [4273], "waiting_in_holds": 0}
+{"t": -6.259, "answer": 4221}
+{"t": -6.25, "answer": 4226}
+{"t": -6.24, "answer": 4230}
+{"t": -6.231, "answer": 4233}
+{"t": -6.223, "answer": 4236}
+{"t": -6.209, "answer": 4242}
+{"t": -6.199, "answer": 4250}
+{"t": -6.189, "answer": 4258}
+{"t": -6.18, "answer": 4266}
+{"t": -6.169, "answer": 4272}
+{"t": -6.159, "answer": 4282}
+{"t": -6.149, "answer": 4293}
+{"t": -6.141, "answer": 4300}
+{"t": -6.131, "answer": 4306}
+{"t": -6.124, "server": "w0", "taps_took_in": [4358], "waiting_in_holds": 0}
+{"t": -6.121, "answer": 4308}
+{"t": -6.112, "answer": 4314}
+{"t": -6.103, "answer": 4316}
+{"t": -6.09, "answer": 4319}
+{"t": -6.079, "answer": 4328}
+{"t": -6.069, "answer": 4337}
+{"t": -6.061, "answer": 4345}
+{"t": -6.049, "answer": 4350}
+{"t": -6.04, "answer": 4357}
+{"t": -6.031, "answer": 4365}
+{"t": -6.019, "answer": 4373}
+{"t": -6.01, "answer": 4382}
+{"t": -5.999, "answer": 4391}
+{"t": -5.99, "answer": 4396}
+{"t": -5.985, "server": "w0", "taps_took_in": [4448], "waiting_in_holds": 0}
+{"t": -5.981, "answer": 4400}
+{"t": -5.973, "answer": 4402}
+{"t": -5.963, "answer": 4404}
+{"t": -5.951, "answer": 4407}
+{"t": -5.943, "answer": 4410}
+{"t": -5.929, "answer": 4416}
+{"t": -5.919, "answer": 4425}
+{"t": -5.909, "answer": 4432}
+{"t": -5.899, "answer": 4440}
+{"t": -5.89, "answer": 4448}
+{"t": -5.879, "answer": 4462}
+{"t": -5.869, "answer": 4477}
+{"t": -5.859, "answer": 4494}
+{"t": -5.849, "answer": 4509}
+{"t": -5.839, "answer": 4522}
+{"t": -5.837, "server": "w0", "taps_took_in": [4580], "waiting_in_holds": 0}
+{"t": -5.83, "answer": 4532}
+{"t": -5.82, "answer": 4538}
+{"t": -5.81, "answer": 4546}
+{"t": -5.799, "answer": 4554}
+{"t": -5.789, "answer": 4563}
+{"t": -5.779, "answer": 4573}
+{"t": -5.769, "answer": 4577}
+{"t": -5.76, "answer": 4587}
+{"t": -5.749, "answer": 4598}
+{"t": -5.744, "answer": 4602}
+{"t": -5.738, "answer": 4603}
+{"t": -5.719, "answer": 4612}
+{"t": -5.709, "answer": 4621}
+{"t": -5.702, "answer": 4624}
+{"t": -5.7, "server": "w0", "taps_took_in": [4678], "waiting_in_holds": 0}
+{"t": -5.691, "answer": 4631}
+{"t": -5.679, "answer": 4636}
+{"t": -5.671, "answer": 4640}
+{"t": -5.666, "answer": 4642}
+{"t": -5.556, "server": "w0", "taps_took_in": [4689], "waiting_in_holds": 0}
+{"t": -5.54, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 15 safe in 210ms, asked for in 5ms, ready after 204ms"}
+{"t": -5.415, "server": "w0", "taps_took_in": [4691], "waiting_in_holds": 0}
+{"t": -5.242, "answer": 4643}
+{"t": -5.219, "answer": 4651}
+{"t": -5.209, "answer": 4660}
+{"t": -5.199, "answer": 4666}
+{"t": -5.189, "answer": 4676}
+{"t": -5.18, "answer": 4682}
+{"t": -5.169, "answer": 4691}
+{"t": -5.159, "answer": 4701}
+{"t": -5.15, "answer": 4709}
+{"t": -5.144, "server": "w0", "taps_took_in": [4765], "waiting_in_holds": 0}
+{"t": -5.14, "answer": 4714}
+{"t": -5.13, "answer": 4719}
+{"t": -5.123, "answer": 4724}
+{"t": -5.11, "answer": 4730}
+{"t": -5.099, "answer": 4741}
+{"t": -5.09, "answer": 4751}
+{"t": -5.08, "answer": 4761}
+{"t": -5.069, "answer": 4769}
+{"t": -5.059, "answer": 4778}
+{"t": -5.05, "answer": 4785}
+{"t": -5.039, "answer": 4793}
+{"t": -5.029, "answer": 4803}
+{"t": -5.019, "answer": 4813}
+{"t": -5.01, "answer": 4818}
+{"t": -5.008, "server": "w0", "taps_took_in": [4877], "waiting_in_holds": 0}
+{"t": -4.999, "answer": 4824}
+{"t": -4.992, "answer": 4829}
+{"t": -4.983, "answer": 4831}
+{"t": -4.971, "answer": 4833}
+{"t": -4.961, "answer": 4837}
+{"t": -4.949, "answer": 4843}
+{"t": -4.94, "answer": 4850}
+{"t": -4.933, "answer": 4853}
+{"t": -4.921, "answer": 4856}
+{"t": -4.909, "answer": 4866}
+{"t": -4.899, "answer": 4873}
+{"t": -4.889, "answer": 4883}
+{"t": -4.879, "answer": 4896}
+{"t": -4.87, "server": "w0", "taps_took_in": [4962], "waiting_in_holds": 0}
+{"t": -4.869, "answer": 4907}
+{"t": -4.861, "answer": 4912}
+{"t": -4.849, "answer": 4918}
+{"t": -4.844, "answer": 4920}
+{"t": -4.83, "answer": 4923}
+{"t": -4.82, "answer": 4927}
+{"t": -4.812, "answer": 4931}
+{"t": -4.799, "answer": 4937}
+{"t": -4.792, "answer": 4942}
+{"t": -4.779, "answer": 4950}
+{"t": -4.77, "answer": 4959}
+{"t": -4.759, "answer": 4967}
+{"t": -4.75, "answer": 4975}
+{"t": -4.739, "answer": 4981}
+{"t": -4.735, "server": "w0", "taps_took_in": [5037], "waiting_in_holds": 0}
+{"t": -4.729, "answer": 4986}
+{"t": -4.72, "answer": 4992}
+{"t": -4.712, "answer": 4995}
+{"t": -4.7, "answer": 5001}
+{"t": -4.691, "answer": 5004}
+{"t": -4.679, "answer": 5008}
+{"t": -4.669, "answer": 5018}
+{"t": -4.659, "answer": 5029}
+{"t": -4.649, "answer": 5041}
+{"t": -4.639, "answer": 5055}
+{"t": -4.629, "answer": 5070}
+{"t": -4.619, "answer": 5085}
+{"t": -4.609, "answer": 5100}
+{"t": -4.6, "answer": 5110}
+{"t": -4.599, "server": "w0", "taps_took_in": [5168], "waiting_in_holds": 0}
+{"t": -4.59, "answer": 5120}
+{"t": -4.58, "answer": 5127}
+{"t": -4.571, "answer": 5129}
+{"t": -4.564, "answer": 5131}
+{"t": -4.55, "answer": 5136}
+{"t": -4.54, "answer": 5139}
+{"t": -4.529, "answer": 5153}
+{"t": -4.519, "answer": 5157}
+{"t": -4.499, "answer": 5165}
+{"t": -4.491, "answer": 5173}
+{"t": -4.479, "answer": 5179}
+{"t": -4.469, "answer": 5188}
+{"t": -4.459, "answer": 5196}
+{"t": -4.452, "server": "w0", "taps_took_in": [5252], "waiting_in_holds": 0}
+{"t": -4.449, "answer": 5202}
+{"t": -4.334, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 16 safe in 196ms, asked for in 4ms, ready after 194ms"}
+{"t": -4.166, "server": "w0", "taps_took_in": [5253], "waiting_in_holds": 0}
+{"t": -4.082, "answer": 5203}
+{"t": -4.072, "answer": 5206}
+{"t": -4.059, "answer": 5213}
+{"t": -4.049, "answer": 5222}
+{"t": -4.039, "answer": 5227}
+{"t": -4.03, "server": "w0", "taps_took_in": [5285], "waiting_in_holds": 0}
+{"t": -4.029, "answer": 5229}
+{"t": -4.02, "answer": 5234}
+{"t": -4.014, "answer": 5240}
+{"t": -4.003, "answer": 5243}
+{"t": -3.99, "answer": 5246}
+{"t": -3.982, "answer": 5249}
+{"t": -3.969, "answer": 5257}
+{"t": -3.96, "answer": 5264}
+{"t": -3.949, "answer": 5273}
+{"t": -3.939, "answer": 5277}
+{"t": -3.929, "answer": 5282}
+{"t": -3.921, "answer": 5287}
+{"t": -3.91, "answer": 5293}
+{"t": -3.899, "answer": 5299}
+{"t": -3.897, "server": "w0", "taps_took_in": [5360], "waiting_in_holds": 0}
+{"t": -3.889, "answer": 5308}
+{"t": -3.879, "answer": 5316}
+{"t": -3.87, "answer": 5323}
+{"t": -3.86, "answer": 5327}
+{"t": -3.85, "answer": 5332}
+{"t": -3.84, "answer": 5339}
+{"t": -3.829, "answer": 5349}
+{"t": -3.819, "answer": 5360}
+{"t": -3.81, "answer": 5370}
+{"t": -3.803, "answer": 5373}
+{"t": -3.789, "answer": 5381}
+{"t": -3.78, "answer": 5389}
+{"t": -3.769, "answer": 5397}
+{"t": -3.764, "server": "w0", "taps_took_in": [5454], "waiting_in_holds": 0}
+{"t": -3.762, "answer": 5401}
+{"t": -3.752, "answer": 5404}
+{"t": -3.74, "answer": 5408}
+{"t": -3.73, "answer": 5413}
+{"t": -3.724, "answer": 5415}
+{"t": -3.711, "answer": 5418}
+{"t": -3.7, "answer": 5424}
+{"t": -3.692, "answer": 5428}
+{"t": -3.679, "answer": 5434}
+{"t": -3.67, "answer": 5439}
+{"t": -3.659, "answer": 5449}
+{"t": -3.649, "answer": 5460}
+{"t": -3.639, "answer": 5470}
+{"t": -3.632, "server": "w0", "taps_took_in": [5536], "waiting_in_holds": 0}
+{"t": -3.629, "answer": 5479}
+{"t": -3.619, "answer": 5489}
+{"t": -3.61, "answer": 5497}
+{"t": -3.6, "answer": 5503}
+{"t": -3.591, "answer": 5507}
+{"t": -3.581, "answer": 5511}
+{"t": -3.57, "answer": 5516}
+{"t": -3.56, "answer": 5524}
+{"t": -3.55, "answer": 5529}
+{"t": -3.539, "answer": 5540}
+{"t": -3.53, "answer": 5546}
+{"t": -3.519, "answer": 5558}
+{"t": -3.509, "answer": 5566}
+{"t": -3.499, "answer": 5575}
+{"t": -3.498, "server": "w0", "taps_took_in": [5633], "waiting_in_holds": 0}
+{"t": -3.489, "answer": 5581}
+{"t": -3.482, "answer": 5586}
+{"t": -3.469, "answer": 5592}
+{"t": -3.461, "answer": 5595}
+{"t": -3.45, "answer": 5597}
+{"t": -3.439, "answer": 5599}
+{"t": -3.429, "answer": 5607}
+{"t": -3.419, "answer": 5621}
+{"t": -3.409, "answer": 5635}
+{"t": -3.399, "answer": 5648}
+{"t": -3.389, "answer": 5661}
+{"t": -3.38, "answer": 5672}
+{"t": -3.369, "answer": 5688}
+{"t": -3.359, "answer": 5702}
+{"t": -3.357, "server": "w0", "taps_took_in": [5761], "waiting_in_holds": 0}
+{"t": -3.349, "answer": 5709}
+{"t": -3.34, "answer": 5715}
+{"t": -3.33, "answer": 5717}
+{"t": -3.321, "answer": 5720}
+{"t": -3.312, "answer": 5722}
+{"t": -3.289, "answer": 5725}
+{"t": -3.279, "answer": 5733}
+{"t": -3.269, "answer": 5740}
+{"t": -3.259, "answer": 5750}
+{"t": -3.249, "answer": 5758}
+{"t": -3.239, "answer": 5762}
+{"t": -3.23, "answer": 5771}
+{"t": -3.223, "answer": 5774}
+{"t": -3.221, "server": "w0", "taps_took_in": [5826], "waiting_in_holds": 0}
+{"t": -3.115, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 17 safe in 206ms, asked for in 13ms, ready after 204ms"}
+{"t": -3.071, "server": "w0", "taps_took_in": [5827], "waiting_in_holds": 0}
+{"t": -2.837, "answer": 5775}
+{"t": -2.819, "answer": 5782}
+{"t": -2.81, "answer": 5788}
+{"t": -2.799, "answer": 5796}
+{"t": -2.795, "server": "w0", "taps_took_in": [5858], "waiting_in_holds": 0}
+{"t": -2.789, "answer": 5803}
+{"t": -2.779, "answer": 5811}
+{"t": -2.769, "answer": 5821}
+{"t": -2.759, "answer": 5831}
+{"t": -2.749, "answer": 5837}
+{"t": -2.739, "answer": 5841}
+{"t": -2.73, "answer": 5848}
+{"t": -2.721, "answer": 5855}
+{"t": -2.71, "answer": 5861}
+{"t": -2.7, "answer": 5867}
+{"t": -2.69, "answer": 5877}
+{"t": -2.679, "answer": 5888}
+{"t": -2.669, "answer": 5900}
+{"t": -2.666, "server": "w0", "taps_took_in": [5960], "waiting_in_holds": 0}
+{"t": -2.661, "answer": 5906}
+{"t": -2.65, "answer": 5913}
+{"t": -2.643, "answer": 5917}
+{"t": -2.631, "answer": 5924}
+{"t": -2.621, "answer": 5928}
+{"t": -2.614, "answer": 5931}
+{"t": -2.599, "answer": 5936}
+{"t": -2.589, "answer": 5941}
+{"t": -2.579, "answer": 5951}
+{"t": -2.569, "answer": 5961}
+{"t": -2.559, "answer": 5972}
+{"t": -2.549, "answer": 5980}
+{"t": -2.54, "answer": 5989}
+{"t": -2.534, "server": "w0", "taps_took_in": [6048], "waiting_in_holds": 0}
+{"t": -2.531, "answer": 5992}
+{"t": -2.52, "answer": 5998}
+{"t": -2.509, "answer": 6002}
+{"t": -2.499, "answer": 6008}
+{"t": -2.489, "answer": 6011}
+{"t": -2.482, "answer": 6013}
+{"t": -2.469, "answer": 6020}
+{"t": -2.459, "answer": 6030}
+{"t": -2.449, "answer": 6042}
+{"t": -2.439, "answer": 6055}
+{"t": -2.43, "answer": 6064}
+{"t": -2.419, "answer": 6072}
+{"t": -2.409, "answer": 6084}
+{"t": -2.4, "answer": 6093}
+{"t": -2.398, "server": "w0", "taps_took_in": [6150], "waiting_in_holds": 0}
+{"t": -2.39, "answer": 6096}
+{"t": -2.38, "answer": 6101}
+{"t": -2.37, "answer": 6107}
+{"t": -2.359, "answer": 6116}
+{"t": -2.352, "answer": 6120}
+{"t": -2.339, "answer": 6124}
+{"t": -2.333, "answer": 6127}
+{"t": -2.32, "answer": 6134}
+{"t": -2.31, "answer": 6139}
+{"t": -2.299, "answer": 6144}
+{"t": -2.289, "answer": 6149}
+{"t": -2.279, "answer": 6160}
+{"t": -2.269, "answer": 6175}
+{"t": -2.26, "server": "w0", "taps_took_in": [6244], "waiting_in_holds": 0}
+{"t": -2.259, "answer": 6182}
+{"t": -2.249, "answer": 6190}
+{"t": -2.239, "answer": 6195}
+{"t": -2.232, "answer": 6202}
+{"t": -2.22, "answer": 6208}
+{"t": -2.209, "answer": 6218}
+{"t": -2.199, "answer": 6228}
+{"t": -2.189, "answer": 6238}
+{"t": -2.18, "answer": 6246}
+{"t": -2.169, "answer": 6257}
+{"t": -2.16, "answer": 6266}
+{"t": -2.149, "answer": 6282}
+{"t": -2.139, "answer": 6294}
+{"t": -2.129, "answer": 6306}
+{"t": -2.12, "server": "w0", "taps_took_in": [6374], "waiting_in_holds": 0}
+{"t": -2.12, "answer": 6316}
+{"t": -2.11, "answer": 6320}
+{"t": -2.099, "answer": 6323}
+{"t": -2.08, "answer": 6324}
+{"t": -2.075, "answer": 6325}
+{"t": -2.059, "answer": 6329}
+{"t": -2.049, "answer": 6337}
+{"t": -2.039, "answer": 6343}
+{"t": -2.029, "answer": 6350}
+{"t": -2.019, "answer": 6359}
+{"t": -2.012, "answer": 6360}
+{"t": -2.0, "answer": 6367}
+{"t": -1.989, "answer": 6373}
+{"t": -1.982, "server": "w0", "taps_took_in": [6441], "waiting_in_holds": 0}
+{"t": -1.979, "answer": 6381}
+{"t": -1.97, "answer": 6386}
+{"t": -1.963, "answer": 6388}
+{"t": -1.953, "answer": 6391}
+{"t": -1.859, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 18 safe in 249ms, asked for in 5ms, ready after 248ms"}
+{"t": -1.839, "server": "w0", "taps_took_in": [6445], "waiting_in_holds": 0}
+{"t": -1.705, "server": "w0", "taps_took_in": [6447], "waiting_in_holds": 0}
+{"t": -1.513, "answer": 6392}
+{"t": -1.5, "answer": 6396}
+{"t": -1.491, "answer": 6401}
+{"t": -1.48, "answer": 6406}
+{"t": -1.474, "answer": 6411}
+{"t": -1.46, "answer": 6419}
+{"t": -1.449, "answer": 6428}
+{"t": -1.44, "answer": 6436}
+{"t": -1.436, "server": "w0", "taps_took_in": [6498], "waiting_in_holds": 0}
+{"t": -1.431, "answer": 6440}
+{"t": -1.42, "answer": 6444}
+{"t": -1.41, "answer": 6447}
+{"t": -1.4, "answer": 6450}
+{"t": -1.39, "answer": 6453}
+{"t": -1.379, "answer": 6458}
+{"t": -1.37, "answer": 6461}
+{"t": -1.359, "answer": 6469}
+{"t": -1.349, "answer": 6479}
+{"t": -1.339, "answer": 6487}
+{"t": -1.329, "answer": 6498}
+{"t": -1.319, "answer": 6509}
+{"t": -1.309, "answer": 6520}
+{"t": -1.299, "answer": 6530}
+{"t": -1.296, "server": "w0", "taps_took_in": [6594], "waiting_in_holds": 0}
+{"t": -1.291, "answer": 6535}
+{"t": -1.281, "answer": 6542}
+{"t": -1.271, "answer": 6546}
+{"t": -1.262, "answer": 6547}
+{"t": -1.253, "answer": 6548}
+{"t": -1.241, "answer": 6550}
+{"t": -1.23, "answer": 6554}
+{"t": -1.219, "answer": 6561}
+{"t": -1.209, "answer": 6568}
+{"t": -1.2, "answer": 6574}
+{"t": -1.189, "answer": 6585}
+{"t": -1.179, "answer": 6594}
+{"t": -1.169, "answer": 6601}
+{"t": -1.159, "answer": 6607}
+{"t": -1.153, "server": "w0", "taps_took_in": [6673], "waiting_in_holds": 0}
+{"t": -1.149, "answer": 6613}
+{"t": -1.139, "answer": 6623}
+{"t": -1.13, "answer": 6632}
+{"t": -1.119, "answer": 6639}
+{"t": -1.109, "answer": 6645}
+{"t": -1.099, "answer": 6652}
+{"t": -1.089, "answer": 6663}
+{"t": -1.079, "answer": 6679}
+{"t": -1.069, "answer": 6691}
+{"t": -1.059, "answer": 6703}
+{"t": -1.05, "answer": 6713}
+{"t": -1.039, "answer": 6725}
+{"t": -1.029, "answer": 6734}
+{"t": -1.021, "server": "w0", "taps_took_in": [6808], "waiting_in_holds": 0}
+{"t": -1.019, "answer": 6745}
+{"t": -1.01, "answer": 6754}
+{"t": -0.999, "answer": 6761}
+{"t": -0.99, "answer": 6766}
+{"t": -0.979, "answer": 6771}
+{"t": -0.971, "answer": 6773}
+{"t": -0.959, "answer": 6780}
+{"t": -0.95, "answer": 6789}
+{"t": -0.939, "answer": 6801}
+{"t": -0.929, "answer": 6807}
+{"t": -0.919, "answer": 6815}
+{"t": -0.909, "answer": 6821}
+{"t": -0.899, "answer": 6827}
+{"t": -0.891, "answer": 6834}
+{"t": -0.888, "server": "w0", "taps_took_in": [6897], "waiting_in_holds": 0}
+{"t": -0.88, "answer": 6840}
+{"t": -0.872, "answer": 6847}
+{"t": -0.86, "answer": 6850}
+{"t": -0.851, "answer": 6855}
+{"t": -0.84, "answer": 6861}
+{"t": -0.837, "answer": 6862}
+{"t": -0.825, "answer": 6864}
+{"t": -0.813, "answer": 6868}
+{"t": -0.8, "answer": 6871}
+{"t": -0.789, "answer": 6880}
+{"t": -0.782, "answer": 6884}
+{"t": -0.753, "server": "w0", "taps_took_in": [6941], "waiting_in_holds": 0}
+{"t": -0.634, "agent": "w0", "says": "mch_3e2fa5f8b1a7c250ad99: epoch 19 safe in 218ms, asked for in 14ms, ready after 217ms"}
+{"t": -0.464, "server": "w0", "taps_took_in": [6943], "waiting_in_holds": 0}
+{"t": -0.381, "answer": 6886}
+{"t": -0.369, "answer": 6897}
+{"t": -0.359, "answer": 6906}
+{"t": -0.349, "answer": 6915}
+{"t": -0.339, "answer": 6923}
+{"t": -0.333, "server": "w0", "taps_took_in": [6991], "waiting_in_holds": 0}
+{"t": -0.33, "answer": 6927}
+{"t": -0.32, "answer": 6932}
+{"t": -0.312, "answer": 6936}
+{"t": -0.302, "answer": 6941}
+{"t": -0.29, "answer": 6945}
+{"t": -0.279, "answer": 6948}
+{"t": -0.269, "answer": 6954}
+{"t": -0.261, "answer": 6960}
+{"t": -0.252, "answer": 6962}
+{"t": -0.239, "answer": 6967}
+{"t": -0.229, "answer": 6974}
+{"t": -0.219, "answer": 6982}
+{"t": -0.21, "answer": 6989}
+{"t": -0.199, "answer": 6995}
+{"t": -0.192, "server": "w0", "taps_took_in": [7063], "waiting_in_holds": 0}
+{"t": -0.19, "answer": 7000}
+{"t": -0.18, "answer": 7005}
+{"t": -0.171, "answer": 7008}
+{"t": -0.16, "answer": 7013}
+{"t": -0.15, "answer": 7016}
+{"t": -0.139, "answer": 7025}
+{"t": -0.129, "answer": 7034}
+{"t": -0.12, "answer": 7043}
+{"t": -0.109, "answer": 7050}
+{"t": -0.1, "answer": 7060}
+{"t": -0.089, "answer": 7070}
+{"t": -0.079, "answer": 7080}
+{"t": -0.069, "answer": 7090}
+{"t": -0.06, "answer": 7096}
+{"t": -0.058, "server": "w0", "taps_took_in": [7161], "waiting_in_holds": 0}
+{"t": -0.051, "answer": 7100}
+{"t": -0.04, "answer": 7105}
+{"t": -0.031, "answer": 7109}
+{"t": -0.02, "answer": 7115}
+{"t": -0.01, "answer": 7120}
+{"t": -0.001, "answer": 7124}
+{"t": 0.0, "event": "power cut", "server": "w0"}
+{"t": 0.009, "answer": 7127}
+{"t": 0.015, "answer": 7129}
+{"t": 0.066, "event": "its power is gone", "server": "w0"}
+{"t": 1.14, "agent": "w1", "says": "mch_3e2fa5f8b1a7c250ad99: taken over from epoch 19"}
+{"t": 1.169, "agent": "w1", "says": "mch_ed34bde4eab534369d62: made in the place of mch_3e2fa5f8b1a7c250ad99, from epoch 19 of mch_3e2fa5f8b1a7c250ad99"}
+{"t": 1.648, "server": "w1", "taps_took_in": [0], "waiting_in_holds": 0}
+{"t": 2.002, "machines": [{"id": "mch_3e2fa5f8b1a7c250ad99", "on": "worker-0", "phase": "running", "has_its_net": false, "held": false}, {"id": "mch_ed34bde4eab534369d62", "on": "worker-1", "phase": "running", "has_its_net": true, "held": true}]}
+{"t": 2.066, "server": "w1", "taps_took_in": [3], "waiting_in_holds": 0}
+{"t": 2.479, "machines": [{"id": "mch_ed34bde4eab534369d62", "on": "worker-1", "phase": "running", "has_its_net": true, "held": true}]}
+{"t": 3.262, "server": "w1", "taps_took_in": [5], "waiting_in_holds": 0}
+{"t": 3.445, "redis_has": 6885}
+{"t": 3.526, "server": "w1", "taps_took_in": [8], "waiting_in_holds": 0}
+{"t": 3.605, "agent": "w1", "says": "mch_ed34bde4eab534369d62: in the place of mch_3e2fa5f8b1a7c250ad99 after 2468 ms; 1 callers"}
+{"t": 3.627, "agent": "w1", "says": "mch_ed34bde4eab534369d62: guarded from epoch 20"}
+{"t": 3.784, "server": "w1", "taps_took_in": [9], "waiting_in_holds": 0}
+{"t": 4.163, "server": "w1", "taps_took_in": [11], "waiting_in_holds": 0}
+{"t": 4.81, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 20 safe in 182ms, asked for in 4ms, ready after 171ms"}
+{"t": 5.224, "server": "w1", "taps_took_in": [13], "waiting_in_holds": 0}
+{"t": 5.974, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 21 safe in 162ms, asked for in 4ms, ready after 161ms"}
+{"t": 6.625, "server": "w1", "taps_took_in": [14], "waiting_in_holds": 0}
+{"t": 7.001, "server": "w1", "taps_took_in": [15], "waiting_in_holds": 0}
+{"t": 7.187, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 22 safe in 205ms, asked for in 4ms, ready after 203ms"}
+{"t": 8.37, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 23 safe in 176ms, asked for in 4ms, ready after 174ms"}
+{"t": 8.585, "server": "w1", "taps_took_in": [17], "waiting_in_holds": 0}
+{"t": 8.847, "server": "w1", "taps_took_in": [18], "waiting_in_holds": 0}
+{"t": 9.527, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 24 safe in 150ms, asked for in 5ms, ready after 149ms"}
+{"t": 9.654, "server": "w1", "taps_took_in": [19], "waiting_in_holds": 0}
+{"t": 9.786, "server": "w1", "taps_took_in": [21], "waiting_in_holds": 0}
+{"t": 10.683, "server": "w1", "taps_took_in": [23], "waiting_in_holds": 0}
+{"t": 10.734, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 25 safe in 203ms, asked for in 4ms, ready after 200ms"}
+{"t": 11.919, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 26 safe in 176ms, asked for in 3ms, ready after 175ms"}
+{"t": 13.107, "agent": "w1", "says": "mch_ed34bde4eab534369d62: epoch 27 safe in 183ms, asked for in 3ms, ready after 180ms"}
+{"t": 13.279, "server": "w1", "taps_took_in": [24], "waiting_in_holds": 0}
+{"summary": {"same_process_and_memory": true, "before": {"machine": "mch_3e2fa5f8b1a7c250ad99", "redis_run_id": "aca29ca517aa600e76db4ec98f5509274ae6d075", "redis_process_id": 1, "redis_uptime_s": 9, "guest_boot_id": "4ed08168-c23a-415d-9725-b698bd1764c4", "guest_uptime_s": 17.2}, "after": {"machine": "mch_ed34bde4eab534369d62", "redis_run_id": "aca29ca517aa600e76db4ec98f5509274ae6d075", "redis_process_id": 1, "redis_uptime_s": 33, "guest_boot_id": "4ed08168-c23a-415d-9725-b698bd1764c4", "guest_uptime_s": 37.06}, "answers": 7129, "last_answer": 7129, "redis_has": 6885, "confirmed_writes_lost": 244, "connection_went_on": false, "taken_over_at": 1.169, "last_answer_at": 0.015, "answer": 7129}, "is_as_it_should_be": true}

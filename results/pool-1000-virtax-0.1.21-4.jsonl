@@ -1,0 +1,42 @@
+{"at": 1798215170.9, "what": "the lab", "cluster": {"build": "8c7846ee18fee6db", "differing": [], "rules": 10}, "processor": "Intel(R) Xeon(R) 6975P-C"}
+{"at": 1798215189.2, "what": "pool, before the first point", "machine": "keeps its data in memory", "places": 5, "guest_writes": [9], "layers": 0, "layers_with_data": 0}
+{"at": 1798215198.7, "what": "pool", "machine": "keeps its data in memory", "points": 0, "places": 35, "worker_disk_mb": 2616, "layers": 6, "layers_with_data": 6}
+{"at": 1798215209.9, "what": "pool", "machine": "keeps its data in memory", "points": 28, "places": 48, "worker_disk_mb": 2618, "layers": 14, "layers_with_data": 14}
+{"at": 1798215221.0, "what": "pool", "machine": "keeps its data in memory", "points": 54, "places": 62, "worker_disk_mb": 2620, "layers": 23, "layers_with_data": 23}
+{"at": 1798215233.2, "what": "pool", "machine": "keeps its data in memory", "points": 82, "places": 79, "worker_disk_mb": 2622, "layers": 31, "layers_with_data": 31}
+{"at": 1798215244.5, "what": "pool", "machine": "keeps its data in memory", "points": 111, "places": 93, "worker_disk_mb": 2624, "layers": 40, "layers_with_data": 40}
+{"at": 1798215255.9, "what": "pool", "machine": "keeps its data in memory", "points": 138, "places": 112, "worker_disk_mb": 2626, "layers": 49, "layers_with_data": 49}
+{"at": 1798215267.4, "what": "pool", "machine": "keeps its data in memory", "points": 165, "places": 156, "worker_disk_mb": 2627, "layers": 57, "layers_with_data": 57}
+{"at": 1798215278.8, "what": "pool", "machine": "keeps its data in memory", "points": 190, "places": 166, "worker_disk_mb": 2629, "layers": 66, "layers_with_data": 66}
+{"at": 1798215290.2, "what": "pool", "machine": "keeps its data in memory", "points": 215, "places": 177, "worker_disk_mb": 2631, "layers": 75, "layers_with_data": 75}
+{"at": 1798215301.8, "what": "pool", "machine": "keeps its data in memory", "points": 243, "places": 191, "worker_disk_mb": 2641, "layers": 83, "layers_with_data": 83}
+{"at": 1798215313.3, "what": "pool", "machine": "keeps its data in memory", "points": 270, "places": 191, "worker_disk_mb": 2643, "layers": 83, "layers_with_data": 83}
+{"at": 1798215324.8, "what": "pool", "machine": "keeps its data in memory", "points": 299, "places": 191, "worker_disk_mb": 2644, "layers": 84, "layers_with_data": 84}
+{"at": 1798215336.3, "what": "pool", "machine": "keeps its data in memory", "points": 328, "places": 190, "worker_disk_mb": 2646, "layers": 84, "layers_with_data": 84}
+{"at": 1798215347.8, "what": "pool", "machine": "keeps its data in memory", "points": 355, "places": 187, "worker_disk_mb": 2648, "layers": 84, "layers_with_data": 84}
+{"at": 1798215359.3, "what": "pool", "machine": "keeps its data in memory", "points": 381, "places": 185, "worker_disk_mb": 2649, "layers": 84, "layers_with_data": 84}
+{"at": 1798215371.1, "what": "pool", "machine": "keeps its data in memory", "points": 409, "places": 182, "worker_disk_mb": 2651, "layers": 84, "layers_with_data": 84}
+{"at": 1798215382.5, "what": "pool", "machine": "keeps its data in memory", "points": 437, "places": 179, "worker_disk_mb": 2653, "layers": 84, "layers_with_data": 84}
+{"at": 1798215394.2, "what": "pool", "machine": "keeps its data in memory", "points": 465, "places": 210, "worker_disk_mb": 2654, "layers": 84, "layers_with_data": 84}
+{"at": 1798215405.9, "what": "pool", "machine": "keeps its data in memory", "points": 493, "places": 206, "worker_disk_mb": 2656, "layers": 84, "layers_with_data": 84}
+{"at": 1798215417.4, "what": "pool", "machine": "keeps its data in memory", "points": 522, "places": 204, "worker_disk_mb": 2658, "layers": 84, "layers_with_data": 84}
+{"at": 1798215428.9, "what": "pool", "machine": "keeps its data in memory", "points": 548, "places": 200, "worker_disk_mb": 2659, "layers": 84, "layers_with_data": 84}
+{"at": 1798215440.8, "what": "pool", "machine": "keeps its data in memory", "points": 573, "places": 196, "worker_disk_mb": 2661, "layers": 84, "layers_with_data": 84}
+{"at": 1798215452.3, "what": "pool", "machine": "keeps its data in memory", "points": 600, "places": 192, "worker_disk_mb": 2670, "layers": 84, "layers_with_data": 84}
+{"at": 1798215463.8, "what": "pool", "machine": "keeps its data in memory", "points": 629, "places": 191, "worker_disk_mb": 2672, "layers": 84, "layers_with_data": 84}
+{"at": 1798215475.4, "what": "pool", "machine": "keeps its data in memory", "points": 656, "places": 190, "worker_disk_mb": 2674, "layers": 84, "layers_with_data": 84}
+{"at": 1798215487.0, "what": "pool", "machine": "keeps its data in memory", "points": 685, "places": 187, "worker_disk_mb": 2676, "layers": 84, "layers_with_data": 84}
+{"at": 1798215498.6, "what": "pool", "machine": "keeps its data in memory", "points": 713, "places": 185, "worker_disk_mb": 2677, "layers": 84, "layers_with_data": 84}
+{"at": 1798215510.2, "what": "pool", "machine": "keeps its data in memory", "points": 741, "places": 183, "worker_disk_mb": 2679, "layers": 84, "layers_with_data": 84}
+{"at": 1798215522.0, "what": "pool", "machine": "keeps its data in memory", "points": 768, "places": 181, "worker_disk_mb": 2681, "layers": 84, "layers_with_data": 84}
+{"at": 1798215534.0, "what": "pool", "machine": "keeps its data in memory", "points": 794, "places": 210, "worker_disk_mb": 2682, "layers": 84, "layers_with_data": 84}
+{"at": 1798215545.6, "what": "pool", "machine": "keeps its data in memory", "points": 821, "places": 204, "worker_disk_mb": 2684, "layers": 84, "layers_with_data": 84}
+{"at": 1798215557.2, "what": "pool", "machine": "keeps its data in memory", "points": 847, "places": 199, "worker_disk_mb": 2685, "layers": 84, "layers_with_data": 84}
+{"at": 1798215568.9, "what": "pool", "machine": "keeps its data in memory", "points": 875, "places": 198, "worker_disk_mb": 2692, "layers": 84, "layers_with_data": 84}
+{"at": 1798215580.6, "what": "pool", "machine": "keeps its data in memory", "points": 904, "places": 196, "worker_disk_mb": 2693, "layers": 84, "layers_with_data": 84}
+{"at": 1798215592.3, "what": "pool", "machine": "keeps its data in memory", "points": 932, "places": 195, "worker_disk_mb": 2695, "layers": 84, "layers_with_data": 84}
+{"at": 1798215604.0, "what": "pool", "machine": "keeps its data in memory", "points": 961, "places": 193, "worker_disk_mb": 2697, "layers": 84, "layers_with_data": 84}
+{"at": 1798215616.1, "what": "pool", "machine": "keeps its data in memory", "points": 990, "places": 192, "worker_disk_mb": 2699, "layers": 84, "layers_with_data": 84}
+{"at": 1798215628.1, "what": "pool", "machine": "keeps its data in memory", "points": 1017, "places": 189, "worker_disk_mb": 2707, "layers": 84, "layers_with_data": 84}
+{"at": 1798215665.4, "what": "pool, 20 s after the last point is gone", "machine": "keeps its data in memory", "places": 175, "guest_writes": [142], "wrong": null, "layers": 84, "layers_with_data": 84}
+{"at": 1798215680.9, "what": "pool, before the first point", "machine": "writes all to its disk", "places": 173, "guest_writes": [20], "layers": 84, "layers_with_data": 84}

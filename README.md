@@ -5,7 +5,7 @@ the same memory, the same processes and the same open TCP connections, and nothi
 
 virtax's own runbook says of a worker that dies: *"Its machines can't be started on another worker, so you bring the worker
 back, and it starts its machines again."* They start from their disks, with an empty memory. Understudy is a small agent on
-every worker that takes them over instead. Nothing changes inside the machine.
+every worker that takes them over instead. Nothing changes inside the machine, and virtax itself runs as it is released.
 
 ```sh
 vx machine update "$M" --label understudy=on     # that is all: the machine is protected (name its other labels too)
@@ -14,31 +14,56 @@ vx machine update "$M" --label understudy=on     # that is all: the machine is p
 ## What it costs, and what it is for
 
 **Every answer waits for a point.** Measured in the lab, a cluster of three VMs that is itself inside a VM of GitHub's
-([`results/`](results/), `speed`):
+([`results/`](results/), `speed`). The first two columns are six hosts with two models of processor. The last two are the hosts of one
+model (Xeon 6975P-C), three with virtax 0.1.21 and three with 0.1.20:
 
-| A Redis in memory, clients outside the cluster | Unprotected | Protected |
-| - | - | - |
-| One client, one question after the other: answer after | 3.5 ms | 718 ms |
-| A chat: what one client says, another one hears after | 4.8 ms | 1,124 ms |
-| One client with 1,000 writes on their way at once | 119,787 a second | 1,163 a second |
-| 100 clients with 50 writes on their way each | 192,395 a second | 995 a second |
-| 100 clients with one write each | 6,808 a second | 23 a second |
+| A Redis in memory, clients outside the cluster | Unprotected, 0.1.21 | Protected, 0.1.21 | the same, one model | Protected, 0.1.20, that model |
+| - | - | - | - | - |
+| One client, one question after the other: answer after | 0.7 to 1.9 ms | 321 to 478 ms | 378 to 388 ms | 400 to 402 ms |
+| A chat: what one client says, another one hears after | 1.6 to 3.5 ms | 504 to 1,134 ms | 619 to 641 ms | 661 to 758 ms |
+| One client with 1,000 writes on their way at once, a second | 184,343 to 351,838 | 1,457 to 2,803 | 1,457 to 2,222 | 1,556 to 1,976 |
+| 100 clients with 50 writes on their way each, a second | 51,625 to 312,970 | 605 to 4,390 | 1,305 to 1,360 | 980 to 1,500 |
+| 100 clients with one write each, a second | 1,999 to 6,994 | 13 to 95 | 26 to 30 | 22 to 30 |
 
-About 0.5 s of this is the point itself. Up to 0.3 s of that goes into 11 MB of virtax's own files, which every point carries
+The host makes a larger difference than the release of virtax does. With five earlier versions of the agent, one client's answers took 287 to 502
+ms on 29 hosts.
+
+About 0.2 s of the delay is the point itself. Up to half of that goes into 11 MB of virtax's own files, which every point carries
 along. The rest is the machine at work: after a point its first write to each page of memory is slow, three levels of virtualization
 deep. We conclude that from the traces, we have not timed a single page. On servers of your own both should take less, but we have
 not measured it there. Many requests at once do not get around the delay: a program gets done what it has on its way, once for
 every point at best.
 
-**Every point takes room in the pool for good.** For each point virtax adds a layer to each disk of the machine. It never merges
-the layers of a disk, and each keeps at least one place of 64 MiB in the pool until the disk is removed. A busy machine gets 65 to
-85 points a minute here, so it alone would fill a pool of 512 GiB (8,192 places) in about two hours. An idle one gets a point every
-5 seconds, which makes about 11 hours. This is calculated from the places we saw taken; we have not filled a pool. When it is full,
-no point gets ready any more, and by its own rule a protected machine is then not heard until its label is taken off. What would
-solve it is merging disk layers inside virtax, as it merges those of memory. An agent cannot do it from outside.
+**A write to the disk costs room in the pool for good.** When a machine has written to its disk since its last point, the next
+point adds a layer to that disk. virtax does not merge the layers of a disk that hold data, and each of them keeps two places of
+64 MiB in the pool until the disk is removed. A point of a machine that has written nothing took a place too, until virtax 0.1.20.
+We reported that ([issue 1936](https://github.com/boxd-sh/virtax/issues/1936)), and virtax fixed it in 0.1.21. Measured with a
+client that writes at full pace (`lab/cuts.py pool`), one number for each host:
 
-So today Understudy is for **a short protection in a risky time**: a host's update, work on its power or network, a job of an hour
-that cannot be repeated. Put the label on before and take it off after. It is not for a machine that runs for weeks.
+| Places of 64 MiB that the pool gives away for each point | virtax 0.1.20 | virtax 0.1.21 |
+| - | - | - |
+| Redis that keeps its data in memory, points 200 to 1,000 | 1.0 on each of 4 hosts | **0.0, 0.0, 0.0, 0.0, 0.1** |
+| the same, points 1,000 to 2,500 | 1.0 on one host | **0.0** on one host |
+| Redis that syncs every write to its disk, points 200 to 1,000 | 1.9, 2.0, 2.0 | 1.7, 1.9, 2.0, 2.0 |
+
+So a Redis in memory hardly takes room any more. In the longest run it took 162 places in its first two minutes, when its guest
+still writes some files, and then none in 2,300 points and 17 minutes. In the four shorter runs it took 14 to 186 places in 1,000
+points. The memory's own layers do not pile up, because only the newest point is kept: between point 208 and point 2,519 of the
+long run the pool had 170 to 203 places in use.
+
+A machine that writes has to be watched. A pool of 512 GiB has 7,168 places after the reserve that virtax keeps, and that is about
+4,000 points of a machine that writes between any two of them. Our longest run took 3,979 places with 2,251 points in 42 minutes.
+It is the points with a write that count, not how much is written: a program that adds one line to a log every minute takes 128
+MiB a minute, about 180 GiB a day (calculated). And the points of such a machine come slower and slower as its disk's chain of
+layers grows, so its answers do too: one point in 0.5 s at first, one in 2.1 s after 2,200 points. We have not looked for the
+cause. A Redis in memory stays at 0.4 s on 0.1.21. When the pool is full, no point gets ready any more, and by its own rule a
+protected machine is then not heard until its label is taken off. An agent cannot merge layers from outside.
+
+So there are two cases. **A machine that writes to its disk** should be protected for a short, risky time: a host's update, work
+on its power or network, a short job that cannot be repeated. Put the label on before and take it off after. **A program that
+keeps its data in memory and hardly writes to its disk** no longer fills the pool, so the pool does not stand against a long
+protection any more. We have measured that for 18 minutes and 2,519 points, not for days. What still stands against it is the
+delay of every answer.
 
 It suits programs that keep something in memory that must not be lost and that talk to people or to many clients at once: chat and
 game servers, agents' sandboxes and long sessions, stores and queues in memory, a worker that reports a job when it is done. It does
@@ -51,31 +76,67 @@ A client outside the cluster writes to a Redis that keeps everything in memory, 
 At a random moment the server under the Redis loses its power: its VM is killed at once, nothing is written out. Then the next
 server is cut, and so on. [`lab/cuts.py`](lab/cuts.py) does it, `.github/workflows/cuts.yml` runs it on GitHub's x86-64 hosts.
 
-| Agent | Hold | Cuts | Confirmed writes lost | Connections that went on | Pause: median (range) |
+| Agent and virtax | Hold | Cuts | Confirmed writes lost | Connections that went on | Pause: median (range) |
 | - | - | - | - | - | - |
-| this version (`7db5ac8`) | on | **52** | **0** | **52** | **4.3 s** (3.3 to 7.4) |
-| `3343786`, where an answer waited for two points | on | 6 | 0 | 6 | 7.6 s (6.4 to 11.1) |
-| `ffe86d6` | on | 12 | 0 in 10, unknown in 2 | 10 | 7.0 s (5.0 to 17.6) |
-| `3343786`, a point every second | **off** | 3 | **853** | 0 | |
+| this version (`0e9fece`), virtax 0.1.21 as released | on | **51** | **0** | **51** | **2.9 s** (2.4 to 4.2) |
+| `3343786`, a point every second, 0.1.18 with our patch | **off** | 3 | **853** | 0 | |
 
-The last row is the reason for the hold: without it a cut loses what Redis had confirmed. In cuts 11 and 12 of `ffe86d6` nobody took
-the machine over ([why](docs/correctness.md#two-failures-in-a-row)). [Every single cut](results/campaign-3.md) of this version is in
-[`results/`](results/), and so are the starts that ended without a result.
+The last row is the reason for the hold: without it a cut loses what Redis had confirmed. [Every single
+cut](results/campaign-9.md) of this version is in [`results/`](results/), and so are the starts that ended without a result.
 
-52 cuts without a loss do not prove that there is none. They only say that a loss in more than 6 of 100 cuts would be a surprise.
+Before, with earlier versions of the agent, no confirmed write was lost and every connection went on in these:
+[51](results/campaign-5.md), [51](results/campaign-6.md), [51](results/campaign-7.md) and [51 cuts](results/campaign-8.md) on virtax 0.1.21
+(median 2.8, 2.9, 3.4 and 3.3 s), 51 more there with `5d6aad8` (2.7 s, run 51857624647),
+[51](results/campaign-4.md) on 0.1.20 (3.5 s), and [52](results/campaign-3.md) on 0.1.18 with a patch of ours (4.3 s). The
+processors differ, and so do the hosts from one day to the next. Two early versions of the agent had 18 cuts on 0.1.18. In two of
+these nobody took the
+machine over ([why](docs/correctness.md#two-failures-in-a-row)), and what was lost in them is unknown.
+
+A server that is only cut off is another case, because its agent still acts, and both agents can be wrong about each other. There every
+version before this one had [faults](docs/correctness.md#faults-found-in-our-own-agent-and-how) that could have cost data or a machine, and none of
+these cuts showed them. Each is named there, with how it was found. Four tests now aim at such cases:
+
+- **Takeovers in a row** ([`lab/chains.py`](lab/chains.py)). The agents do not hear each other for up to 12 s, so that each takes the machine from
+  the other again and again. Meanwhile agents are stopped or killed and servers are cut off, and every fifth round ends with a power cut. In
+  360 rounds there were 2,134 takeovers and 72 power cuts. 1,713 takeovers were of a machine that had let nothing out yet, up to 24 in a
+  row. No round went wrong: the client went on over its one connection, every number in order.
+  The version before, `8a26d79`, went through 360 other such rounds in the same way. Two versions before that one had failed in
+  2 of 50 and in 3 of 180. So a fault that shows that often is gone, and a rarer one may still be there.
+- **400 single cuts of 1 to 5 s** ([`lab/short.py`](lab/short.py)). None went wrong. They say little about chains: each
+  was one takeover, and in none was a machine taken over that had let nothing out.
+- **Forks** (part 10 of [`lab/checks.py`](lab/checks.py)). virtax's documentation shows how to make a machine from a point of another one. When that
+  other one had been taken over before, `8a26d79` took the fork for its successor and removed the original. A review found that. The check
+  makes two forks, waits, and then cuts the power of the original's server. It passed in the 5 runs of this campaign, and with `8a26d79` it fails. In a later
+  run one fork could not be taken over, because its address was gone (see "Limits").
+- **A machine that somebody stops in the middle of its takeover** (part 11 there) must be heard when it is started again. That passed in those 5 runs too. In a later one virtax
+  had started it on the server without power, so nobody heard it. What it says before the agent has closed a new hold is not covered (see "Limits").
+
+One connection was lost beside the campaigns: in one of 17 runs of the checks on 0.1.20 the client's connection was reset while a
+server that lived was cut off. No confirmed write was lost there. We do not know who sent the reset. It has not come back in 379
+repetitions of that cut. Since then we have found four ways in which our own agent, or its rule for the ingress node, could end a connection.
+One of them fits: that rule left out public ports below 1024, and virtax gives out such a port about once in 64 times. We cannot tell whether it
+was that, because the logs do not say which port it was.
+
+51 cuts without a loss do not prove that there is none. They only say that a loss in more than 6 of 100 cuts would be a surprise.
 That none can happen is the claim of the [argument](docs/correctness.md) and of the [model](src/model.rs); the cuts look for what
-both have overlooked.
+both have overlooked. One thing they did overlook: this Redis keeps everything in memory, so the cuts say nothing about the
+machine's disk. virtax has fixed two faults there since our first runs. Until 0.1.19 a point's disk could be older than its
+memory, and until 0.1.20 a server that had lost its power could read its disks from copies that it had not finished writing ([what
+both meant for us](docs/correctness.md#a-points-disk-and-our-numbers-before-25-december)). Two checks of their own now read the
+disk, one after a forced stop and one on a server that has come back. The second passed in all 40 runs on 0.1.21, the first in 39.
+In the one that failed, Redis had ended by itself just after the start from the disk, so the read was cut short and says nothing
+about the data. We have not found out why it ended. It did not happen again in 750 more starts from the disk. In 40 starts after a power
+cut every confirmed number was there, and all 706 program files were unharmed. Each run of the checks tests one point only.
 
 **The pause.** One second passes until the other agent calls the server silent, about 2 seconds (1.5 to 3) until the new machine is
 in its place, and the rest until its first point is safe and TCP on both sides sends again.
 
-**The control node.** After 7 of the 52 cuts the returned worker stood still until the lab started `virtax-control` again (see
-"Limits"). While that starts nothing is let out, because a point gets ready only through it. The client then waited about 1 to 10
-seconds. That is calculated from the points made between the restart and the next cut.
+**The control node.** On virtax 0.1.18 the returned worker stood still after 7 of the 52 cuts, until the lab started `virtax-control`
+again. On 0.1.20 and 0.1.21 that happened after none of 357 cuts (see "Limits").
 
 ## How it works
 
-A protected machine is captured as a virtax **point** again and again, about once in 0.8 s here. What it sends is held on its own
+A protected machine is captured as a virtax **point** again and again, about twice a second here. What it sends is held on its own
 server until the point that covers it is safe in the pool. So whatever the outside has seen, another server can continue from.
 
 ```text
@@ -94,13 +155,17 @@ server until the point that covers it is safe in the pool. So whatever the outsi
 4. **Look** at the machine once more. Only if it still has its net are the packets before the mark let go.
 
 When a worker's agent is silent, another agent takes its machines over. It first takes the old machine's **net away in the
-cluster's state**. That one change frees the address and is the fence: from then on step 4 fails for the old server, whether
-it is dead, slow, or only cut off. Then it starts a machine from the newest safe point.
+cluster's state**. That one change frees the address and is the fence: from then on step 4 fails for the old server, whether it is
+dead, slow, or only cut off. Then it starts a machine from the newest safe point.
+
+Before the new machine is heard for the first time, the points of all machines before it are removed. So an agent that is late
+cannot start an old one again, however many takeovers there were in a row.
 
 No clock and no lease is involved, and the verdict may even be wrong. The order of two entries in virtax's Raft log
 decides: a packet was let go only if its point was ready *before* the net was taken away, and the takeover reads the points
-*after* it. [`src/model.rs`](src/model.rs) checks every order of these steps, crashes and late reports included, and shows
-that leaving out either half of the rule loses data. [`docs/correctness.md`](docs/correctness.md) has the argument.
+*after* it. [`src/model.rs`](src/model.rs) has two small models of this and goes through every order of their steps: one takeover, with
+crashes and late reports, and a chain of four machines, with agents that are late. Each shows that leaving out any part of the rule loses
+data. [`docs/correctness.md`](docs/correctness.md) has the argument.
 
 ### The hold
 
@@ -114,58 +179,101 @@ The principle is old and not ours. **Remus** (Cully et al., NSDI 2008, in Xen) i
 that waits for them; Linux's `sch_plug` was written for it, and we use that queue as it is. **COLO** (QEMU) compares two
 running copies to checkpoint less often. New here:
 
-- it is built from the outside, on a platform's public API, with no change to the hypervisor's checkpoint code;
+- it is built from the outside, on a platform's public API, with no change to virtax's code. It does depend on some of virtax's
+  internals (see "Limits");
 - the fence is one entry in the platform's own log, so there is no lease, no heartbeat that safety depends on, and no pair
   of servers: any worker can take over any machine, and the machine is protected again right after;
-- the release rule and its counterexamples are checked exhaustively.
+- the release rule and its counterexamples are checked exhaustively in two small models, of one takeover and of a chain of four machines.
 
 Everything in this repository was written during the hackathon (22 December 2026 on).
 
 ## Limits
 
 - A server's death costs a pause: it has to be noticed, and the machine started. See the numbers.
-- **A patch to `virtax-worker` is needed** ([`patches/`](patches/), two lines of code). virtax keeps at most 64 layers of a
-  machine's memory and merges old ones only when no point names them. A protected machine always has a point, so on the released
-  worker its 64th checkpoint is refused, nothing more is let out, and the agent says so. The patch lets a machine's own points
-  stand aside once its chain is half full.
+- **virtax 0.1.21 or later is needed.** Before 0.1.20 a machine that always has a point could be captured only 63 times ([issue
+  1935](https://github.com/boxd-sh/virtax/issues/1935)), and before 0.1.21 every point took room in the pool ([issue
+  1936](https://github.com/boxd-sh/virtax/issues/1936)). virtax fixed both after our reports, during the contest. The two releases
+  also fix the faults of a point's disk ([issues 1987](https://github.com/boxd-sh/virtax/issues/1987) and
+  [2009](https://github.com/boxd-sh/virtax/issues/2009)).
+- **It depends on more than virtax's public API.** It writes a machine's callers into virtax's own flow map, whose layout it knows
+  ([`src/flows.rs`](src/flows.rs)). It works out the names that virtax gives its taps, and it puts its program before virtax's
+  there ([`src/hold.rs`](src/hold.rs), [`src/bpf.rs`](src/bpf.rs)). And every ingress node needs one nftables rule of ours
+  ([`deploy/ingress.nft`](deploy/ingress.nft)). A new release of virtax may change any of this without notice. We have tested
+  0.1.21.
 - The pool and the control node must survive. Understudy protects against the loss of workers. It is made for one control node
   ([why](docs/correctness.md#what-this-rests-on)).
 - If no other worker can take the machine, it goes on from its last point when its own server is back. Until the agent there
   notices, virtax has started it from its disks, and it speaks as if it were new.
-- After a power cut virtax 0.1.18 sometimes does not bring the returned worker up to date. That worker then takes no machines, and
-  the agent says so in its log. We do not know the cause inside virtax. Starting `virtax-worker` again did not help, starting
-  `virtax-control` again did: the lab does that when a returned worker stands still for a minute, and counts it
-  ([what we saw](docs/correctness.md#two-failures-in-a-row)). virtax 0.1.19, released on 23 December, fixes a fault that fits
-  this ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). We have not measured with it.
+- After a power cut virtax 0.1.18 sometimes did not bring the returned worker up to date. That worker then took no machines until
+  `virtax-control` was started again ([what we saw](docs/correctness.md#two-failures-in-a-row)). virtax 0.1.19 fixed a fault that
+  fits this ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)), and we have not seen it on 0.1.20 or 0.1.21. The agent
+  still says so in its log if a worker stands still, and the lab still counts it.
 - What leaves through virtax's own channel (`exec`, `logs`, `console`, `fs`) is not held.
+- **A command that somebody runs with `vx machine exec` does not survive a takeover on virtax 0.1.21.** Its caller stays behind with the old
+  server, and in the new machine it is ended within 30 seconds. On 0.1.20 it ran on until it wrote something. virtax has confirmed this and
+  will fix it in the release after 0.1.21 ([issue 2141](https://github.com/boxd-sh/virtax/issues/2141)); we know it from that report and have
+  not tested it. The machine's own command and what that has started go on.
 - Connections that came in through a public port go on, for a machine whose image has `cat`: the agent asks it for its
-  connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for
-  hosts, end with the server and are made again. SSH gateways are not led to the new machine.
+  connections. Without it they may end. Connections the machine opened to the outside, and those of virtax's own proxy for hosts,
+  end with the server and are made again. SSH gateways are not led to the new machine.
+- **A fork is a machine of its own, and it is protected too**, because virtax gives it the labels of the point it was made from. If you do not want
+  that, make it with other labels. It keeps the labels `understudy.*` of the original, and the agents pass over them.
+- **Leave the labels of a machine alone while it is being taken over**, which takes about 3 seconds. `vx machine update --label` replaces all
+  labels, and with them those by which the agents know what the new machine is for. When that happens before it is heard for the first time, its
+  nets stay shut, its public port leads nowhere, and the agents try to start the old machine again and again. Then somebody has to help, with
+  `vx machine egress`, `vx port route`, and by taking the label off the old machine.
+- **Points can stay behind in the pool.** An agent looks about four times a second. If a protected machine is stopped and removed faster than that, or if
+  its label is taken off while its server is down, nobody removes its last point. `vx point list --label understudy=on` shows such points,
+  `vx point get` names the machine of each, and `vx point remove` frees the room.
+- **A new rule for what a net may send counts for a takeover from the next safe point on.** If the server dies before that, the new machine has the
+  rule of its point, which can be an older one. A quiet machine gets a point every 5 seconds, a busy one about twice a second. If a rule matters, look at it
+  after a takeover.
+- **Do not stop a machine while it is being taken over**, which takes about 3 seconds. If somebody stops the new machine by force in that time and starts it again, its answers leave
+  without a hold until the agent notices, for up to 1.2 s in our runs. If its server loses its power just then, what clients were told in that time is lost.
+- A new machine that somebody stops before it has ever run, and then removes, is made again: the one before it is still protected, and its point is kept.
+- **Update the agents on all workers together**, and make machines anew that an older version had taken over: a fork of such a machine can still replace it.
+- By virtax's source, a point asked for just before a power loss can be taken after the server's restart. Then a machine could go back to an empty memory. No run has shown it.
+- If a new machine sends something before its hold closes (8 of 4,555 times in our logs), a second power loss before its first own point costs its memory.
+- In a takeover the address of the machine is free for some milliseconds. If somebody makes a machine in the same network just then, virtax can give it this address. Then the protected
+  machine stays down until the other one gives the address back. Nothing is lost.
+- If somebody stops a machine in the very moment in which it is taken over, it can be left without a net. Plug the net in again by hand.
+
+  The reasons for these seven are [here](docs/correctness.md#known-and-left-as-it-is).
 - A protected machine is not heard while virtax moves it, because virtax takes no point then. A net plugged in later is held from
   the next point on.
+- If the agents cannot hear each other for long while both reach the control node, each takes the other's machines again and
+  again. Nothing was lost when we did that for up to 12 s (`lab/chains.py`), but the machines are hardly heard until it is over.
+- If a server loses its power between the making of a new machine and the closing of its hold, which takes about half a second, no other
+  server goes on with that machine, because nobody knows what it said. It waits until that server is back.
+- If the control node needs long for its answers, a dead server is noticed that much later. An answer that takes more than 5 s counts as
+  none, and an agent without answers takes nothing over. The agent writes both to its log.
 - The agents tell each other that they live with plain UDP packets on port 7415. Whoever can forge them can keep a dead server's
   machines from being taken over, but cannot make anybody lose data. Let only workers reach that port. Each worker keeps an API
   key in `/etc/understudy.env`; make one for this purpose alone.
 
 ## Run it
 
-You need a virtax cluster with two workers, or one Linux computer with nested KVM, 7 GB of memory and 15 GB of disk:
+You need a cluster of virtax 0.1.21 with two workers, or one Linux computer with nested KVM, 7 GB of memory and 15 GB of disk:
 
 ```sh
 lab/up.sh                                   # a virtax cluster of three VMs on this computer
 cargo zigbuild --release --target x86_64-unknown-linux-musl
-WORKER=virtax-worker lab/deploy.sh target/x86_64-unknown-linux-musl/release/understudy
+lab/deploy.sh target/x86_64-unknown-linux-musl/release/understudy
 lab/cuts.py 5 1                             # five power cuts under a client that writes; 1 is the seed of their moments
 lab/checks.py                               # the promises of docs/correctness.md on the running cluster
+lab/chains.py 1                             # thirty rounds of takeovers in a row
 ```
 
-`virtax-worker` is the one with the patch; `.github/workflows/worker.yml` shows how it is built, in about 16 minutes.
-`.github/workflows/cuts.yml` does all of this on GitHub's own runners, which is where the numbers above come from.
-Those hosts are unmodified. During development the lab also ran on an Apple silicon Mac, nested in Lima. That needed two
-workarounds in the lab's own VMs, a small kernel module that answers a cache instruction KVM refuses there, and the boot option
-`kvm-arm.vgic_v3_group1_trap=1`. No number here comes from that machine.
+`.github/workflows/cuts.yml` does all of this on GitHub's own runners, which is where the numbers above come from. Those hosts are
+unmodified. During development the lab also ran on an Apple silicon Mac, nested in Lima. That needed two workarounds in the lab's
+own VMs with virtax 0.1.18, a small kernel module that answers a cache instruction KVM refuses there, and the boot option
+`kvm-arm.vgic_v3_group1_trap=1`. virtax 0.1.21 steps over that instruction itself ([issue
+2030](https://github.com/boxd-sh/virtax/issues/2030)), so the module should not be needed any more. We have not tried it. No
+number here comes from that machine.
 
 ## Licence
 
-Apache-2.0. The patch in `patches/` changes a file of virtax's core and is under that file's licence (PolyForm Noncommercial
-1.0.0 with the Virtax Small Company Exception), Copyright (c) 2026 Azin Tech Operating Company B.V.
+Apache-2.0, but for one file. [`patches/virtax-0.1.18-merge-past-own-points.patch`](patches/virtax-0.1.18-merge-past-own-points.patch) is
+history: it is not needed since virtax 0.1.20 and stays because issue 1935 links to it. It changes a file of virtax's core and is under
+that file's licence (PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception), Copyright (c) 2026 Azin Tech Operating
+Company B.V.

@@ -1,0 +1,33 @@
+1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.
+pass  the client goes on over its one connection: 19 confirmed
+pass  nothing leaves a hold whose agent is dead: []
+FAIL  a file written before the last safe point is there
+pass  a file written and synced after it is not: the old machine had ['late']
+pass  its old server has ended the old machine
+2. The server is cut off from the control node and the other agent, but it lives and still reaches its clients.
+pass  the machine is taken over: seen after 1.7 s
+pass  the client goes on over its one connection: 99 confirmed
+pass  the old machine still runs beside the new one, unheard
+pass  no packet of it leaves its server
+pass  both write to a disk of their own
+pass  the new one's file has each number once, in order: 16 numbers
+pass  once the cut heals, its server ends it
+pass  the client noticed nothing: 32
+3. The cut comes after an epoch was confirmed and before it is let out, which is stretched to 8 s. It goes out beside the new machine.
+pass  the late epoch went out after the takeover: 9 packets
+pass  nothing of it went out before it was let out: first after 8.01 s
+pass  the client goes on, every number in order: 183 confirmed
+4. The server fails again before the new machine has a safe point of its own.
+pass  no confirmed write is lost: 188 confirmed, Redis has 190, the first successor had 0 safe points of its own
+      virtax-control had to be started again: False
+5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.
+      virtax-control had to be started again: True
+pass  it is taken back to its last safe point: 226 confirmed, Redis has 227
+6. The label is taken off.
+pass  its hold is opened: 4 writes in 3 s before, 2474 after
+pass  no point is left: []
+7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.
+      taken over from a point whose disk was frozen too early: True
+FAIL  every number it told is on its disk: 228 told, 1 missing
+FAIL  no disk is frozen before its machine is held still: {'captures': 290, 'disks_frozen_early': 2}
+3 failed
