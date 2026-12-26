@@ -542,6 +542,25 @@ async fn a_machine_stopped_in_the_middle_of_a_takeover_may_speak_later() {
     assert_eq!(egress, Egress::Everything, "its net stays shut for good");
 }
 
+/// The same before the new machine has run at all. virtax starts it from its point then, so that has to stay.
+#[tokio::test]
+async fn a_machine_stopped_before_it_ran_keeps_its_point() {
+    let (control, _running) = cluster(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    lock(&control.world).slow_start = true;
+    look(&b, &["w0"]).await;
+    wait_for("m2", || after(&control, "m1").is_some()).await;
+    control.change("m2", |m| (m.wanted, m.on) = (STOPPED, None)).unwrap();
+    looks(&a, &b, 4).await;
+    assert!(control.points().iter().any(|(id, ..)| id == "p1"), "the point it starts from is gone");
+    let runs = |m: &mut cp::Placed| (m.phase, m.wanted, m.on, m.from) = (RUNNING, RUNNING, Some("w1".into()), None);
+    control.change("m2", runs).unwrap();
+    looks(&a, &agent("B", "w1").await, 8).await; // the first one waits for an event, and this node sends none
+    has_let_out(&control, "m2").await;
+    let egress = seen(&a, "m2").await.shape.nets().next().unwrap().egress.clone();
+    assert_eq!((egress, control.port().as_deref()), (Egress::Everything, Some("m2")));
+}
+
 /// Somebody stops a machine that took another one's place long ago. Its first point is gone, and it is off, and that is right.
 #[tokio::test]
 async fn a_machine_that_somebody_stopped_keeps_its_net() {

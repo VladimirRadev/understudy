@@ -202,8 +202,11 @@ impl Agent {
             if !fenced && can_never_start(&machine) && others() {
                 self.tend(machine, |agent, machine| async move { agent.fence(&machine).await.map(drop) });
             } else if !fenced && matches!(machine.wanted, Phase::Stopped | Phase::Hibernated) {
-                // Somebody stopped it on purpose. What it is when it runs again has nothing to do with its last point.
-                self.drop_points(&machine).await?;
+                // Somebody stopped it on purpose. What it is when it runs again has nothing to do with its last point. But one that has
+                // not run since it was made starts from its point then, and that is the one before's.
+                if machine.wanted == Phase::Hibernated || machine.from.is_none() {
+                    self.drop_points(&machine).await?;
+                }
             } else if machine.on.as_ref() == Some(&self.settings.worker) && !fenced && runs {
                 guarded = true;
                 let closed = taps(&machine).iter().all(|tap| hold::is_closed(tap));
