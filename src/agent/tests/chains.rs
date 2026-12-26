@@ -427,6 +427,23 @@ async fn a_net_that_somebody_took_away_stays_away() {
     assert!(control.heard().is_empty() && after(&control, "m1").is_none(), "somebody made a machine in its place");
 }
 
+/// Somebody stops the new machine, or its command ends, before the takeover is done, and starts it again later.
+#[tokio::test]
+async fn a_machine_stopped_in_the_middle_of_a_takeover_may_speak_later() {
+    let (control, _running) = cluster(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let slow = control.gate("B ports", 0, false, false);
+    look(&b, &["w0"]).await;
+    slow.reached().await;
+    control.change("m2", |m| (m.phase, m.wanted, m.on) = (STOPPED, STOPPED, None)).unwrap();
+    looks(&a, &a, 1).await;
+    control.change("m2", |m| (m.phase, m.wanted, m.on) = (RUNNING, RUNNING, Some("w1".into()))).unwrap();
+    slow.open();
+    has_let_out(&control, "m2").await;
+    let egress = seen(&a, "m2").await.shape.nets().next().unwrap().egress.clone();
+    assert_eq!(egress, Egress::Everything, "its net stays shut for good");
+}
+
 /// Somebody stops a machine that took another one's place long ago. Its first point is gone, and it is off, and that is right.
 #[tokio::test]
 async fn a_machine_that_somebody_stopped_keeps_its_net() {

@@ -640,7 +640,6 @@ impl Agent {
             if early > 0 {
                 // Not before it runs: a machine that has not started stops when its point is gone.
                 timeout(Duration::from_secs(60), handle.until(Phase::Running)).await.context("it does not run")??;
-                self.let_send(new).await?;
                 self.drop_points(new).await?;
             } else if !was_held {
                 // It has said nothing yet, and says nothing before it has a point. So it may be taken back.
@@ -829,6 +828,10 @@ impl Agent {
         let points = self.points_of(machine).await?;
         if nets(&self.client.machine(machine.id.clone()).get().await?).is_empty() {
             bail!("another machine has its place already");
+        }
+        if !points.is_empty() && points.iter().all(|point| point.of != machine.id) {
+            // Its takeover was not done, so its nets may still be shut, and only these points say what it may send.
+            self.let_send(machine).await?;
         }
         for point in points {
             self.remove_point(point.id).await?;
