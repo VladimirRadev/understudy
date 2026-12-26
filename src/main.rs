@@ -3,10 +3,8 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail};
 
 mod agent;
-#[cfg_attr(test, allow(dead_code))]
 mod bpf;
 mod flows;
-#[cfg_attr(test, allow(dead_code))]
 mod hold;
 #[cfg(test)]
 mod model;
