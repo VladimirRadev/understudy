@@ -57,7 +57,10 @@ def forks(writer):
     def by_hand(of, name): point = until("a point taken by hand", lambda: vj(f"machine capture {of} --name {name}")["id"]); vx(f"point wait {point}"); return point
     # One from a point that somebody takes, and one from the newest point of the agent, which removes it soon: so the agents pause meanwhile.
     ours = [by_hand(m, "point-1")]; fork(vj(f"point get {ours[0]}"), "fork-1", "worker-0"); [agent(vm, "stop") for vm in ("w0", "w1")]
-    fork(max((p for p in points(m) if "understudy.epoch" in p["labels"]), key=lambda p: int(p["labels"]["understudy.epoch"])), "fork-2", "worker-1"); [agent(vm, "start") for vm in ("w1", "w0")]
+    newest = max((p for p in points(m) if "understudy.epoch" in p["labels"]), key=lambda p: int(p["labels"]["understudy.epoch"]), default=None)
+    if newest: fork(newest, "fork-2", "worker-1")
+    [agent(vm, "start") for vm in ("w1", "w0")]
+    if not newest: check("the original keeps its safe point beside a fork", False, [(x["name"], x["labels"]["understudy"]) for x in vj("machine list")["machines"]]); return
     def there(): return {x["name"]: x for x in vj("machine list --label understudy=on")["machines"] if x["phase"] == "running"}
     def protected(on):
         """Whether the three run on these servers, each with a safe point that the agent took of it."""
