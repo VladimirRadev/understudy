@@ -248,8 +248,8 @@ impl api::machine::machine_server::Machine for Served {
     async fn update(&self, request: Request<api::machine::UpdateRequest>) -> Answer<cp::Placed> {
         let agent = who(&request);
         let asked = request.into_inner();
-        self.0.pass(&agent, "update", &asked.machine, false).await?;
         let labels = asked.described.and_then(|d| d.labels).unwrap().labels;
+        self.0.pass(&agent, "update", &format!("{} {}", asked.machine, labels[LABEL]), false).await?;
         Ok(Response::new(self.0.change(&asked.machine, |m| m.labels = labels)?))
     }
     async fn unplug(&self, request: Request<api::machine::UnplugRequest>) -> Answer<cp::Placed> {

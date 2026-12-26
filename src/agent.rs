@@ -33,7 +33,7 @@ const BOOT: &str = "understudy.boot";
 const FROM: &str = "understudy.from";
 const FIRST: &str = "understudy.first";
 const HELD: &str = "understudy.held";
-/// On a machine with several nets: a takeover is taking them away, one after the other.
+/// A takeover is taking the nets of this machine away.
 const TAKEN: &str = "understudy.taken";
 
 const PORT: u16 = 7415;
@@ -220,7 +220,7 @@ impl Agent {
                         agent.succeed(machine, Instant::now(), true).await
                     }
                 });
-            } else if fenced && machine.wanted == Phase::Stopped
+            } else if fenced && (machine.wanted == Phase::Stopped || machine.labels.contains_key(TAKEN))
                 || machine.on.as_ref().is_some_and(|on| self.silent(on, began))
             {
                 self.tend(machine, |agent, machine| async move { agent.take_over(machine).await });
@@ -497,8 +497,9 @@ impl Agent {
     async fn fence(&self, machine: &Machine) -> Result<Machine> {
         let handle = self.client.machine(machine.id.clone());
         let mut plugged = nets(machine);
-        if plugged.len() > 1 {
-            // If this agent ends in the middle, the next one to look finishes it, and gives the new machine all nets.
+        if !plugged.is_empty() {
+            // If this agent ends in the middle, the next one to look finishes it, and gives the new machine all nets. Without the
+            // mark nobody would: somebody may have taken a net away on purpose.
             let mut update = handle.update();
             for (key, value) in &handle.get().await?.labels {
                 update = update.label(key, value);

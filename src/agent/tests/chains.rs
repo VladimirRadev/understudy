@@ -131,7 +131,7 @@ async fn a_point_that_was_late_is_gone_before_anything_is_let_out() {
 async fn a_machine_that_was_not_marked_is_not_started_again() {
     let (control, _running) = no_port(ONE_NET).await;
     let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
-    control.gate("B update m1", 0, false, true);
+    control.gate("B update m1 replaced", 0, false, true);
     look(&b, &["w0"]).await;
     wait_for("m2", || after(&control, "m1").is_some()).await;
     sleep(LOOK).await;
@@ -398,6 +398,33 @@ async fn a_machine_that_can_never_start_makes_way() {
         }
     }
     panic!("nobody goes on: {:?} {:?}", control.heard(), control.points());
+}
+
+/// The agent loses its answer after it has taken the only net away and before the machine is stopped. Then everybody hears
+/// everybody again, and the machine is wanted running, with no net.
+#[tokio::test]
+async fn a_fence_that_stops_before_its_last_step_is_finished() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    look(&a, &[]).await;
+    has_let_out(&control, "m1").await;
+    control.gate("B stop m1", 0, false, true);
+    look(&b, &["w0"]).await;
+    wait_for("the last net is gone", || control.heard().is_empty()).await;
+    looks(&a, &b, 12).await;
+    assert!(!control.heard().is_empty(), "nobody goes on, although both servers are well");
+}
+
+/// Somebody takes the only net of a machine away. That is no fence, and nobody gives it back.
+#[tokio::test]
+async fn a_net_that_somebody_took_away_stays_away() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    look(&a, &[]).await;
+    has_let_out(&control, "m1").await;
+    a.client.machine(MachineId::from("m1".to_owned())).unplug("eth0").await.unwrap();
+    looks(&a, &b, 8).await;
+    assert!(control.heard().is_empty() && after(&control, "m1").is_none(), "somebody made a machine in its place");
 }
 
 /// Somebody stops a machine that took another one's place long ago. Its first point is gone, and it is off, and that is right.
