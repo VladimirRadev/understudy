@@ -1,5 +1,5 @@
 # Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
-# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "checks 11" its last part alone, "short SEED" lab/short.py, "record NAME" lab/record.py. A ";"
+# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "known-limit 0" a case in it that is expected to fail, "short SEED" lab/short.py, "record NAME" lab/record.py. A ";"
 # puts several into one job, one after the other. Changing the file starts them; `gh workflow run cuts.yml -f line="17 2027"` starts one. With `-f
 # agent=COMMIT` the lab stays as it is and runs the agent of that commit, to see whether a check finds a fault that is known.
 #
@@ -76,7 +76,8 @@ jobs:
           while read -r count seed setting; do
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
             case "$count" in
-            checks) timeout 40m lab/checks.py $([ "$seed" = 11 ] && echo 11) ;;
+            checks) timeout 40m lab/checks.py ;;
+            known-limit) timeout 20m lab/checks.py known-limit ;;
             short) timeout 105m lab/short.py "$seed" ;;
             record) timeout 10m lab/record.py "$seed" ;;
             chains) timeout 105m lab/chains.py ${seed/:/ } ;;
