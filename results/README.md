@@ -3,35 +3,51 @@
 One JSON line for each measurement, as `lab/cuts.py` wrote it on GitHub's x86-64 runners (Intel; on the AMD ones virtax's guests hang at
 boot, three levels of virtualization deep). `lab/table.py FILE...` makes a table of them.
 
-## virtax 0.1.21 as it is released, 25 December
+## virtax 0.1.21 as it is released, 25 and 26 December
 
-The agent had three versions on this release. They differ only in what they do at a takeover: the one of campaign 5 (`5e79c3f`, the same
-source as on 0.1.20), the one with the first fix for chained takeovers (`c138c74`) and the final one with the second (`b0979e5`). A new cluster
-starts with the newest rules, so all measurements ran under rules 10; each `jsonl` file names them in its first line.
+The agent had four versions on this release that were measured. They differ in what they do at a takeover: the one of campaign 5 (`5e79c3f`,
+the same source as on 0.1.20), the first fix for chained takeovers (`c138c74`), the second (`b0979e5`), and the final one (`8a26d79`). What
+was wrong with the first three is in `docs/correctness.md`, "Faults found in our own agent, and how". A new cluster starts with the newest
+rules, so all measurements ran under rules 10; each `jsonl` file names them in its first line.
 
 | File | Lab and agent | What |
 | - | - | - |
-| [`campaign-7.md`](campaign-7.md) | `391c7cb`, final agent | the 51 cuts of the README as a table |
-| `campaign-7-job-1.jsonl`, `-2`, `-3` | the same | the same cuts in three jobs of 17, with the seeds of campaigns 3 to 6 (2027, 2028, 2029). `...-agents.txt` is what the agents logged |
+| [`campaign-8.md`](campaign-8.md) | `e5b177b`, final agent | the 51 cuts of the README as a table |
+| `campaign-8-job-1.jsonl`, `-2`, `-3` | the same | the same cuts in three jobs of 17, with the seeds of campaigns 3 to 7 (2027, 2028, 2029; runs 51867170023, 51867219270 and 51867231062). `...-agents.txt` is what the agents logged |
+| `campaign-8-speed-host-*.jsonl` | the same | the speed on 5 hosts (runs 51867274728 to 51867300042) |
+| `chains-job-*.jsonl`, `...-agents.txt` | `f7ca7ec` and `e5b177b`, final agent | the forced chains of the README, thirty rounds in each of twelve jobs (run 51863962523, and 51867306415 to 51867319381). The last line of each file is counted from the agents' logs. Jobs 3, 4, 9 and 10 delay every opening by 0.3 s, jobs 5, 6, 11 and 12 by 1 s |
+| `run-it.jsonl`, `checks.txt` | `e5b177b`, final agent | the commands of the README's "Run it" in their order (run 51867267511): 5 cuts, not counted among the 51, none lost, and then all 24 checks |
+| [`campaign-7.md`](campaign-7.md) | `391c7cb`, second fix | 51 cuts, the same seeds |
+| `campaign-7-job-1.jsonl`, `-2`, `-3` | the same | the same cuts in three jobs |
 | [`campaign-6.md`](campaign-6.md), `campaign-6-job-*` | `43b1031`, first fix | 51 cuts, the same seeds |
 | [`campaign-5.md`](campaign-5.md), `campaign-5-job-*` | `d11bec3`, before the fixes | 51 cuts, the same seeds |
 | `campaign-5-speed-host-*.jsonl`, `campaign-6-...`, `campaign-7-...` | as the campaigns | the speed on 16 hosts. Two more are in the first job of campaigns 5 and 6 |
 | `pool-300-*.jsonl`, `pool-1000-*`, `pool-2500-*` | as campaign 5; 0.1.20 on the branch `control/virtax-0.1.20` | what the points of a machine take of the pool, on both releases, with that many points. In the runs of 300 the second machine was a shell loop that wrote only between some of the points. In the others it is a Redis that syncs every write |
-| `run-it.jsonl`, `checks.txt` | `0508cae`, final agent | the commands of the README's "Run it" in their order (run 51831583692): 5 cuts, not counted among the 51, none lost, and then the checks. 23 of 24 passed |
+| `run-it-second-fix.jsonl`, `checks-redis-ended.txt` | `0508cae`, second fix | the same commands (run 51831583692): 5 cuts, not counted among the 51, none lost, and then the checks. 23 of 24 passed, see below |
 | `checks-virtax-0.1.18.txt` | branch `control/virtax-0.1.18` | the first 22 checks on virtax 0.1.18 with our patch, where the two of part 7 must fail and do. The third failure is a mistake of the lab: the command that writes the early file failed without a word |
 
 All starts on 0.1.21:
 
-- `lab/checks.py` ran to its end in 18 jobs. The first of them could not count the captures, because the names of layers have
+- `lab/checks.py` ran to its end in 30 jobs. The first of them could not count the captures, because the names of layers have
   changed. With the agent before the fixes, part 9 failed in 2 of 3 jobs, as it must (run 51806652415). Every other check passed,
   but for one. In run 51831583692 the check of part 7 said that 1,881 of 2,316 numbers were missing. What had happened is that
   Redis had ended with code 1 a moment after the start from the disk, virtax had switched the machine off, and the read had been
-  cut short. The check now reads to an end mark. Why Redis ended is not known yet. 40 rounds of a power cut, a takeover, a forced
+  cut short. The check now reads to an end mark, and prints what Redis says when it ends. Why it ended is not known: 750 more starts from
+  the disk did not show it again (run 51844109182). 40 rounds of a power cut, a takeover, a forced
   stop and a start from the disk, with checksums of all program files, were all right (run 51835830446).
-- Only cutting a server off for 1 to 5 s, again and again, on the branch `diagnose/short-cuts`: with the first fix it failed at
-  cut 7 of one job and at cut 32 of another (run 51809159110), with the second it went through 200 in each of two jobs (run
-  51825515492). Two more jobs were cancelled.
-- The same with cuts of about 4 s, on the branch `diagnose/reset`: 300 rounds on 0.1.21 without a fault (run 51796462873). On
+- Only cutting a server off for 1 to 5 s, again and again: with the first fix it failed at cut 7 of one job and at cut 32 of another (run
+  51809159110, branch `diagnose/short-cuts`), with the second it went through 200 in each of two jobs (run 51825515492), and in none of these 400 was a
+  machine taken over twice in a row. With the final agent: 200 in each of two jobs without a fault, and again no machine that had let nothing out was taken over (runs 51867325961 and 51867332018, branch `diagnose/short-cuts-2`).
+- Tries of the forced chains. With `9c5a929`: 10 rounds, one connection reset (run 51850546413). With `992a41c`: 30 rounds, one connection reset
+  (run 51852868018). With `b3e948e`: 50 rounds, one connection reset (run 51854492478). With `5d6aad8`: 75 rounds, none wrong (run 51855912092), and then 3 of 180 (run 51857613842), with three different causes. All of them were faults of ours and are fixed. The agent of
+  `1270937` under the same chains, on the branch `control/agent-1270937`: 2 of 50 rounds went wrong, one with a reset connection and one with a
+  machine that nobody took any more (run 51854665828). So a job of 25 rounds can pass with a faulty agent, and one did.
+- The Actions page shows 22 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
+  such a job ended with an error. The other 18 have a job that really failed, and most have such AMD jobs beside it: 6 times a fault of our agent
+  or its rule for the ingress node, 6 times a mistake of the lab, 3 times a control that has to fail, once the reset connection and once the Redis
+  that ended (both above), and once the check of the format.
+- The same with cuts of about 4 s, on the branch `diagnose/reset`: 300 rounds on 0.1.21 in two jobs without a fault, and in a third nobody
+  could go on with the machine after 6 rounds, a fault of our agent that we overlooked until 26 December (run 51796462873). On
   0.1.20 the fault of our agent showed after 5 rounds in one job and after 74 in the other (run 51804264647). Nobody reset a
   connection in any of them.
 - The two pool runs of 2,500 points ended early, in the second half: the pool had filled the 40 GB of the lab's control VM. One

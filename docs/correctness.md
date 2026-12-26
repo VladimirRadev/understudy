@@ -37,8 +37,9 @@ Three layers, the first alone is enough for what the outside sees:
   take the newest.
   Proof: "n ready, then nets there" on one node means that n became ready before the unplugging in the cluster's log. The
   takeover reads the points after the unplugging, so it finds n. It starts from n or newer. Nothing that left is lost.
-  Stale answers do no harm, because the order in the log is what counts. A wrong verdict does none either: a machine whose
-  server was well all along is moved, at the price of a pause.
+  Stale answers do no harm, because the order in the log is what counts. One wrong verdict does none either: a machine whose
+  server was well all along is moved, at the price of a pause. Several in a row need more than this proof, which is about one takeover.
+  They need the rule of (d), and [our own faults](#faults-found-in-our-own-agent-and-how) were there.
 
 Step by step, why a server that is cut off cannot say anything new, although nobody tells it about the takeover:
 1. Everything the machine sends goes into the hold, a queue in the server's kernel. Nothing leaves it by itself or with time.
@@ -67,8 +68,15 @@ The nasty moments:
   falls between the answers and the opening: the late epoch does go out beside the new machine, and the client notices nothing.
 - Test H (`lab/checks.py`, part 9): a server is cut off ten times, for 1 to 5 s, so that both agents can be wrong about each other. After
   each cut one machine must be left, with a safe point, and the client must go on over its one connection.
+- Test I (`lab/chains.py`): takeovers in a row, most of them by a wrong verdict, and many of a machine that has let nothing out yet. The agents do not hear
+  each other for up to 12 s while both reach the control node, so that each takes the machine from the other again and again. Servers are cut
+  off, agents are stopped for a moment or killed, also at the same time, and every fifth round ends with a power cut. The machine has two
+  nets. After each round one machine must be left, with both nets and no point of another one, and the client must go on over its one connection.
 - Test C: `src/model.rs` has the rule for one takeover as a small model and goes through every order of cut, heal, late report, crash of the
-  agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing.
+  agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing. A second one has a chain of four
+  machines, see (d).
+- Test J: `src/agent/tests/chains.rs` runs the agent itself against an imitated control node, which holds back or refuses single calls of one
+  agent. So it can test orders of events that a real cluster does not give on demand. There is no hold and no network in it.
 
 ## (c) A packet may leave only after the point that covers it is safe
 - Linux has the queue for it: `net/sched/sch_plug.c`. In the source of Linux 7.0, its header comment describes
@@ -97,20 +105,31 @@ Only to one after which nothing it said was heard without a hold. A point is not
 - An agent that finds a running machine of its worker without a hold does not know what it has said. It removes the points and
   begins anew. The same goes for a machine that gets another net, that somebody stopped or hibernated, or that nobody wants
   protected any more: first the points go, then the hold.
-- A machine that took another one's place goes on from that one's point until it has a safe one of its own, because until then it
-  has let nothing out: its hold is closed before its first packet. So a second failure right after a takeover loses nothing
-  either (part 4 of `lab/checks.py`).
-- And later nobody may go back to that one's points. An agent can be late: it has read an old point, and wants to start the old machine from
-  it when others have long gone on. All that would stop it is the address, which is free for a moment during every takeover. So before a
-  machine lets out its first epoch, its agent takes four steps, once the machine's first own point is ready:
+- A machine that took another one's place is taken back to a point of a machine before it until it has a safe one of its own, because until
+  then it has let nothing out: its hold is closed before its first packet. So a second failure right after a takeover loses nothing either
+  (part 4 of `lab/checks.py`). Which machines came before it is written on every machine and every point: the label `understudy.first`
+  names the first machine of the chain.
+- That the hold was closed in time is written on the machine too (`understudy.held`), once it is so. If the agent dies before, or its server
+  does, the machine may have said anything. Then nobody goes on from an older point. It stands still until its own server is back.
+  That one takes it back to the older point, because what it said is gone with its memory in any case.
+- And once it has let something out, nobody may go back to a point of a machine before it, not only of the last one. An agent can be late: it
+  has read an old point, and wants to start the old machine from it when others have long gone on. All that would stop it is the address,
+  which is free for a moment during every takeover. So before a machine lets out its first epoch, its agent takes four steps, once the
+  machine's first own point is ready:
   1. It looks whether the machine still has its net. If so, whoever takes the machine over later will find its own point, and nobody needs an
      older one.
-  2. It removes all points of the machines before it. From then on nobody can start from one.
+  2. It removes all points of all machines before it. From then on nobody can start from one.
   3. It looks once more. If the net is still there, the address was never free until now, so nobody has started from one either.
   4. It opens the hold.
 
-  `src/model.rs` has this as a second model. Each shorter or other order fails there: without the last look, or with the removal after the
-  opening, an old state can come back, and with the removal before the first look a rightful successor loses the point it was started from.
+  `src/model.rs` goes through every order of this for a chain of four machines, any of them made by an agent that was late. Each shorter or
+  other order fails there: without the last look, or with the removal after the opening, an old state can come back; with the removal
+  before the first look a rightful successor loses the point it was started from; and with the points of the last two machines alone, which
+  is what this agent removed until `2203c50`, an old state can come back in the third takeover.
+- A late agent can still make a machine in the one moment between steps 1 and 2. That machine has said nothing, and it cannot start, because its
+  point is removed. virtax stops it, and the agent then takes its net away, so that the rightful one can go on.
+- Before a new machine is heard for the first time, everything else of the takeover is done: what is public leads to it, those before it are
+  marked as replaced, and its callers are known (e). An agent that is started again in the middle finishes that first.
 - One case is the other way round. A server that loses its power and comes back before anybody took its machine starts it from its
   disks, with an empty memory. A point says which start of the server it belongs to. If that start is over, the agent takes the
   machine back to its point (part 5). Between the start from the disks and that moment, the machine speaks as if it were new.
@@ -161,7 +180,7 @@ Three more faults that 0.1.21 fixes could have touched us. We have seen none of 
   the pool read as zeros there. In our cuts every server comes back and soon takes the machine again, so this could have met us at every second
   takeover. The cuts could not show it, because their Redis never reads its disk again. So what the machine answered from memory was measured, and
   what its disk held on a server that had lost its power before was not. Test G looks at that now. It passed in both runs on 0.1.20 and in
-  all 18 on 0.1.21. So we have not seen the fault in our own case, but two runs do not show that 0.1.20 was safe.
+  all 30 on 0.1.21. So we have not seen the fault in our own case, but two runs do not show that 0.1.20 was safe.
 - **A capture while the storage server starts again** ([2017](https://github.com/boxd-sh/virtax/issues/2017),
   [2057](https://github.com/boxd-sh/virtax/issues/2057)) could become ready without the last writes to the disk. Our agent takes a point about twice a
   second, so on a server that lives, a restart of `virtax-storage` alone would probably have met this. We have never tried that. In our cuts the
@@ -171,31 +190,58 @@ Three more faults that 0.1.21 fixes could have touched us. We have seen none of 
   lives and a point waits at that very moment, the takeover could have chosen one that starts no machine. We conclude that from the
   report. We have not seen a machine that did not start for this reason; those that did not were our own fault (next section). 0.1.21 takes a waiting point before it makes the change.
 
-## A fault of our own, found on 25 December
-Until `c138c74` the agent did two things wrong when a server was cut off for a short time.
+## Faults found in our own agent, and how
+All of these are fixed in this version. The version on `main` before it (`3ccc725`) has all but the ones marked with "since". No cut of the
+campaigns met any of them: a server without power has no agent that could be wrong, and each of those cuts ended with one machine and the
+right counter. That says something about those cuts, not about the agent.
 
-- **It judged others by a time in which it had heard nothing itself.** When the cut healed after a few seconds, its question to the control node was
-  answered late, and it called the other agent silent at once. So it took a machine away from a server that was well. That costs a pause and
-  no data. Now it begins to listen anew after a second without an answer.
-- **It did not finish a chain.** When both agents were wrong about each other at the same moment, a machine was taken over again before its
-  successor was done. The first machine of the chain then stayed marked as protected, with a safe point, and both agents tried again and again to
-  start it from there. Its public port still led to it, so the client was cut off. Only the address, which was in use, kept them from it. A later
-  takeover frees the address for a moment, and then an old state could have come back, and confirmed writes would have been lost. We have not seen
-  that last step, but nothing excluded it. The argument and the model had covered one takeover, not a chain of them.
+1. **Repeating one check many times** (part 2, on 25 December) showed two faults. Until `c138c74`:
+   - *It judged others by a time in which it had heard nothing itself.* When a cut healed after a few seconds, its question to the control
+     node was answered late, and it called the other agent silent at once.
+   - *It did not finish a chain.* When both agents were wrong about each other at the same moment, a machine was taken over again before its
+     successor was done. The first machine stayed marked as protected, with a safe point, and the public port still led to it. So the client
+     was cut off, and both agents tried again and again to start the old machine. Only the address, which was in use, kept them from it.
+2. **Repeating the new check in longer jobs** showed that our fix `c138c74` was wrong in both halves. It removed the old points before the
+   first look, so a rightful successor could lose the point it was started from. And its verdict was still wrong, because it was given in the
+   very look that had waited. It had passed Test H in 4 of 4 jobs, and then failed after 7 and after 32 short cuts. `b0979e5` corrected both.
+   (Since `c138c74`.)
+3. **A review by somebody else**, who read the agent and ran it against an imitated control node, showed that `b0979e5` holds for one
+   takeover and one more, and not for longer chains. 400 short cuts had passed with it, but in none of them was a machine taken over twice in
+   a row, and we had not counted that. Until `2203c50`:
+   - An agent knew only the points of the machine right before its own. An older one could stay for good, and an agent that was late could go
+     back to it. Confirmed writes would have been lost.
+   - When marking a replaced machine or leading its public port failed once, and the next takeover came before that was repeated, nobody
+     made it good any more. The agents tried to start the old machine for ever, or the port led nowhere for good.
+   - A slow agent could lead the port of the right machine to one that was already taken over. If it died just then, that was for good.
+     (Since `c138c74`.)
+   - A machine with two nets could lose its last safe point when its server was well and wrongly judged. Its agent saw one net go, took that
+     for a change that somebody had asked for, and removed the points. Then nobody could go on.
+   - When an agent died after it had asked for a machine and before it had closed its hold, the machine could say anything, and could still be
+     taken back to the point before.
+   - When the control node regularly took longer than about 0.75 s to answer, no agent called another one silent any more, and nothing said so.
+     (Since `b0979e5`.)
+4. **Forcing chains on the real cluster** (Test I) showed two in its first 40 rounds, and three more in the next 305, when we already took the
+   agent for finished:
+   - An agent that was killed in the middle of a takeover, and started again, let the new machine be heard before its callers were known. The
+     answer left under the server's own address, the caller's computer reset the connection it did not know, and it ended. (Until `6cd1ae1`.)
+   - An agent that was stopped for a moment between making a machine and closing its hold caused the same. Now virtax lets nothing out of a new
+     machine to the outside until the takeover is done. (Until `ca824d2`.)
+   - The old server may still let out its last confirmed epoch after the takeover, see (b). If it was well and knew of the takeover, it no
+     longer knew the callers, and that epoch left the same wrong way. (Until `dc3c6e0`. The lab stretches that moment to a second, otherwise it is
+     far below a millisecond.)
+   - An agent was stopped between taking away the first and the second net of a machine. The machine's own agent took the net that was left for
+     all there is, removed the points with both, and the first net was gone for good. Now a mark on the machine says that a takeover has begun,
+     and whoever finds it finishes that. (Until `dc3c6e0`.)
+   - The rule for the ingress node, which keeps its kernel from resetting callers during a takeover, began at port 1024. virtax gives out lower
+     ports too, about once in 64 times. (Until `8a26d79`.)
+5. **Writing these tests** made us read what virtax does in such cases, and showed three more.
+   - The machine of a late agent whose point is gone cannot start, but it kept the address for good, and nobody could go on. We had listed that
+     as a limit. (Until `6cd1ae1`.)
+   - An agent waited up to a minute for its new machine to run, although that had been taken over long ago. (Until `5d6aad8`.)
+   - systemd gave up on an agent for good that found no control node five times within ten seconds. (Until `6e77969`.)
 
-We found it when we repeated part 2 of the checks many times. Test H (`lab/checks.py`, part 9) now cuts a server off ten times, for 1 to 5
-s. The agent before the fix failed it in 2 of 3 jobs. Our first fix (`c138c74`) passed it in 4 of 4, and it was still wrong: it removed
-the old points before the first look. In longer jobs of the same it failed after 7 and after 32 short cuts, because a rightful successor
-had lost its point. The second fix (`b0979e5`) is the four steps in (d). It passed Test H in all jobs that ran it, 5 of 5. In two long
-jobs it went through 400 short cuts, and none went wrong.
-
-The campaigns up to number 6 ran with one or both of these faults. None of their cuts met them. A server without power has no agent that
-could be wrong, and each of those cuts ended with one machine and the right counter.
-
-Two cases remain that we have not tested. If the agents cannot hear each other for long and both still reach the control node, each will
-take the other's machines again and again. By the rule above nothing is lost, but the machines hardly get on. And a request to make a
-machine that is on its way for so long that a successor has come and gone meanwhile could get the address with a point that is then
-removed. Such a machine says nothing wrong, but it stands in the way until somebody removes it.
+The argument and the model had been right about what they covered, and that was one takeover. Our tests had been right about what they
+measured, and nobody had asked how often they met the case they were made for. `lab/chains.py` counts that now.
 
 ## Two failures in a row
 A server that has just come back can take a machine as soon as its worker follows the cluster again, usually a second or two after
@@ -207,5 +253,5 @@ to take machines, but nothing is lost: the points are in the pool.
 
 virtax 0.1.19 fixed a fault that fits what we saw: a leader that waited for the answer of a node could send it nothing more once
 that node had lost its power ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). On 0.1.20 and 0.1.21 no worker stood
-still, in 204 cuts and in 35 runs of `lab/checks.py` with two or three power cuts each. We have not shown that 1903 was the cause
+still, in 306 cuts, 72 power cuts among the forced chains and in 47 runs of `lab/checks.py` with two or three power cuts each. We have not shown that 1903 was the cause
 of what we saw.
