@@ -42,24 +42,26 @@ def listen():
     lab/tunnel.pcap.log. Seen on the bridge outside the servers."""
     for name, what in ("packets.log", ["-ttlnn", f"tcp and not port 22 and (host {public} or host 172.30.0.1)"]), ("tunnel.pcap.log", ["-U", "-s", "200", "-w", "-", "udp port 6082"]):
         subprocess.Popen(["sudo", "timeout", "7000", "tcpdump", "-i", "lab0", *what], stdout=open(f"{cuts.here}/{name}", "a"), stderr=subprocess.DEVNULL)
-    for vm in "ctl", "w0", "w1": subprocess.run([f"{cuts.here}/on", "-p", vm, f"{cuts.here}/node/maps.py"], check=True)
+    for vm in "ctl", "w0", "w1": subprocess.run([f"{cuts.here}/on", "-p", vm, f"{cuts.here}/node/maps.py", f"{cuts.here}/node/knock.py"], check=True)
 def journal():
     with open(f"{cuts.here}/ingress.log", "w") as file: file.write(on("ctl", "sudo journalctl -u virtax-ingress -o short-unix --no-pager -q | sed 's/\\x1b\\[[0-9;]*m//g'"))
 
 def taken_over(rounds):
     m, port = start("quiet-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); until("Redis answers", lambda: ask(port, b"PING"))
     for n in range(rounds):
-        now = until("a safe point", safe); here = "w" + now["on"][-1]; address = address_of(now["id"]); by_hand, by_itself = Quiet(port), Quiet(port); key, back = entry(address, by_hand.own, port)
-        tell(port, f"say:{n}a"); result = {"n": n, "before_s": [q.hears(f"say:{n}a", 20) for q in (by_hand, by_itself)], "kept_before": kept(address, by_hand.own)}; time.sleep(4)
+        now = until("a safe point", safe); here = "w" + now["on"][-1]; address = address_of(now["id"]); by_hand, by_itself, knocked = Quiet(port), Quiet(port), Quiet(port); all_three = by_hand, by_itself, knocked; key, back = entry(address, by_hand.own, port)
+        tell(port, f"say:{n}a"); result = {"n": n, "before_s": [q.hears(f"say:{n}a", 20) for q in all_three], "kept_before": kept(address, by_hand.own)}; time.sleep(4)
         on(here, "sudo systemctl kill -s KILL understudy; sudo systemctl stop understudy"); taken_by("worker-" + str(1 - int(here[-1]))); agent(here, "start"); until("a safe point", safe)
-        result["kept_after"] = kept(address, by_hand.own); result["clients_told"] = tell(port, f"say:{n}b"); result["after_s"] = [q.hears(f"say:{n}b", 15) for q in (by_hand, by_itself)]
+        result["kept_after"] = kept(address, by_hand.own); result["clients_told"] = tell(port, f"say:{n}b"); result["after_s"] = [q.hears(f"say:{n}b", 15) for q in all_three]
         if f"say:{n}b" not in by_hand.heard:
             result["put_back"] = maps("ctl", "put", "VIRTAX_ENTERED", key, back); result["the_same_after_that_s"] = by_hand.hears(f"say:{n}b", 60)
             result["the_other_still_waits"] = f"say:{n}b" not in by_itself.heard; by_itself.socket.sendall(b"PING\r\n"); result["the_other_after_it_sent_something_s"] = by_itself.hears(f"say:{n}b", 60)
+            there = "w" + until("one machine", safe)["on"][-1]; result["knocked"] = on(there, f"sudo python3 knock.py {knocked.own[0]} {knocked.own[1]} {public} {port}").strip(); time.sleep(1); result["kept_after_the_knock"] = kept(address, knocked.own)
+            result["the_knocked_one_after_that_s"] = knocked.hears(f"say:{n}b", 60); tell(port, f"say:{n}d"); result["all_go_on_s"] = [q.hears(f"say:{n}d", 20) for q in all_three]; knocked.socket.sendall(b"PING\r\n"); result["and_the_knocked_one_is_answered_s"] = knocked.hears("pong", 20)
         else:
-            result["deleted"] = maps("ctl", "delete", "VIRTAX_ENTERED", key); tell(port, f"say:{n}c"); result["after_that_s"] = [q.hears(f"say:{n}c", 15) for q in (by_hand, by_itself)]
+            result["deleted"] = maps("ctl", "delete", "VIRTAX_ENTERED", key); tell(port, f"say:{n}c"); result["after_that_s"] = [q.hears(f"say:{n}c", 15) for q in all_three]
             result["put_back"] = maps("ctl", "put", "VIRTAX_ENTERED", key, back); result["the_same_after_that_s"] = by_hand.hears(f"say:{n}c", 60)
-        say("a client that only listens, over a takeover", **result); by_hand.socket.close(); by_itself.socket.close()
+        say("a client that only listens, over a takeover", **result); [q.socket.close() for q in all_three]
     vx(f"machine update {machine_of(port)} --label understudy=off")
 
 def stuck(writer):
