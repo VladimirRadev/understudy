@@ -45,7 +45,7 @@ def journal():
     with open(f"{cuts.here}/ingress.log", "w") as file: file.write(on("ctl", "sudo journalctl -u virtax-ingress -o short-unix --no-pager -q | sed 's/\\x1b\\[[0-9;]*m//g'"))
 
 def taken_over(rounds):
-    m, port = start("quiet-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe)
+    m, port = start("quiet-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); until("Redis answers", lambda: ask(port, b"PING"))
     for n in range(rounds):
         now = until("a safe point", safe); here = "w" + now["on"][-1]; address = address_of(now["id"]); by_hand, by_itself = Quiet(port), Quiet(port); key, back = entry(address, by_hand.own, port)
         tell(port, f"say:{n}a"); result = {"n": n, "before_s": [q.hears(f"say:{n}a", 20) for q in (by_hand, by_itself)], "kept_before": kept(address, by_hand.own)}; time.sleep(4)
