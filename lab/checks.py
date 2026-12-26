@@ -41,6 +41,37 @@ def missing(m, told):
         if vj(f"machine get {m}")["phase"] == "stopped": print("      Redis ended by itself:", " | ".join(vx(f"machine logs {m}", check=False).splitlines()[-8:])[-900:], flush=True); vx(f"machine start {m}")
     there = set(until("the file is read to its end", read, 200)); return [n for n in range(1, told + 1) if str(n) not in there]
 
+def holds(what, true, limit=90):
+    try: until(what, true, limit); return True
+    except RuntimeError: return False
+def forks(writer):
+    """Two machines made from points of one that was taken over once, as virtax's documentation shows it (docs.virtax.dev/build/fork)."""
+    writer.stopping = True; cuts.end(until("one machine", machine)["id"])
+    for old in vj("machine list").get("machines", []): vx(f"machine stop {old['id']} --force --wait"); vx(f"machine remove {old['id']}")
+    m, port = cuts.start("original", "--label understudy=on"); net = vj(f"machine get {m}")["shape"]["devices"][1]["network"]; writer = Writer(port); writer.start(); until("a safe point", safe); time.sleep(3)
+    power("w0", "cut"); m = taken_by("worker-1"); power("w0", "on"); stood = cuts.returned("its old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"]); print(f"      virtax-control had to be started again: {stood}"); until("a safe point", safe)
+    def points(of): return [p for p in vj("point list").get("points", []) if p["of"] == of and p.get("ready")]
+    def fork(point, name, worker):
+        copy = vj(f"disk copy {next(d['disk'] for d in point['disks'] if d['name'] == 'boot')} --name {name}")["id"]; vx(f"disk wait {copy}")
+        made = vj(f"machine create {copy} --point {point['id']} --name {name} --net eth0={net} --on {worker}")["id"]; until(f"{name} runs", lambda: vj(f"machine get {made}")["phase"] == "running", 60)
+    def by_hand(of, name): point = until("a point taken by hand", lambda: vj(f"machine capture {of} --name {name}")["id"]); vx(f"point wait {point}"); return point
+    # One from a point that somebody takes, and one from the newest point of the agent, which removes it soon: so the agents pause meanwhile.
+    ours = [by_hand(m, "point-1")]; fork(vj(f"point get {ours[0]}"), "fork-1", "worker-0"); [agent(vm, "stop") for vm in ("w0", "w1")]
+    fork(max((p for p in points(m) if "understudy.epoch" in p["labels"]), key=lambda p: int(p["labels"]["understudy.epoch"])), "fork-2", "worker-1"); [agent(vm, "start") for vm in ("w1", "w0")]
+    def there(): return {x["name"]: x for x in vj("machine list --label understudy=on")["machines"] if x["phase"] == "running"}
+    def protected(on): return lambda: (lambda all: set(all) == {"original", "fork-1", "fork-2"} and [all[n]["on"] for n in ("original", "fork-1", "fork-2")] == on and all(any("understudy.epoch" in p["labels"] and p["id"] not in ours for p in points(x["id"])) for x in all.values()))(there())
+    def counts(): return {name: int(vx(f"machine exec {there()[name]['id']} -- redis-cli get n")) for name in ("fork-1", "fork-2")}
+    def leads_to(): return next(p.get("to", {}).get("machine") for p in vj("port list")["ports"] if p["port"] == port)
+    ready = holds("three machines", protected(["worker-1", "worker-0", "worker-1"])); time.sleep(20); now = there()
+    check("the original and both forks are there after 20 s, each with a safe point of its own", ready and holds("three machines", protected(["worker-1", "worker-0", "worker-1"]), 10) and now["original"]["id"] == m, sorted(now))
+    if ready:
+        ours.append(by_hand(now["fork-2"]["id"], "point-2")); had = counts(); until("a safe point", protected(["worker-1", "worker-0", "worker-1"])); known = writer.confirmed; power("w1", "cut"); cut = time.time()
+        check("after the next power cut all three are there on the other server, each with a safe point of its own", holds("three machines", protected(["worker-0"] * 3)), sorted((x["name"], x["on"]) for x in there().values())); goes_on(writer, cut + 2)
+        check("the public port leads to the original, which has every confirmed write", leads_to() == there()["original"]["id"] and has(port) >= known, f"{known} confirmed, Redis has {has(port)}")
+        check("each fork has what it had", counts() == had, had); power("w1", "on"); cuts.returned("the old machines are ended", lambda: not vj("machine list --label understudy=replaced")["machines"])
+    check("the client of the original goes on over its one connection", writer.wrong is None and leads_to() == there().get("original", {}).get("id"), writer.wrong or f"{writer.confirmed} confirmed")
+    left = {p["id"] for p in vj("point list")["points"]}; check("the points that somebody took are left alone", set(ours) <= left, [p in left for p in ours])
+
 def main():
     print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
 
@@ -132,6 +163,8 @@ def main():
         except RuntimeError as error: wrong = f"cut {n + 1}, {length:.1f} s: {error}"
         if wrong or writer.wrong: break
     check("after each cut one machine is left, and the client goes on over its one connection", not wrong and writer.wrong is None, wrong or writer.wrong or f"the machine was on the other server after {moved} of 10, {writer.confirmed} confirmed")
+    print("\n10. Somebody makes two machines from points of one that was taken over once. Then the server of the original and of one of them loses its power.")
+    forks(writer)
     print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()

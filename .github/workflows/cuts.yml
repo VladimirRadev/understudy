@@ -1,18 +1,19 @@
 # Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
-# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "record NAME" lab/record.py. A ";"
-# puts several into one job, one after the other. Changing the file starts them; `gh workflow run cuts.yml -f line="17 2027"` starts one.
+# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "short SEED" lab/short.py, "record NAME" lab/record.py. A ";"
+# puts several into one job, one after the other. Changing the file starts them; `gh workflow run cuts.yml -f line="17 2027"` starts one. With `-f
+# agent=COMMIT` the lab stays as it is and runs the agent of that commit, to see whether a check finds a fault that is known.
 #
 # Three levels of virtualization deep, virtax's guests hang at boot on the AMD hosts that GitHub gives out, not on Intel's. A job that
 # meets one ends at once and WITHOUT an error, although it has measured nothing: it says so in its summary and in its check, and it has no
 # result file. Only a job with a result file has run. `gh run rerun --job ID` gives it another host.
 name: cuts
-run-name: "${{ inputs.line }}"
+run-name: "${{ inputs.line }}${{ inputs.agent && format(' with the agent of {0}', inputs.agent) }}"
 on:
   push:
     branches-ignore: [main]
     paths: [lab/campaigns]
   workflow_dispatch:
-    inputs: {line: {description: "a line as in lab/campaigns", required: true}}
+    inputs: {line: {description: "a line as in lab/campaigns", required: true}, agent: {description: "the full hash of the commit whose agent runs, if not this one"}}
 permissions: {contents: read, checks: write}
 jobs:
   campaigns:
@@ -24,6 +25,9 @@ jobs:
         with: {path: "~/.cargo/registry\n~/.cargo/git\ntarget", key: "zig-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}", restore-keys: "zig-${{ hashFiles('Cargo.lock') }}-\nzig-"}
       - run: rustup toolchain install stable --profile minimal -t x86_64-unknown-linux-musl --no-self-update && rustup default stable
       - run: pip install --quiet --user --break-system-packages cargo-zigbuild ziglang && echo ~/.local/bin >> "$GITHUB_PATH"
+      - if: inputs.agent != ''
+        run: git fetch -q --depth 1 origin "$AGENT" && git checkout FETCH_HEAD -- src && git status --short
+        env: {AGENT: "${{ inputs.agent }}"}
       - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
       - uses: actions/upload-artifact@v6
         with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
@@ -72,7 +76,8 @@ jobs:
           while read -r count seed setting; do
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
             case "$count" in
-            checks) timeout 25m lab/checks.py ;;
+            checks) timeout 40m lab/checks.py ;;
+            short) timeout 105m lab/short.py "$seed" ;;
             record) timeout 10m lab/record.py "$seed" ;;
             chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
