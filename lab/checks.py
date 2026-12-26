@@ -59,7 +59,12 @@ def forks(writer):
     ours = [by_hand(m, "point-1")]; fork(vj(f"point get {ours[0]}"), "fork-1", "worker-0"); [agent(vm, "stop") for vm in ("w0", "w1")]
     fork(max((p for p in points(m) if "understudy.epoch" in p["labels"]), key=lambda p: int(p["labels"]["understudy.epoch"])), "fork-2", "worker-1"); [agent(vm, "start") for vm in ("w1", "w0")]
     def there(): return {x["name"]: x for x in vj("machine list --label understudy=on")["machines"] if x["phase"] == "running"}
-    def protected(on): return lambda: (lambda all: set(all) == {"original", "fork-1", "fork-2"} and [all[n]["on"] for n in ("original", "fork-1", "fork-2")] == on and all(any("understudy.epoch" in p["labels"] and p["id"] not in ours for p in points(x["id"])) for x in all.values()))(there())
+    def protected(on):
+        """Whether the three run on these servers, each with a safe point that the agent took of it."""
+        def true():
+            now = there(); own = {p["of"] for p in vj("point list").get("points", []) if p.get("ready") and "understudy.epoch" in p["labels"] and p["id"] not in ours}
+            return {name: x["on"] for name, x in now.items()} == dict(zip(("original", "fork-1", "fork-2"), on)) and {x["id"] for x in now.values()} <= own
+        return true
     def counts(): return {name: int(vx(f"machine exec {there()[name]['id']} -- redis-cli get n")) for name in ("fork-1", "fork-2")}
     def leads_to(): return next(p.get("to", {}).get("machine") for p in vj("port list")["ports"] if p["port"] == port)
     ready = holds("three machines", protected(["worker-1", "worker-0", "worker-1"])); time.sleep(20); now = there()
@@ -71,6 +76,15 @@ def forks(writer):
         check("each fork has what it had", counts() == had, had); power("w1", "on"); cuts.returned("the old machines are ended", lambda: not vj("machine list --label understudy=replaced")["machines"])
     check("the client of the original goes on over its one connection", writer.wrong is None and leads_to() == there().get("original", {}).get("id"), writer.wrong or f"{writer.confirmed} confirmed")
     left = {p["id"] for p in vj("point list")["points"]}; check("the points that somebody took are left alone", set(ours) <= left, [p in left for p in ours])
+
+def stopped_early():
+    """Somebody stops the new machine before its takeover is done, perhaps before it has run at all, and starts it again later."""
+    _, port = cuts.start("stopped-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); time.sleep(3); power("w0", "cut")
+    m = until("the new machine", lambda: next((x["id"] for x in vj("machine list --label understudy=on")["machines"] if x.get("on") == "worker-1"), None), 60); vx(f"machine stop {m} --force --wait")
+    let_out = on("w1", f"sudo journalctl -u understudy -o cat --no-pager | grep -cE '^{m}: epoch [0-9]+ safe in' || true").strip(); time.sleep(4); until("it is started", lambda: vx(f"machine start {m}") or True, 30)
+    heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG")
+    check("a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point", heard and holds("a safe point", safe) and machine()["id"] == m, f"it had let out {let_out} epochs before")
+    power("w0", "on"); cuts.returned("the old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"])
 
 def main():
     print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
@@ -165,6 +179,8 @@ def main():
     check("after each cut one machine is left, and the client goes on over its one connection", not wrong and writer.wrong is None, wrong or writer.wrong or f"the machine was on the other server after {moved} of 10, {writer.confirmed} confirmed")
     print("\n10. Somebody makes two machines from points of one that was taken over once. Then the server of the original and of one of them loses its power.")
     forks(writer)
+
+    print("\n11. The server loses its power, and somebody stops the new machine before its takeover is done. Later it is started again."); stopped_early()
     print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()
