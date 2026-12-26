@@ -4,7 +4,7 @@ again. Every answer, every packet that leaves a server, what waits in the holds 
 usage: record.py hold      the server loses its power
        record.py nohold    the same without a hold: start the agents with UNDERSTUDY_NO_HOLD=1000
        record.py chain     the server is cut off, and the one that takes over loses its power before the new machine has let anything out
-       record.py verdict   the server is cut off, but it lives. Both machines run, and each sends a number five times a second
+       record.py verdict   the server is cut off, but it lives. Both machines run, and each says number after number to the outside
 `t` counts seconds from the first failure by the clock of the computer around the lab. What a server noted is brought to that clock by the
 difference in the first line. The last line is calculated from the lines before it."""
 import json, os, re, socket, subprocess, sys, threading, time
@@ -42,7 +42,7 @@ def main():
                     if found := re.match(r"(\d+\.\d+) (.*)", line): read(vm, float(found[1]) - clocks[vm], found[2].strip())
         threading.Thread(target=run, daemon=True).start()
     m, port = cuts.start("film-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); address = address_of(m); last = {}
-    if scene == "verdict":  # it says a number to the outside five times a second
+    if scene == "verdict":  # it says number after number to the outside
         vx(f"machine exec {m} -- sh -c 'nohup sh -c \"(i=0; while :; do i=\\$((i+1)); echo \\$i; sleep 0.2; done) | nc -u 172.30.0.1 {TICKS}\" > /dev/null 2>&1 &'")
         ear = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); ear.bind(("0.0.0.0", TICKS))
         def hear():

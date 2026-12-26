@@ -77,6 +77,7 @@ The nasty moments:
   machines, see (d).
 - Test J: `src/agent/tests/chains.rs` runs the agent itself against an imitated control node, which holds back or refuses single calls of one
   agent. So it can test orders of events that a real cluster does not give on demand. There is no hold and no network in it.
+  With the agent of `1270937` 15 of its 18 tests fail. The other three guard what was right before.
 
 ## (c) A packet may leave only after the point that covers it is safe
 - Linux has the queue for it: `net/sched/sch_plug.c`. In the source of Linux 7.0, its header comment describes

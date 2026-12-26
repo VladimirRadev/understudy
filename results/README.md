@@ -24,6 +24,7 @@ rules, so all measurements ran under rules 10; each `jsonl` file names them in i
 | `campaign-5-speed-host-*.jsonl`, `campaign-6-...`, `campaign-7-...` | as the campaigns | the speed on 16 hosts. Two more are in the first job of campaigns 5 and 6 |
 | `pool-300-*.jsonl`, `pool-1000-*`, `pool-2500-*` | as campaign 5; 0.1.20 on the branch `control/virtax-0.1.20` | what the points of a machine take of the pool, on both releases, with that many points. In the runs of 300 the second machine was a shell loop that wrote only between some of the points. In the others it is a Redis that syncs every write |
 | `run-it-second-fix.jsonl`, `checks-redis-ended.txt` | `0508cae`, second fix | the same commands (run 51831583692): 5 cuts, not counted among the 51, none lost, and then the checks. 23 of 24 passed, see below |
+| [`footage/`](footage/) | `1331433` and `5452708`, final agent | five scenes as raw data with times, for a film |
 | `checks-virtax-0.1.18.txt` | branch `control/virtax-0.1.18` | the first 22 checks on virtax 0.1.18 with our patch, where the two of part 7 must fail and do. The third failure is a mistake of the lab: the command that writes the early file failed without a word |
 
 All starts on 0.1.21:
@@ -42,10 +43,11 @@ All starts on 0.1.21:
   (run 51852868018). With `b3e948e`: 50 rounds, one connection reset (run 51854492478). With `5d6aad8`: 75 rounds, none wrong (run 51855912092), and then 3 of 180 (run 51857613842), with three different causes. All of them were faults of ours and are fixed. The agent of
   `1270937` under the same chains, on the branch `control/agent-1270937`: 2 of 50 rounds went wrong, one with a reset connection and one with a
   machine that nobody took any more (run 51854665828). So a job of 25 rounds can pass with a faulty agent, and one did.
-- The Actions page shows 22 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
-  such a job ended with an error. The other 18 have a job that really failed, and most have such AMD jobs beside it: 6 times a fault of our agent
+- The Actions page shows 23 red runs for 25 and 26 December. In 4 of them nothing failed: their jobs had met an AMD host, and until `e5b177b`
+  such a job ended with an error. The other 19 have a job that really failed, and most have such AMD jobs beside it: 6 times a fault of our agent
   or its rule for the ingress node, 6 times a mistake of the lab, 3 times a control that has to fail, once the reset connection and once the Redis
-  that ended (both above), and once the check of the format.
+  that ended (both above), once the check of the format, and
+  once a recording without a hold that was meant to lose writes and lost none (`footage/README.md`).
 - The same with cuts of about 4 s, on the branch `diagnose/reset`: 300 rounds on 0.1.21 in two jobs without a fault, and in a third nobody
   could go on with the machine after 6 rounds, a fault of our agent that we overlooked until 26 December (run 51796462873). On
   0.1.20 the fault of our agent showed after 5 rounds in one job and after 74 in the other (run 51804264647). Nobody reset a
