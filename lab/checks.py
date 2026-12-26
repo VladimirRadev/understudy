@@ -139,7 +139,8 @@ def main():
     print("\n2. The server is cut off from the control node and the other agent, but it lives and still reaches its clients.")
     until("a safe point", safe); boot = vj(f"machine get {new}")["shape"]["devices"][0]["disk"]
     ticks = base64.b64encode(b"i=0; while :; do i=$((i+1)); echo $i >> /data/ticks; sync; sleep 0.1; done").decode()
-    shell(new, f"echo {ticks} | base64 -d > /data/tick.sh; nohup sh /data/tick.sh > /dev/null 2>&1 &"); time.sleep(6)
+    ticking = f"[ -e /data/tick.sh ] || {{ echo {ticks} | base64 -d > /data/tick.sh; nohup sh /data/tick.sh > /dev/null 2>&1 & }}; sleep 1; cat /data/ticks"
+    until("the machine writes its numbers", lambda: shell(new, ticking).split()[1:], 60); time.sleep(6)
     cut_off("w1", True); cut = time.time(); back = taken_by("worker-0"); took = time.time() - cut; goes_on(writer, time.time())
     check("the machine is taken over", back != new, f"seen after {took:.1f} s"); check("the client goes on over its one connection", writer.wrong is None, writer.wrong or f"{writer.confirmed} confirmed")
     check("the old machine still runs beside the new one, unheard", taps("w1") == "1")
