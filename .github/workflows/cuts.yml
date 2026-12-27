@@ -80,6 +80,7 @@ jobs:
             known-limit) timeout 20m lab/checks.py known-limit ;;
             short) timeout 105m lab/short.py "$seed" ;;
             record) timeout 10m lab/record.py "$seed" ;;
+            late) timeout 60m lab/late.py ${seed/:/ } ;;
             chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
             esac < /dev/null || failed=1
