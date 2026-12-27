@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The promises of docs/correctness.md, one after the other, on the cluster of the lab. Every line must say "pass".
 usage: checks.py               all of them
+       checks.py processes     part 12 alone
        checks.py known-limit   a case that the agent does not cover, which is expected to fail"""
 import base64, random, re, subprocess, sys, threading, time
 import cuts
@@ -118,7 +119,31 @@ def known_limit():
     check("as long as it could be taken back, nothing leaves its server past the hold", let_out < 9e9 and not (older and bare), f"{len(bare)} packets")
     power("w0", "on"); cuts.returned("the old machine is ended", lambda: not vj("machine list --label understudy=replaced")["machines"])
 
+def processes():
+    """virtax's worker and the machine's process die on a server that lives, as when its memory is used up. The worker comes back and starts the machine
+    again from its disks. After that three things that look the same to an agent that did not see them, and are not: somebody stops the machine, hibernates
+    it, or takes its net away, and takes that back at once."""
+    import late
+    _, port = cuts.start("processes-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); writer = Writer(port); writer.start(); time.sleep(4)
+    late.fail("killed", 0.1)[1].wait(60); died = time.time()
+    went_on = holds("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > died + 1, 60) and writer.wrong is None; told = writer.confirmed; found = has(port)
+    check("no confirmed write is lost when the worker and the machine's process die", found >= told > 0, f"{told} confirmed, Redis has {found}")
+    check("the client goes on over its one connection", went_on, writer.wrong or f"{writer.confirmed} confirmed"); writer.stopping = True; time.sleep(3)
+    there = f"export VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key); "
+    def at_once(first, then):
+        """Both in one line on the control node. Says which machine it was and what its Redis had, and waits until it runs again and has a safe point."""
+        m = until("a safe point", safe)["id"]; time.sleep(1); had = has(port); on("ctl", there + f"vx machine {first.format(m)} && vx machine {then.format(m)}")
+        time.sleep(6); settled = holds("a safe point", safe); return m, had, settled and machine()["id"] == m
+    def redis(m): return int(until("Redis answers inside", lambda: vx(f"machine exec {m} -- redis-cli get n") or "0\n").strip() or 0)
+    _, had, same = at_once("stop {} --force --wait", "start {} --wait"); found = has(port)
+    check("a machine that somebody stops and starts at once comes from its disks, not from its last point", same and had > 0 == found, f"Redis had {had} and has {found}")
+    for _ in range(5): cuts.ask(port, b"INCR", b"n")
+    m, had, same = at_once("hibernate {} --wait", "wake {} --wait"); check("one that somebody hibernates and wakes at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
+    net = next(d for d in vj(f"machine get {m}")["shape"]["devices"] if "address" in d)
+    m, had, same = at_once("unplug {} eth0", f"plug {{}} net eth0 {net['network']}"); check("one whose net somebody takes away and gives back at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
+
 def main():
+    if sys.argv[1:] == ["processes"]: print("The cluster:", vj("cluster version")); processes(); print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
     if sys.argv[1:] == ["known-limit"]: print("The cluster:", vj("cluster version"), "\n\nA known limit, expected to fail:"); known_limit(); print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
     print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
 
@@ -215,6 +240,8 @@ def main():
     forks(writer)
 
     print("\n11. The server loses its power, and somebody stops the new machine before its takeover is done. Later it is started again."); stopped_early()
+
+    print("\n12. virtax's worker and the machine's process die, and the server lives."); processes()
     print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()
