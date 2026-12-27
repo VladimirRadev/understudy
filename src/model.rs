@@ -241,35 +241,55 @@ struct Rerun {
     wrong: u8,
     ready: u8,
     gone: u8,
-    /// The agent: the epoch that waits, if it knows of one, and the point that its note names. The note outlives the agent.
+    /// The agent here: the epoch that waits, if it knows of one, and the point that its note names. The note outlives the agent.
     waiting: u8,
     guard: Guard,
     note: u8,
     let_out: u8,
-    /// The point that the machine was taken back to.
-    back_to: Option<u8>,
+    /// The way back: how many of its steps the agent here has taken, and whether the machine is fenced. From then on every agent goes on
+    /// from the newest point there is: the one that the agent here has chosen, and one on another server.
+    way: usize,
+    fenced: bool,
+    chosen: [u8; 2],
+    /// The point of the machine that was made, and whether that has started. If its point goes before, it never will.
+    made: u8,
+    started: bool,
+    stuck: bool,
 }
 
-/// To which of the points that are there an agent goes back.
+/// A step on the way back.
 #[derive(Clone, Copy, PartialEq)]
-enum Back {
-    Noted,
-    Newest,
-    Oldest,
+enum Way {
+    /// It removes the points that nobody may go on from: all but the noted one, or, to see that it matters, all but the oldest.
+    AllButTheNoted,
+    AllButTheOldest,
+    Fence,
 }
 
-fn next_in_rerun(s: Rerun, steps: &[Guard], back: Back) -> Vec<Rerun> {
-    if s.back_to.is_some() {
+#[derive(Clone, Copy)]
+struct Rule {
+    guard: &'static [Guard],
+    way: &'static [Way],
+    /// Somebody goes on in the place of a machine that never started.
+    called_off_is_no_end: bool,
+    /// The agent on the other server may call this one silent, and fence the machine itself.
+    verdict: bool,
+}
+
+fn next_in_rerun(s: Rerun, rule: Rule) -> Vec<Rerun> {
+    if s.started || s.stuck {
         return Vec::new();
     }
+    // The agent here dies, and another one begins. If the machine is fenced, it goes on from there like any agent.
+    let way = if s.fenced { rule.way.len() } else { 0 };
     let idle = Rerun { waiting: 0, guard: Guard::Waits, ..s };
-    let mut all = vec![idle]; // the agent dies, and another one begins
+    let mut all = vec![Rerun { way, chosen: [0, s.chosen[1]], ..idle }];
     match s.runs {
         Runs::First => all.push(Rerun { runs: Runs::Dead, ..s }),
         Runs::Dead => all.push(Rerun { runs: Runs::Again, ..s }),
         Runs::Again => {}
     }
-    if s.waiting == 0 && s.asked < EPOCHS && s.runs != Runs::Again {
+    if s.waiting == 0 && s.asked < EPOCHS && s.runs != Runs::Again && s.way == 0 {
         all.push(Rerun { asked: s.asked + 1, waiting: s.asked + 1, ..idle });
     }
     for point in (1..=s.asked).filter(|point| !has(s.gone, (*point).into())) {
@@ -281,49 +301,91 @@ fn next_in_rerun(s: Rerun, steps: &[Guard], back: Back) -> Vec<Rerun> {
         }
     }
     // What the guard does next with the epoch that waits, if it may. Between any two of its steps everything else can happen.
-    let done = steps.iter().position(|step| *step == s.guard).map_or(0, |at| at + 1);
-    if s.waiting > 0 && done < steps.len() {
-        let after = Rerun { guard: steps[done], ..s };
-        match steps[done] {
-            Guard::Waits => {}
+    let done = rule.guard.iter().position(|step| *step == s.guard).map_or(0, |at| at + 1);
+    if s.waiting > 0 && done < rule.guard.len() {
+        let after = Rerun { guard: rule.guard[done], ..s };
+        match rule.guard[done] {
             Guard::SawReady if has(s.ready, s.waiting.into()) => all.push(after),
             Guard::SawProcess if s.runs == Runs::First => all.push(after),
             Guard::Noted => all.push(Rerun { note: s.waiting, ..after }),
             Guard::Opened => all.push(Rerun { let_out: s.waiting, ..after }),
-            Guard::SawReady | Guard::SawProcess => {}
+            Guard::Waits | Guard::SawReady | Guard::SawProcess => {}
         }
     } else if s.waiting > 0 {
         all.push(Rerun { gone: s.gone | ((1 << s.waiting) - 1), ..idle }); // the points before it are removed
     }
-    if s.runs == Runs::Again && s.waiting == 0 && s.note > 0 {
-        let left = s.ready & !s.gone;
-        let to = match back {
-            Back::Noted => left & 1 << s.note,
-            Back::Newest => left,
-            Back::Oldest => left.isolate_lowest_one(),
-        };
-        all.push(Rerun { back_to: Some(to.checked_ilog2().unwrap_or(0) as u8), ..s });
+    let left = s.ready & !s.gone;
+    if s.runs != Runs::First && s.waiting == 0 && s.note > 0 && s.way < rule.way.len() {
+        let after = Rerun { way: s.way + 1, ..s };
+        let but = |point: u8| s.gone | (((1 << EPOCHS) - 1) << 1) & !point;
+        match rule.way[s.way] {
+            Way::AllButTheNoted => all.push(Rerun { gone: but(1 << s.note), ..after }),
+            Way::AllButTheOldest => all.push(Rerun { gone: but(left.isolate_lowest_one()), ..after }),
+            Way::Fence if s.runs == Runs::Again => all.push(Rerun { fenced: true, ..after }),
+            Way::Fence => {}
+        }
+    }
+    if rule.verdict && s.runs == Runs::Again && left != 0 {
+        all.push(Rerun { fenced: true, ..s });
+    }
+    for agent in 0..2 {
+        let here = agent == 0;
+        if !s.fenced || s.made > 0 || here && s.way < rule.way.len() {
+            continue;
+        }
+        let mut chosen = s.chosen;
+        if chosen[agent] == 0 {
+            chosen[agent] = left.checked_ilog2().unwrap_or(0) as u8;
+            all.push(Rerun { chosen, ..s });
+        } else {
+            let made = if has(s.gone, chosen[agent].into()) { 0 } else { chosen[agent] };
+            chosen[agent] = 0;
+            all.push(Rerun { chosen, made, ..s });
+        }
+    }
+    if s.made > 0 && has(s.gone, s.made.into()) {
+        all.push(Rerun { made: 0, stuck: !rule.called_off_is_no_end, ..s });
+    } else if s.made > 0 {
+        all.push(Rerun { started: true, ..s });
     }
     all
 }
 
-/// The machine goes on from a point of its second run, from one that does not know what was let out, or from none.
+/// The machine goes on from a point of its second run or from one that does not know what was let out, or nobody can go on any more.
 fn lost(s: Rerun) -> bool {
-    s.back_to.is_some_and(|point| point == 0 || has(s.wrong, point.into()) || s.let_out > point)
+    let badly = s.started && (has(s.wrong, s.made.into()) || s.let_out > s.made);
+    badly || s.stuck || s.fenced && s.ready & !s.gone == 0
 }
 
 #[test]
 fn a_run_that_died_goes_on_from_what_it_had_let_out() {
     use Guard::{Noted, Opened, SawProcess, SawReady};
-    let ends = |steps: &'static [Guard], back| explore(|s| next_in_rerun(s, steps, back), lost);
-    let right = &[SawReady, SawProcess, Noted, Opened];
-    let (states, found) = ends(right, Back::Noted);
+    use Way::{AllButTheNoted, AllButTheOldest, Fence};
+    let right = Rule {
+        guard: &[SawReady, SawProcess, Noted, Opened],
+        way: &[AllButTheNoted, Fence],
+        called_off_is_no_end: true,
+        verdict: false,
+    };
+    let (states, found) = explore(|s| next_in_rerun(s, right), lost);
     assert_eq!(found, None);
-    assert!(states > 1_000, "the model has only {states} states");
-    let wrong = |steps, back| ends(steps, back).1.is_some();
-    assert!(wrong(right, Back::Newest), "the newest point can be of the second run");
-    assert!(wrong(right, Back::Oldest), "the oldest can be there still although the next epoch was let out");
-    assert!(wrong(&[SawReady, SawProcess, Opened, Noted], Back::Noted), "the agent can die between the two");
-    assert!(wrong(&[SawReady, Noted, Opened], Back::Noted), "the noted point can be of the second run");
-    assert!(wrong(&[SawProcess, SawReady, Noted, Opened], Back::Noted), "the process can die between the two");
+    assert!(states > 5_000, "the model has only {states} states");
+    assert!(explore(|s| next_in_rerun(s, right), |s| s.started).1.is_some(), "it never goes on");
+    let wrong = |rule: Rule| explore(|s| next_in_rerun(s, rule), lost).1.is_some();
+    let guard = |guard| wrong(Rule { guard, ..right });
+    assert!(guard(&[SawReady, SawProcess, Opened, Noted]), "the agent can die between the two");
+    assert!(guard(&[SawReady, Noted, Opened]), "the noted point can be of the second run");
+    assert!(guard(&[SawProcess, SawReady, Noted, Opened]), "the process can die between the two");
+    let way = |way| wrong(Rule { way, ..right });
+    assert!(way(&[Fence]), "the newest point can be of the second run");
+    assert!(way(&[AllButTheOldest, Fence]), "the oldest can be there still although the next epoch was let out");
+    assert!(way(&[Fence, AllButTheNoted]), "the other agent goes on as soon as there is a fence");
+    // What stays: another server that calls this one silent knows no note. If it does so before the removal, it can choose the wrong point.
+    let silent = Rule { verdict: true, ..right };
+    assert!(wrong(silent));
+    // But somebody can always go on, also when the point goes under a machine that has not started.
+    let nobody_goes_on =
+        |rule| explore(|s| next_in_rerun(s, rule), |s| s.stuck || s.fenced && s.ready & !s.gone == 0).1;
+    assert_eq!(nobody_goes_on(silent), None);
+    assert_ne!(nobody_goes_on(Rule { called_off_is_no_end: false, ..silent }), None);
 }

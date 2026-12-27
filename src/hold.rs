@@ -119,6 +119,9 @@ pub fn is_closed(tap: &str) -> bool {
     in_force(tap).is_some()
 }
 
+/// Whoever has this has noted what is let out next (`note` in src/agent.rs). To let go first and to note then would be too late.
+pub struct Noted;
+
 pub struct Hold {
     tap: String,
     near: String,
@@ -170,7 +173,7 @@ impl Hold {
     }
 
     /// Lets out the epoch the last [`mark`](Self::mark) ended.
-    pub fn let_go(&self) -> Result<()> {
+    pub fn let_go(&self, _: &Noted) -> Result<()> {
         if !self.first.is_first()? {
             bail!("another program runs before the hold at {}", self.tap);
         }
@@ -184,6 +187,18 @@ pub fn open(tap: &str) -> Result<()> {
         run(&format!("tc qdisc change dev {} root plug release_indefinite", holds(tap)[n].0))?;
     }
     forget(tap)
+}
+
+/// Takes away the holds whose taps are gone, such as that of a run that nobody wanted, with what they keep.
+pub fn forget_those_without_a_tap() -> Result<()> {
+    for pin in fs::read_dir(PINS)?.flatten() {
+        let name = pin.file_name();
+        let tap = name.to_str().and_then(|name| name.split_once('-')).map(|(_, hash)| format!("virtax-x{hash}"));
+        if let Some(tap) = tap.filter(|tap| index(tap).is_err()) {
+            forget(&tap)?;
+        }
+    }
+    Ok(())
 }
 
 /// Takes away the holds of `tap`, with what they keep.

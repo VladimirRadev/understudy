@@ -17,7 +17,7 @@ pub(super) async fn look(agent: &Arc<Agent>, silent: &[&str]) {
 }
 
 /// Some looks of both agents, which hear each other.
-async fn looks(a: &Arc<Agent>, b: &Arc<Agent>, times: usize) {
+pub(super) async fn looks(a: &Arc<Agent>, b: &Arc<Agent>, times: usize) {
     for _ in 0..times {
         sleep(LOOK).await;
         look(a, &[]).await;

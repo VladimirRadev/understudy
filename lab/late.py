@@ -9,7 +9,7 @@ usage: late.py killed ROUNDS     the worker's and the machine's process are kill
        late.py alone ROUNDS      the same, and the other agent stands still until the server is back"""
 import json, re, subprocess, sys, time
 import cuts
-from checks import agent, holds
+from checks import Wire, agent, holds
 from cuts import Writer, ask, machine, on, safe, say, start, until, vj, vx
 
 FAIL = {"killed": "systemctl kill -s KILL virtax-worker; pkill -9 virtax-vmm", "all": "systemctl kill -s KILL virtax-worker understudy; pkill -9 virtax-vmm", "process": "pkill -9 virtax-vmm"}
@@ -32,12 +32,14 @@ def clean():
     until("nothing is left", lambda: not vj("machine list").get("machines") and not vj("point list").get("points"))
 
 def journal(vm, unit, since): return re.sub(r"\x1b\[[0-9;]*m", "", on(vm, f"sudo journalctl -u {unit} -o short-unix --no-pager -q --since @{int(since)}", check=False))
+def times_of(m, since): return [float(at) for at in re.findall(rf"^(\d+\.\d+) .*{m}: epoch \d+ safe in", journal("w0", "understudy", since), re.M) if float(at) > since]  # each time its hold was opened
 def changes(since): return [c for c in map(json.loads, on("ctl", "cat watch.log").splitlines()) if c["at"] >= since]
 
 def one(how, n, delay):
     m, port = start(f"late-{n}-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); until("Redis answers", lambda: ask(port, b"PING"))
     writer = Writer(port); writer.socket.settimeout(300); writer.start(); time.sleep(4); boot = on("w0", "cat /proc/sys/kernel/random/boot_id").strip()
     if how == "alone": agent("w1", "stop")
+    wire = Wire("w0", m) if how in FAIL else None
     began = time.time(); delay, failing = fail(how, delay); failed_at = float(failing.stdout.readline()) + delay; known = writer.confirmed
     if how in ("reset", "alone"):
         new_start = lambda: on("w0", "cat /proc/sys/kernel/random/boot_id").strip() != boot; hung = False
@@ -78,7 +80,11 @@ def one(how, n, delay):
         false = bool(taken and started and started[0] < taken and point["seen"] < started[0])
         if false or rel(point.get("seen", 0)) > -1.2: near.append({"epoch": point.get("epoch"), "of": "the machine" if point.get("of") == m else point.get("of"), "seen_s": rel(point["seen"]), "taken_s": taken and rel(taken), "ready_s": "ready" in point and rel(point["ready"]), "gone_s": "gone" in point and rel(point["gone"]), "failed": point.get("failed"), "doubtful": point.get("doubtful"), "FALSE": false})
     result |= {"runs": [(rel(at), "the machine" if of == m else of, vm) for at, of, vm in sorted(runs) if at > failed_at], "false_ready": sum(p["FALSE"] and p["ready_s"] is not False for p in near), "points": near[:7]}
-    say("late", **result)
+    if wire:  # what the run that virtax began by itself has said, what of that left the server before the new machine was heard, and how long it was there
+        said = wire.end(); anew = next((at for at, of, vm in sorted(runs) if of == m and at > failed_at), None); fenced = next((c["at"] for c in seen if c["id"] == m and c["is"] and not c["is"]["nets"]), None)
+        opened = next(iter(times_of(now["id"] if now else m, failed_at)), 9e9); ended = next((c["at"] for c in seen if fenced and c["id"] == m and c["at"] > fenced and (not c["is"] or c["is"]["phase"] == "stopped")), None)
+        result["unwanted_run"] = {"said": said[1:], "left_the_server": anew and wire.left(anew, opened)[0], "resets": wire.left(failed_at + 0.05)[1], "left_later": wire.left(opened)[0], "fenced_after_s": anew and fenced and round(fenced - anew, 2), "ended_after_the_fence_s": ended and round(ended - fenced, 1)}
+    writer.stopping = True; say("late", **result)
     for vm in "w0", "w1":
         lines = [(float(at), text) for at, text in re.findall(r"^(\d+\.\d+) \S+ understudy\[\d+\]: (.*)$", journal(vm, "understudy", began - 5), re.M) if float(at) > failed_at - 1.2]
         for at, text in lines[:14]: print(f"      {vm} agent {rel(at):+.2f} s  {text[:190]}", flush=True)

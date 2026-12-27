@@ -130,6 +130,20 @@ async fn one_that_somebody_stopped_stays_as_it_is() {
     assert!(!control.points().iter().any(|(id, ..)| *id == last), "its points of before are gone");
 }
 
+/// Somebody moved it to another server and back. It has said more there, without a hold.
+#[tokio::test]
+async fn one_that_somebody_moved_stays_as_it_is() {
+    let (control, _running) = no_port(ONE_NET).await;
+    let last = dies(&control).await;
+    for (from, to) in [("w0", "w1"), ("w1", "w0")] {
+        let moved = api::cluster::MachineMoved { machine: "m1".into(), from: from.into(), to: to.into() };
+        lock(&control.world).events.push(("m1".into(), What::MachineMoved(moved)));
+    }
+    a_new_agent_looks().await;
+    is_left_alone(&control);
+    assert!(!control.points().iter().any(|(id, ..)| *id == last), "its points of before are gone");
+}
+
 /// The same process has another tap: somebody took its net away and gave it back. It has said more since its last point.
 #[tokio::test]
 async fn one_with_the_same_process_stays_as_it_is() {
@@ -140,36 +154,52 @@ async fn one_with_the_same_process_stays_as_it_is() {
     is_left_alone(&control);
 }
 
-/// Its process is gone, and nobody knows yet whether virtax starts it again or says that it stopped.
+/// Its process is gone, and nobody knows yet whether virtax starts it again or says that it stopped. Its last point stays, and what was asked for
+/// after that goes, before virtax can take it of a new run.
 #[tokio::test]
-async fn nothing_is_touched_before_it_runs_again() {
+async fn only_the_last_point_waits_for_what_comes() {
     let (control, _running) = no_port(ONE_NET).await;
     let last = dies(&control).await;
     runs("w0", "m1", None);
-    let points = control.points();
     let a = agent("A", "w0").await;
     assert_eq!(a.restarted(&seen(&a, "m1").await).await.unwrap(), None);
     a_new_agent_looks().await;
-    a_new_agent_looks().await;
     is_left_alone(&control);
-    assert_eq!(control.points(), points);
+    assert_eq!(control.points(), [(last.clone(), "m1".into(), true)]);
     runs("w0", "m1", Some(200));
     a_new_agent_looks().await;
     wait_for("another machine", || after(&control, "m1").is_some()).await;
     assert_eq!(made_from(&control), last);
 }
 
-/// The control node was started again since, and has forgotten what happened to its machines.
+/// The control node was started again since, and has forgotten what happened to its machines. The machine is left alone, and so is its last
+/// point. The false one goes, or another server would go on from it if this one died now.
 #[tokio::test]
-async fn nothing_is_touched_when_nobody_knows_what_happened() {
+async fn only_the_last_point_is_kept_when_nobody_knows_what_happened() {
     let (control, _running) = no_port(ONE_NET).await;
-    dies(&control).await;
+    let last = dies(&control).await;
     lock(&control.world).events.clear();
     went(&control, "m1", STOPPED, RUNNING);
-    let points = control.points();
     a_new_agent_looks().await;
     is_left_alone(&control);
-    assert_eq!(control.points(), points);
+    assert_eq!(control.points(), [(last.clone(), "m1".into(), true)]);
+    look(&agent("B", "w1").await, &["w0"]).await;
+    wait_for("a machine of the other agent", || after(&control, "m1").is_some()).await;
+    assert_eq!(made_from(&control), last);
+}
+
+/// Not a word of a new run may leave before it is clear what it is. There is no tap on this computer, so closing its hold fails, and that must
+/// come before anybody is asked.
+#[tokio::test]
+async fn its_hold_is_closed_before_anybody_is_asked() {
+    let (control, _running) = no_port(ONE_NET).await;
+    dies(&control).await;
+    let asked = control.gate("A events", 0, false, true);
+    let mut a = agent("A", "w0").await;
+    Arc::get_mut(&mut a).unwrap().settings.no_hold = None;
+    let m1 = seen(&a, "m1").await;
+    assert!(a.restarted(&m1).await.is_err());
+    assert_eq!(asked.reached.available_permits(), 0, "the control node was asked first");
 }
 
 /// The agent dies again while it takes the machine back, at each of its steps. The next one goes on from the same point.
@@ -193,18 +223,119 @@ async fn an_agent_that_dies_on_the_way_changes_nothing() {
     }
 }
 
-/// The other agent takes the machine at the same moment. One machine is left, and it goes on from the same point.
+/// The other agent hears this one all the time. But every agent goes on with a machine that is fenced. Whenever it looks, one machine is left
+/// in the end, and it goes on from the same point.
 #[tokio::test]
 async fn two_agents_at_once_go_on_from_the_same_point() {
+    for step in ["A forget", "A update m1", "A unplug m1", "A stop m1", "A create"] {
+        let (control, _running) = no_port(ONE_NET).await;
+        let last = dies(&control).await;
+        let slow = control.gate(step, 0, false, false);
+        let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+        look(&a, &[]).await;
+        slow.reached().await;
+        look(&b, &[]).await;
+        sleep(Duration::from_millis(400)).await;
+        slow.open();
+        looks(&a, &b, 8).await;
+        assert_eq!(control.heard().len(), 1, "A was late at: {step}");
+        assert_eq!(made_from(&control), last, "A was late at: {step}");
+    }
+}
+
+/// No process has died. A takeover ends just after its fence, and both agents finish it, from a point that was ready and never let out. The worker
+/// of the other one needs its time to start the machine.
+#[tokio::test]
+async fn two_agents_finish_a_takeover_that_was_cut_short() {
+    let (control, _running) = no_port(ONE_NET).await;
+    dies(&control).await;
+    runs("w0", "m1", Some(100));
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    let dies = control.gate("B create", 0, false, false);
+    let first = go(&b, seen(&b, "m1").await);
+    dies.reached().await;
+    first.abort();
+    control.worker_ends("m1");
+    lock(&control.world).slow_start = true;
+    let no_taps = control.gate("B update m", 0, false, false);
+    look(&agent("B", "w1").await, &[]).await;
+    look(&a, &[]).await;
+    wait_for("a machine", || after(&control, "m1").is_some()).await;
+    sleep(Duration::from_millis(300)).await;
+    lock(&control.world).slow_start = false;
+    for machine in lock(&control.world).machines.iter_mut().filter(|machine| machine.wanted == RUNNING) {
+        (machine.phase, machine.from) = (RUNNING, None);
+    }
+    no_taps.open();
+    looks(&a, &agent("B", "w1").await, 20).await;
+    assert_eq!(control.heard().len(), 1);
+}
+
+/// The other agent has called this one silent, and has made a machine from the false point. That is removed before the machine has started, so it
+/// never will, and somebody has to go on from the point that is left.
+#[tokio::test]
+async fn a_machine_that_was_called_off_does_not_end_the_chain() {
     let (control, _running) = no_port(ONE_NET).await;
     let last = dies(&control).await;
-    let slow = control.gate("A create", 0, false, false);
-    look(&agent("A", "w0").await, &[]).await;
+    let slow = control.gate("A forget", 0, false, false);
+    let (a, b) = (agent("A", "w0").await, agent("B", "w1").await);
+    look(&a, &[]).await;
     slow.reached().await;
-    go(&agent("B", "w1").await, seen(&agent("B", "w1").await, "m1").await);
+    lock(&control.world).slow_start = true;
+    let _no_taps = control.gate("B update m2", 0, false, false);
+    look(&b, &["w0"]).await;
     wait_for("the machine of the other agent", || after(&control, "m1").is_some()).await;
     slow.open();
-    sleep(Duration::from_millis(400)).await;
-    assert_eq!(control.heard().len(), 1);
+    sleep(Duration::from_millis(300)).await;
+    lock(&control.world).slow_start = false;
+    control.worker_ends("m1");
+    looks(&a, &agent("B", "w1").await, 30).await;
+    assert_eq!(control.heard().len(), 1, "nobody can go on any more");
     assert_eq!(made_from(&control), last);
+}
+
+/// There is no room for the note, or no place. Then everything is as it was before there were notes, and nobody goes by an old one.
+#[tokio::test]
+async fn without_a_note_the_machine_is_heard_as_before() {
+    let (control, _running) = no_port(ONE_NET).await;
+    runs("w0", "m1", Some(100));
+    let a = agent("A", "w0").await;
+    look(&a, &[]).await;
+    has_let_out(&control, "m1").await;
+    let note = root_of("w0").join(NOTES).join("m1");
+    assert!(note.exists());
+    std::fs::create_dir(note.with_extension("new")).unwrap(); // so that it cannot be written
+    wait_for("the old note is gone", || !note.exists()).await;
+    let before = epoch(&control, "m1");
+    wait_for("it is let out on", || epoch(&control, "m1") > before + 5).await;
+    assert!(a.well.load(Ordering::Relaxed));
+}
+
+/// The old note cannot be removed either. Then nothing is let out, because somebody could go back too far, and another server shall take the machine.
+#[tokio::test]
+async fn an_old_note_that_stays_silences_the_agent() {
+    let (_control, _running) = no_port(ONE_NET).await;
+    runs("w0", "m1", Some(100));
+    std::fs::create_dir_all(root_of("w0").join(NOTES).join("m1/in-the-way")).unwrap();
+    let a = agent("A", "w0").await;
+    let m1 = seen(&a, "m1").await;
+    assert!(a.note_last(&m1.id, "p1", "7@100").is_err());
+    assert!(!a.well.load(Ordering::Relaxed));
+    assert!(a.last_let_out(&m1).await.is_err(), "a note that cannot be read is no reason to remove points");
+}
+
+/// Its worker is back and does not start it. After a while another server shall take it.
+#[tokio::test]
+async fn an_agent_does_not_wait_for_ever() {
+    let (control, _running) = no_port(ONE_NET).await;
+    dies(&control).await;
+    runs("w0", "m1", None);
+    let a = agent("A", "w0").await;
+    let m1 = seen(&a, "m1").await;
+    assert_eq!(a.restarted(&m1).await.unwrap(), None);
+    assert!(a.well.load(Ordering::Relaxed));
+    let note = std::fs::File::open(root_of("w0").join(NOTES).join("m1")).unwrap();
+    note.set_modified(std::time::SystemTime::now() - SAFE - Duration::from_secs(1)).unwrap();
+    assert_eq!(a.restarted(&m1).await.unwrap(), None);
+    assert!(!a.well.load(Ordering::Relaxed));
 }

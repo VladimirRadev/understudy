@@ -437,10 +437,12 @@ impl api::cluster::cluster_server::Cluster for Served {
         &self,
         request: Request<api::cluster::EventsRequest>,
     ) -> Answer<tonic::codegen::BoxStream<api::cluster::Event>> {
+        let agent = who(&request);
         let asked = request.into_inner();
         if asked.follow != Some(false) {
             return Ok(Response::new(Box::pin(tokio_stream::pending())));
         }
+        self.0.pass(&agent, "events", "", false).await?;
         let events =
             lock(&self.0.world).events.clone().into_iter().filter(move |(of, _)| Some(of) == asked.machine.as_ref());
         let events = events.map(|(_, what)| Ok(api::cluster::Event { what: Some(what), ..Default::default() }));

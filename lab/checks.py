@@ -3,7 +3,7 @@
 usage: checks.py               all of them
        checks.py processes     part 12 alone
        checks.py known-limit   a case that the agent does not cover, which is expected to fail"""
-import base64, random, re, subprocess, sys, threading, time
+import base64, random, re, socket, struct, subprocess, sys, threading, time
 import cuts
 from cuts import Writer, machine, on, safe, until, vj, vx
 
@@ -21,6 +21,32 @@ def cut_off(vm, cut):
     """Drops what goes between a server and the control node, and the agents' heartbeats. Storage and clients stay."""
     for rule in "-p tcp -m multiport --ports 7400,7401,7402,7403", "-p udp --dport 7415":
         on(vm, f"for c in INPUT OUTPUT; do sudo iptables -{'I' if cut else 'D'} $c {rule} -j DROP; done")
+class Wire:
+    """What a server sends of the machine that has this address, seen on the bridge outside the servers: on its way to the ingress node in virtax's tunnel (UDP port 6082),
+    or past it under the server's own address. And what each run of the machine has said at its tap, and how much of that its hold has let go."""
+    def __init__(self, vm, m, net="eth0"):
+        number = {"w0": 220, "w1": 221}[vm]; self.vm, self.address, self.file = vm, socket.inet_aton(address_of(m)), f"{cuts.here}/wire-{time.time():.0f}.pcap"
+        tap = 0x811c9dc5
+        for byte in f"{m}/{net}".encode(): tap = (tap ^ byte) * 0x01000193 % 2 ** 32
+        tap = f"{tap:08x}"[:15 - len("virtax-x")]; of = lambda device, what: f"$(cat /sys/class/net/{device}/{what} 2>/dev/null || echo -)"; held = "statistics/rx_packets"
+        began = time.time(); there = float(on(vm, "date +%s.%N")); self.ahead = there - (began + time.time()) / 2  # the server's clock
+        self.wire = subprocess.Popen(["sudo", "timeout", "300", "tcpdump", "-i", "lab0", "-U", "-s", "200", "-w", "-", f"ether src 52:54:00:77:00:{number:02x} and (udp port 6082 or (tcp and src host 172.30.0.{number} and dst host 172.30.0.1 and not src port 22))"], stdout=open(self.file, "wb"), stderr=subprocess.DEVNULL)
+        line = f"for i in $(seq 1500); do echo {of('virtax-x' + tap, 'ifindex')} {of('virtax-x' + tap, held)} {of('us0p-' + tap, held)} {of('us1p-' + tap, held)}; sleep 0.1; done"
+        self.said = subprocess.Popen([f"{cuts.here}/on", vm, line], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); time.sleep(1)
+    def end(self):
+        """For each tap that the machine has had: how many packets it has sent there, and how many of them its hold has let go."""
+        self.wire.terminate(); self.said.terminate(); runs = {}
+        for line in self.said.communicate()[0].splitlines():
+            index, *counts = line.split()
+            if index != "-" and len(counts) == 3: runs[index] = [max(a, int(b) if b != "-" else 0) for a, b in zip(runs.get(index, [0, 0, 0]), counts)]
+        return [{"said": said, "let_go": max(near, far)} for said, near, far in runs.values()]
+    def left(self, since, until_=9e9):
+        """How many packets of the machine left the server between two moments of its clock, and how many of them ended a connection."""
+        data = open(self.file, "rb").read(); at, found, ends = 24, 0, 0
+        while at + 16 <= len(data):
+            seconds, micros, length, _ = struct.unpack("<IIII", data[at:at + 16]); packet = data[at + 16:at + 16 + length]; at += 16 + length; inner = re.search(rb"\x45.{11}" + re.escape(self.address), packet, re.S); past = packet[23:24] == b"\x06"
+            if (inner or past) and since < seconds + micros / 1e6 + self.ahead < until_: ip = inner.start() if inner else 14; found += 1; ends += packet[ip + 9:ip + 10] == b"\x06" and len(packet) > ip + 33 and bool(packet[ip + 33] & 4)
+        return found, ends
 def goes_on(writer, since, limit=60): return until("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > since, limit)
 def taken_by(worker): return until(f"the takeover by {worker}", lambda: (lambda x: x and x["on"] == worker and x)(machine()))["id"]
 def agent(vm, what): on(vm, f"sudo systemctl {what} understudy")
@@ -142,11 +168,13 @@ def processes():
     m, had, same = at_once("hibernate {} --wait", "wake {} --wait"); check("one that somebody hibernates and wakes at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
     net = next(d for d in vj(f"machine get {m}")["shape"]["devices"] if "address" in d)
     m, had, same = at_once("unplug {} eth0", f"plug {{}} net eth0 {net['network']}"); check("one whose net somebody takes away and gives back at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
-    [cuts.ask(port, b"INCR", b"n") for _ in range(5)]; m = until("a safe point", safe)["id"]; began = int(on("w0", "date +%s")); late.fail("killed", 0.1)[1].wait(60); on("ctl", "sudo systemctl restart virtax-control")
-    until("it runs anew", lambda: int(on("w0", f"sudo journalctl -u virtax-worker -o cat -q --since @{began} | grep -c 'the machine runs.*{m}' || true"))); time.sleep(10)
-    last = on("w0", f"cat /run/understudy/{m}").split()[0]; heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=3), 20); there = until("the points", lambda: vj("point list")).get("points", [])
-    check("when virtax does not remember why a machine runs anew, it is not heard, and its last point is kept", not heard and any(p["id"] == last for p in there), on("w0", f"sudo journalctl -u understudy -o cat -q | grep {m} | tail -1").strip())
-    vx(f"machine update {m} --label understudy=off"); check("once its label is taken off, it goes on as it is", holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG", 40) and not vj("point list").get("points"), f"Redis has {has(port)}")
+    [cuts.ask(port, b"INCR", b"n") for _ in range(5)]; m = until("a safe point", safe)["id"]; wire = Wire("w0", m); late.fail("killed", 0.1)[1].wait(60); died = float(on("w0", "date +%s.%N")); on("ctl", "sudo systemctl restart virtax-control")
+    until("it runs anew", lambda: int(on("w0", f"sudo journalctl -u virtax-worker -o cat -q --since @{int(died)} | grep -c 'the machine runs.*{m}' || true")))
+    last = on("w0", f"cat /run/understudy/{m}").split()[0]; heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=3), 40); there = [p["id"] for p in until("the points", lambda: vj("point list")).get("points", []) if p["of"] == m]
+    check("when virtax does not remember why a machine runs anew, it is not heard, and its last point alone is kept", not heard and there == [last], on("w0", f"sudo journalctl -u understudy -o cat -q | grep {m} | tail -1").strip())
+    opened = float(on("w0", "date +%s.%N")); vx(f"machine update {m} --label understudy=off"); check("once its label is taken off, it goes on as it is", holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG", 60) and not vj("point list").get("points"), f"Redis has {has(port)}")
+    time.sleep(1); runs = wire.end(); left, after = wire.left(died + 1, opened)[0], wire.left(opened)[0]
+    check("nothing of a run that nobody asked for leaves the server, although it speaks", left == 0 and after > 0 and runs[-1]["said"] > 0, f"it said {runs[-1]['said']} packets at its tap, {left} left the server before the label was taken off, {after} after it")
 
 def main():
     if sys.argv[1:] == ["processes"]: print("The cluster:", vj("cluster version")); processes(); print(f"\n{len(failed)} failed"); sys.exit(bool(failed))

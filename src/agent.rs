@@ -2,6 +2,7 @@
 //! whose agent has gone silent.
 
 use std::collections::{HashMap, HashSet};
+use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,7 +19,7 @@ use virtax::{
 use virtax_control_api::cluster::{EventsRequest, event::What};
 
 use crate::flows;
-use crate::hold::{self, Hold, Passed, tap_name};
+use crate::hold::{self, Hold, Noted, Passed, tap_name};
 
 /// The label that asks for protection: `understudy=on`. The machine a takeover makes has it too.
 const LABEL: &str = "understudy";
@@ -115,7 +116,6 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
         well: AtomicBool::new(true),
         ending: Mutex::default(),
     });
-    std::fs::create_dir_all(agent.root.join(NOTES))?;
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, PORT)).await?;
     tokio::spawn(Arc::clone(&agent).beat(socket));
     loop {
@@ -320,10 +320,9 @@ impl Agent {
     /// Holds what `machine` sends, and lets out each epoch once a point that covers it is safe, for as long as the
     /// machine is protected and here. `held` are its holds, if they were closed before it said anything.
     async fn guard(&self, machine: Machine, held: Option<Vec<Hold>>) -> Result<()> {
-        let taps = taps(&machine);
         let ended = self.guard_while_here(machine, held).await;
-        for tap in taps.iter().filter(|tap| !Path::new("/sys/class/net").join(tap).exists()) {
-            hold::forget(tap)?;
+        if self.settings.no_hold.is_none() {
+            hold::forget_those_without_a_tap()?;
         }
         ended
     }
@@ -445,18 +444,14 @@ impl Agent {
             }
             // If its process lives, the point was taken of this run. Noted before anything is let out, so nothing was after the point that
             // the note names (src/model.rs).
-            match &process {
-                Some(process) if lives() => {
-                    let note = self.root.join(NOTES).join(machine.id.as_ref());
-                    std::fs::write(note.with_extension("new"), format!("{} {process}", point.id))?;
-                    std::fs::rename(note.with_extension("new"), note)?;
-                }
-                None if holds.is_empty() => {}
+            let noted = match &process {
+                Some(process) if lives() => self.note_last(&machine.id, point.id.as_ref(), process)?,
+                None if holds.is_empty() => Noted,
                 _ => bail!("its process is dead, and nothing is let out for epoch {epoch}"),
-            }
+            };
             opened = passed(&holds)?;
             for hold in &holds {
-                hold.let_go()?;
+                hold.let_go(&noted)?;
             }
             self.well.store(true, Ordering::Relaxed);
             let out = asked.elapsed();
@@ -581,15 +576,6 @@ impl Agent {
         // Copied before the fence, so that as little as possible is left to do while its public ports lead nowhere.
         let mut disks = self.copy_disks(old, &point, copies).await?;
         let fenced = self.fence(old).await?;
-        // After its last point something of its own can only have been asked for, and if its process died since, that can have been taken
-        // of a run that virtax began by itself (its issue 2414). It goes after the fence: a worker that is just taking it ends such a run
-        // only half a minute later.
-        if let Some((last, _)) = self.last_let_out(&fenced).await? {
-            let points = self.points_of(&fenced).await?.into_iter();
-            for point in points.filter(|point| point.of == fenced.id && point.id.as_ref() != last) {
-                self.remove_point(point.id).await?;
-            }
-        }
         // Read after the fence, so that every point an epoch was let out for is there to be found.
         let newest = self.newest_safe(&fenced).await?.context("its safe point is gone")?;
         if newest.id != point.id {
@@ -831,7 +817,8 @@ impl Agent {
 
     /// Whether `machine`, which runs here, was started from its disks although nobody asked for that: because this server had lost
     /// its power, so that its newest safe point is of an earlier start of the server, or because its worker came back and found its
-    /// process dead. None: its process is gone, and virtax has not said yet whether it starts it again or calls it stopped.
+    /// process dead. Then only points that it may be taken back to are left. None: that is not clear, because its process is gone and virtax
+    /// has not said yet whether it starts it again or calls it stopped, or because virtax does not remember.
     async fn restarted(&self, machine: &Machine) -> Result<Option<bool>> {
         let Some(point) = self.newest_safe(machine).await? else { return Ok(Some(false)) };
         let taken_by = if point.of == machine.id { &point.labels } else { &machine.labels };
@@ -839,23 +826,39 @@ impl Agent {
             return Ok(Some(true));
         }
         let Some((last, process)) = self.last_let_out(machine).await? else { return Ok(Some(false)) };
-        match self.process(machine) {
-            Some(now) if now != process => {}
-            None if !taps(machine).iter().all(|tap| hold::is_closed(tap)) => return Ok(None),
-            _ => return Ok(Some(false)),
+        let (taps, now) = (taps(machine), self.process(machine));
+        if now.as_ref() == Some(&process) || now.is_none() && taps.iter().all(|tap| hold::is_closed(tap)) {
+            return Ok(Some(false));
         }
-        let Some(left) = self.left(machine, &last).await? else {
-            for tap in taps(machine).iter().filter(|tap| !hold::is_closed(tap)) {
-                Hold::close(tap)?;
+        // What a new run says belongs to nothing that anybody has heard before, whatever it is.
+        for tap in taps.iter().filter(|tap| now.is_some() && self.settings.no_hold.is_none() && !hold::is_closed(tap)) {
+            Hold::close(tap)?;
+        }
+        // Nothing was let out for a point that was asked for after the last one, and virtax can take it of the new run (its issue 2414). It
+        // goes before that starts, if there is time, and in any case before the fence: from there on any agent goes on from the newest.
+        for point in self.points_of(machine).await?.into_iter().filter(|point| point.of == machine.id) {
+            if point.id.as_ref() != last {
+                self.remove_point(point.id).await?;
             }
-            bail!(
-                "virtax does not remember why it runs anew: it is not heard and keeps point {last} until its label is taken off"
-            );
-        };
-        if left {
+        }
+        if now.is_none() {
+            // It was noted every few seconds at least while the machine ran. If this lasts, another server shall take it.
+            if self.note_of(&machine.id).metadata()?.modified()?.elapsed().is_ok_and(|ago| ago > SAFE) {
+                self.well.store(false, Ordering::Relaxed);
+            }
+            return Ok(None);
+        }
+        let left = self.left(machine, &last).await?;
+        if left == Some(true) {
             self.drop_points(machine).await?;
         }
-        Ok(Some(!left))
+        if left.is_none() {
+            let why = "virtax does not remember why it runs anew, so it is not heard";
+            let what = "For what it had in memory make a machine from it. Then take the label off";
+            eprintln!("{}: {why}. Its last point {last} is kept. {what}", machine.id);
+            sleep(SAFE).await; // virtax will not know it later either
+        }
+        Ok(left.map(|left| !left))
     }
 
     /// Whether virtax has noted since `point` was asked for that `machine` stopped, was hibernated or moved, for however short.
@@ -878,10 +881,37 @@ impl Agent {
     /// The last point that something of `machine` was let out for since this server's start, if it is still there, and the
     /// process that ran the machine then.
     async fn last_let_out(&self, machine: &Machine) -> Result<Option<(String, String)>> {
-        let note = std::fs::read_to_string(self.root.join(NOTES).join(machine.id.as_ref())).unwrap_or_default();
+        let note = match std::fs::read_to_string(self.note_of(&machine.id)) {
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+            note => note.context("its note is not read")?,
+        };
         let Some((last, process)) = note.split_once(' ') else { return Ok(None) };
         let is_there = self.points_of(machine).await?.iter().any(|point| point.id.as_ref() == last && is_safe(point));
         Ok(is_there.then(|| (last.to_owned(), process.to_owned())))
+    }
+
+    fn note_of(&self, machine: &MachineId) -> PathBuf {
+        self.root.join(NOTES).join(machine.as_ref())
+    }
+
+    /// Notes that something is let out for the point `last` of `machine`. If that fails, the old note goes, and it is as if there were
+    /// none: when its process dies, its memory is lost. If the old note stays too, somebody could go back too far, so nothing is let out.
+    fn note_last(&self, machine: &MachineId, last: &str, process: &str) -> Result<Noted> {
+        let (note, new) = (self.note_of(machine), self.note_of(machine).with_extension("new"));
+        let write = || {
+            std::fs::create_dir_all(self.root.join(NOTES))?;
+            std::fs::write(&new, format!("{last} {process}"))?;
+            std::fs::rename(&new, &note)
+        };
+        let Err(error) = write() else { return Ok(Noted) };
+        eprintln!("{machine}: its last point is not noted: {error}");
+        match std::fs::remove_file(&note) {
+            Err(error) if error.kind() != ErrorKind::NotFound => {
+                self.well.store(false, Ordering::Relaxed);
+                Err(error).context("its old note is not removed")
+            }
+            _ => Ok(Noted),
+        }
     }
 
     /// The process that runs `machine` here now.
@@ -928,7 +958,9 @@ impl Agent {
         let on = on.as_deref();
         // If its server has lost its power since and is back, its memory is gone, with whatever it may have said.
         let is_back = on == Some(self.settings.worker.as_ref()) && label(&machine.labels, BOOT) != Some(&self.boot);
-        let silent = label(&machine.labels, AT) == on && (machine.labels.contains_key(HELD) || is_back);
+        // One whose point was gone before it started has not said anything either.
+        let is_mute = machine.labels.contains_key(HELD) || can_never_start(machine);
+        let silent = label(&machine.labels, AT) == on && (is_mute || is_back);
         let is_good = |point: &Point| if point.of == machine.id { label(&point.labels, AT) == on } else { silent };
         Ok(points.iter().find(|point| is_good(point)).cloned())
     }
