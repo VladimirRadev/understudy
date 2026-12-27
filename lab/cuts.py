@@ -141,7 +141,8 @@ def write_blocks(m):
     """The machine writes to its disk from now on, a number at a time. Each has a block of its own, which is never written again, and
     Redis gets it as `disk` once it is synced."""
     script = base64.b64encode(b'i=0; while :; do i=$((i+1)); printf "%4095s\\n" $i >> /data/blocks; sync; redis-cli set disk $i > /dev/null; sleep 0.01; done').decode()
-    vx(f"machine exec {m} -- sh -c 'echo {script} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &'")
+    # virtax refuses a command while it holds the machine still for a point. It has not run then.
+    until("the machine writes", lambda: vx(f"machine exec {m} -- sh -c 'echo {script} | base64 -d > /data/blocks.sh; nohup sh /data/blocks.sh > /dev/null 2>&1 &'") or True, 30)
 
 def pool(points):
     """How many places of 64 MiB the pool has given away, every 10 s until the machine has had that many points. A client writes at full
