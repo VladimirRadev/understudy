@@ -147,6 +147,8 @@ async fn nothing_is_touched_before_it_runs_again() {
     let last = dies(&control).await;
     runs("w0", "m1", None);
     let points = control.points();
+    let a = agent("A", "w0").await;
+    assert_eq!(a.restarted(&seen(&a, "m1").await).await.unwrap(), None);
     a_new_agent_looks().await;
     a_new_agent_looks().await;
     is_left_alone(&control);
