@@ -170,8 +170,9 @@ when the point before it is not removed yet. So the agent notes on its server, i
 3. It notes n.
 4. It opens the hold.
 
-So nothing was let out after the point in the note, and that point is of the run that let it out. When the agent finds that the run was begun by nobody, it first removes every other point of the machine, so that
-no other server can choose a wrong one from then on. Then it goes on as after a power loss. The note outlives the agent and not the server, and after a start of the server it is not needed.
+So nothing was let out after the point in the note, and that point is of the run that let it out. When the agent finds that the run was begun by nobody, it goes on as after a power loss. Once
+the fence is there and the run is stopped, and before it makes the new machine, it removes every other point of the old one, so that nobody can choose a wrong one from then on. Not earlier: a worker that is just taking such a point ended the
+run only after about 38 s when the point went first, and after 2 to 5 s otherwise. The note outlives the agent and not the server, and after a start of the server it is not needed.
 
 What is proven, and what is only argued:
 - `src/model.rs` goes through every order of the agent's steps, its death between any two of them, the death of the process, the return of the worker, and late captures and reports. The new run may even be behind the same tap and the
@@ -180,7 +181,8 @@ What is proven, and what is only argued:
 - `src/agent/tests/processes.rs` runs the agent itself against an imitated control node: it dies at each step of the way back, it hears of the false point before it sees the process dead, the other agent takes the machine at the
   same moment, the control node has forgotten, somebody stopped the machine, or the process is the same.
 - Test M (`lab/checks.py`, part 12) kills both processes on the real cluster while a point is open. Every confirmed write must be there, and the client must go on over its one connection. Then somebody stops
-  the machine, hibernates it, or takes its net away, and takes that back in the same line: none of these may be mistaken.
+  the machine, hibernates it, or takes its net away, and takes that back in the same line: none of these may be mistaken. At the end the control node is started again together with the crash, so that
+  nobody knows what happened. Then the machine must not be heard, and its last point must be there.
 - Argued only, from virtax's source at 0.1.21: that the worker starts a machine again only when nobody answers on the socket of its process (`worker/bin/src/work.rs`), that a stop, a hibernation and a move always change
   the phase or the worker in the cluster's state (`transitioned` in `cluster/src/apply.rs`), and that the control node has written an event down (`control/bin/src/events.rs`) before the machine runs again.
 
@@ -359,8 +361,11 @@ Most of these would need a new mechanism, and every new one so far has brought f
 - *A point of before that is taken after.* By its source, a virtax worker takes every point that was asked for and is not marked as taken, also when it has just started again
   (`work.rs` of 0.1.21, lines 4538 and 7594 to 7625). A point asked for just before a power loss could so be taken of the machine that virtax has started from its disks. It
   carries the labels of the time before, so the agent would take the machine back to it, and with that to an empty memory. virtax confirmed the fault on 27 December ([issue 2414](https://github.com/boxd-sh/virtax/issues/2414)).
-  When we killed the worker and the machine's process on a server that lives, such a point was there in 4 of 6 rounds; the agent let nothing out for it and never went back to it, but it
-  removed the good points as well (README, Limits). After a reset of the server there was none in 16 rounds, because the machine is fenced before the worker starts it again.
+  When we killed the worker and the machine's process on a server that lives, such a point was there in 4 of 6 rounds with the version before; now the agent there removes it, see (e). After a reset
+  of the server there was none in 16 rounds, because the machine is fenced before the worker starts it again. What is left of it: another server knows no note. If the server dies or its agent falls silent
+  after the worker has taken such a point and before the agent has removed it, the other one takes the newest point, which is this one.
+- *Both processes die in the middle of a takeover.* Until the new machine has let something out there is no note for it, so the agent takes a run that virtax began by itself for the one it had made. Its memory is lost
+  then, as before this version. That takes a second failure within about two seconds of the first.
 - *A new machine that sends before its hold is closed.* Nobody knows then what it has said, so the points of the machines before it are removed, and until its first own point is safe there
   is none to go back to. That took 1.0 to 1.4 s in the logs. If its server loses its power in that time, its memory is lost, with what another machine or a caller may have heard of it.
 - *An address that somebody else gets.* Between the fence and the new machine the address belongs to nobody, for less than 23 to 32 ms in the median, and longer if an agent ends just then or its

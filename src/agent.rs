@@ -581,6 +581,15 @@ impl Agent {
         // Copied before the fence, so that as little as possible is left to do while its public ports lead nowhere.
         let mut disks = self.copy_disks(old, &point, copies).await?;
         let fenced = self.fence(old).await?;
+        // After its last point something of its own can only have been asked for, and if its process died since, that can have been taken
+        // of a run that virtax began by itself (its issue 2414). It goes after the fence: a worker that is just taking it ends such a run
+        // only half a minute later.
+        if let Some((last, _)) = self.last_let_out(&fenced).await? {
+            let points = self.points_of(&fenced).await?.into_iter();
+            for point in points.filter(|point| point.of == fenced.id && point.id.as_ref() != last) {
+                self.remove_point(point.id).await?;
+            }
+        }
         // Read after the fence, so that every point an epoch was let out for is there to be found.
         let newest = self.newest_safe(&fenced).await?.context("its safe point is gone")?;
         if newest.id != point.id {
@@ -822,8 +831,7 @@ impl Agent {
 
     /// Whether `machine`, which runs here, was started from its disks although nobody asked for that: because this server had lost
     /// its power, so that its newest safe point is of an earlier start of the server, or because its worker came back and found its
-    /// process dead. Only points that it may be taken back to are left then. None: its process is gone, and virtax has not said yet
-    /// whether it starts it again or calls it stopped.
+    /// process dead. None: its process is gone, and virtax has not said yet whether it starts it again or calls it stopped.
     async fn restarted(&self, machine: &Machine) -> Result<Option<bool>> {
         let Some(point) = self.newest_safe(machine).await? else { return Ok(Some(false)) };
         let taken_by = if point.of == machine.id { &point.labels } else { &machine.labels };
@@ -831,7 +839,6 @@ impl Agent {
             return Ok(Some(true));
         }
         let Some((last, process)) = self.last_let_out(machine).await? else { return Ok(Some(false)) };
-        let points = self.points_of(machine).await?.into_iter();
         match self.process(machine) {
             Some(now) if now != process => {}
             None if !taps(machine).iter().all(|tap| hold::is_closed(tap)) => return Ok(None),
@@ -845,9 +852,8 @@ impl Agent {
                 "virtax does not remember why it runs anew: it is not heard and keeps point {last} until its label is taken off"
             );
         };
-        // One that was asked for in the run before can have been taken of this one (virtax's issue 2414).
-        for point in points.filter(|point| point.of == machine.id && (left || point.id.as_ref() != last)) {
-            self.remove_point(point.id).await?;
+        if left {
+            self.drop_points(machine).await?;
         }
         Ok(Some(!left))
     }
@@ -855,8 +861,8 @@ impl Agent {
     /// Whether virtax has noted since `point` was asked for that `machine` stopped, was hibernated or moved, for however short.
     /// It notes nothing when a process dies while its worker is dead too. None: it does not remember that point any more.
     async fn left(&self, machine: &Machine, point: &str) -> Result<Option<bool>> {
-        let id = Some(machine.id.to_string());
-        let asked = EventsRequest { after: Some(0), follow: Some(false), machine: id, node: None };
+        let asked =
+            EventsRequest { after: Some(0), follow: Some(false), machine: Some(machine.id.to_string()), node: None };
         let mut events = self.client.services().cluster.clone().events(asked).await?.into_inner();
         let mut left = None;
         while let Some(event) = events.message().await? {

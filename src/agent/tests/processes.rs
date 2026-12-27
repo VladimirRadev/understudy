@@ -175,7 +175,7 @@ async fn nothing_is_touched_when_nobody_knows_what_happened() {
 /// The agent dies again while it takes the machine back, at each of its steps. The next one goes on from the same point.
 #[tokio::test]
 async fn an_agent_that_dies_on_the_way_changes_nothing() {
-    for step in ["A forget", "A update m1", "A unplug m1", "A stop m1", "A create"] {
+    for step in ["A update m1", "A unplug m1", "A stop m1", "A forget", "A create"] {
         let (control, _running) = no_port(ONE_NET).await;
         let last = dies(&control).await;
         let dies = control.gate(step, 0, false, false);
@@ -198,7 +198,7 @@ async fn an_agent_that_dies_on_the_way_changes_nothing() {
 async fn two_agents_at_once_go_on_from_the_same_point() {
     let (control, _running) = no_port(ONE_NET).await;
     let last = dies(&control).await;
-    let slow = control.gate("A update m1", 0, false, false);
+    let slow = control.gate("A create", 0, false, false);
     look(&agent("A", "w0").await, &[]).await;
     slow.reached().await;
     go(&agent("B", "w1").await, seen(&agent("B", "w1").await, "m1").await);
