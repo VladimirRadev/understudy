@@ -41,11 +41,13 @@ class Wire:
             if index != "-" and len(counts) == 3: runs[index] = [max(a, int(b) if b != "-" else 0) for a, b in zip(runs.get(index, [0, 0, 0]), counts)]
         return [{"said": said, "let_go": max(near, far)} for said, near, far in runs.values()]
     def left(self, since, until_=9e9):
-        """How many packets of the machine left the server between two moments of its clock, and how many of them ended a connection."""
-        data = open(self.file, "rb").read(); at, found, ends = 24, 0, 0
+        """How many packets of the machine left the server between two moments of its clock, and to which ports of clients those went that ended a connection."""
+        data = open(self.file, "rb").read(); at, found, ends = 24, 0, []
         while at + 16 <= len(data):
             seconds, micros, length, _ = struct.unpack("<IIII", data[at:at + 16]); packet = data[at + 16:at + 16 + length]; at += 16 + length; inner = re.search(rb"\x45.{11}" + re.escape(self.address), packet, re.S); past = packet[23:24] == b"\x06"
-            if (inner or past) and since < seconds + micros / 1e6 + self.ahead < until_: ip = inner.start() if inner else 14; found += 1; ends += packet[ip + 9:ip + 10] == b"\x06" and len(packet) > ip + 33 and bool(packet[ip + 33] & 4)
+            if (inner or past) and since < seconds + micros / 1e6 + self.ahead < until_:
+                ip = inner.start() if inner else 14; found += 1
+                if packet[ip + 9:ip + 10] == b"\x06" and len(packet) > ip + 33 and packet[ip + 33] & 4: ends.append(int.from_bytes(packet[ip + 22:ip + 24], "big"))
         return found, ends
 def goes_on(writer, since, limit=60): return until("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > since, limit)
 def taken_by(worker): return until(f"the takeover by {worker}", lambda: (lambda x: x and x["on"] == worker and x)(machine()))["id"]

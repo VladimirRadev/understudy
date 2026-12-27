@@ -282,9 +282,9 @@ async fn a_machine_that_was_called_off_does_not_end_the_chain() {
     look(&a, &[]).await;
     slow.reached().await;
     lock(&control.world).slow_start = true;
-    let _no_taps = control.gate("B update m2", 0, false, false);
+    let no_taps = control.gate("B update m", 1, false, false); // the first one is the mark of the fence, the second that it is held
     look(&b, &["w0"]).await;
-    wait_for("the machine of the other agent", || after(&control, "m1").is_some()).await;
+    no_taps.reached().await;
     slow.open();
     sleep(Duration::from_millis(300)).await;
     lock(&control.world).slow_start = false;

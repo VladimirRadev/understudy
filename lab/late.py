@@ -37,7 +37,7 @@ def changes(since): return [c for c in map(json.loads, on("ctl", "cat watch.log"
 
 def one(how, n, delay):
     m, port = start(f"late-{n}-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); until("Redis answers", lambda: ask(port, b"PING"))
-    writer = Writer(port); writer.socket.settimeout(300); writer.start(); time.sleep(4); boot = on("w0", "cat /proc/sys/kernel/random/boot_id").strip()
+    writer = Writer(port); writer.socket.settimeout(300); own = writer.socket.getsockname()[1]; writer.start(); time.sleep(4); boot = on("w0", "cat /proc/sys/kernel/random/boot_id").strip()
     if how == "alone": agent("w1", "stop")
     wire = Wire("w0", m) if how in FAIL else None
     began = time.time(); delay, failing = fail(how, delay); failed_at = float(failing.stdout.readline()) + delay; known = writer.confirmed
@@ -82,8 +82,8 @@ def one(how, n, delay):
     result |= {"runs": [(rel(at), "the machine" if of == m else of, vm) for at, of, vm in sorted(runs) if at > failed_at], "false_ready": sum(p["FALSE"] and p["ready_s"] is not False for p in near), "points": near[:7]}
     if wire:  # what the run that virtax began by itself has said, what of that left the server before the new machine was heard, and how long it was there
         said = wire.end(); anew = next((at for at, of, vm in sorted(runs) if of == m and at > failed_at), None); fenced = next((c["at"] for c in seen if c["id"] == m and c["is"] and not c["is"]["nets"]), None)
-        opened = next(iter(times_of(now["id"] if now else m, failed_at)), 9e9); ended = next((c["at"] for c in seen if fenced and c["id"] == m and c["at"] > fenced and (not c["is"] or c["is"]["phase"] == "stopped")), None)
-        result["unwanted_run"] = {"said": said[1:], "left_the_server": anew and wire.left(anew, opened)[0], "resets": wire.left(failed_at + 0.05)[1], "left_later": wire.left(opened)[0], "fenced_after_s": anew and fenced and round(fenced - anew, 2), "ended_after_the_fence_s": ended and round(ended - fenced, 1)}
+        opened = next(iter(times_of(now["id"] if now else m, anew or failed_at)), 9e9); ends = wire.left(failed_at + 0.05)[1]; ended = next((c["at"] for c in seen if fenced and c["id"] == m and c["at"] > fenced and (not c["is"] or c["is"]["phase"] == "stopped")), None)
+        result["unwanted_run"] = {"said": said[1:], "left_the_server": anew and wire.left(anew, opened)[0], "resets_of_the_connection": ends.count(own), "of_others": len(ends) - ends.count(own), "left_later": wire.left(opened)[0], "fenced_after_s": anew and fenced and round(fenced - anew, 2), "ended_after_the_fence_s": ended and round(ended - fenced, 1)}
     writer.stopping = True; say("late", **result)
     for vm in "w0", "w1":
         lines = [(float(at), text) for at, text in re.findall(r"^(\d+\.\d+) \S+ understudy\[\d+\]: (.*)$", journal(vm, "understudy", began - 5), re.M) if float(at) > failed_at - 1.2]
