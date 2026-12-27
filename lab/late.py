@@ -9,7 +9,7 @@ usage: late.py killed ROUNDS     the worker's and the machine's process are kill
        late.py alone ROUNDS      the same, and the other agent stands still until the server is back"""
 import json, re, subprocess, sys, time
 import cuts
-from checks import agent
+from checks import agent, holds
 from cuts import Writer, ask, machine, on, safe, say, start, until, vj, vx
 
 FAIL = {"killed": "systemctl kill -s KILL virtax-worker; pkill -9 virtax-vmm", "all": "systemctl kill -s KILL virtax-worker understudy; pkill -9 virtax-vmm", "process": "pkill -9 virtax-vmm"}
@@ -36,7 +36,7 @@ def changes(since): return [c for c in map(json.loads, on("ctl", "cat watch.log"
 
 def one(how, n, delay):
     m, port = start(f"late-{n}-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); until("Redis answers", lambda: ask(port, b"PING"))
-    writer = Writer(port); writer.start(); time.sleep(4); boot = on("w0", "cat /proc/sys/kernel/random/boot_id").strip()
+    writer = Writer(port); writer.socket.settimeout(300); writer.start(); time.sleep(4); boot = on("w0", "cat /proc/sys/kernel/random/boot_id").strip()
     if how == "alone": agent("w1", "stop")
     began = time.time(); delay, failing = fail(how, delay); failed_at = float(failing.stdout.readline()) + delay; known = writer.confirmed
     if how in ("reset", "alone"):
@@ -47,14 +47,15 @@ def one(how, n, delay):
         back = time.time(); failing.kill()
     else: failing.wait(30); back = None
     if how == "alone": until("its agent is back", lambda: on("w0", "systemctl is-active understudy").strip() == "active", 90); time.sleep(20); agent("w1", "start")
-    time.sleep(25); result = {"n": n, "how": how, "delay_s": delay, "failed_at": failed_at, "confirmed_at_the_failure": known}
+    # TCP sends again later and later, so the client can still wait when the machine is long back. It is asked only when its connection has gone on or has ended.
+    time.sleep(25); decided = holds("the client goes on or its connection ends", lambda: writer.wrong or writer.replies[-1][0] > failed_at + 1, 120); result = {"n": n, "how": how, "delay_s": delay, "failed_at": failed_at, "confirmed_at_the_failure": known}
     if back: result |= {"server_back_s": round(back - failed_at, 1), "its_boot_hung": hung}
     told = writer.confirmed
     try: result["redis_has"] = int(until("Redis answers a new client", lambda: ask(port, b"GET", b"n", wait=10), 60))
     except RuntimeError as error: result["redis_has"] = str(error)[:80]
     now = until("one machine", machine, 60) if isinstance(result["redis_has"], int) else None
     after = [(at, value) for at, value in ((t, None) for t, _ in writer.replies) if at > failed_at + 0.05]
-    result |= {"confirmed": writer.confirmed, "connection": writer.wrong or f"lives, {len(after)} answers after the failure"}
+    result |= {"confirmed": writer.confirmed, "connection": writer.wrong or (f"lives, {len(after)} answers after the failure" if decided else "undecided, no answer for 145 s")}
     if after: times = [t for t, _ in writer.replies]; result["pause_s"] = round(max(b - a for a, b in zip(times, times[1:]) if b > failed_at), 2)
     if isinstance(result["redis_has"], int): result["lost"] = max(0, told - result["redis_has"])
     if now: result |= {"now": now["id"] if now["id"] != m else "the same machine", "on": now["on"], "up_s": vx(f"machine exec {now['id']} -- cat /proc/uptime", check=False).split(" ")[0], "after_the_failure_s": round(time.time() - failed_at, 1)}
@@ -93,6 +94,6 @@ def main():
         with open(f"{cuts.here}/watch-{how}.log", "w") as file: file.write(on("ctl", "cat watch.log"))
         try: agent("w1", "start"); clean()
         except (RuntimeError, OSError, subprocess.SubprocessError, ValueError) as error: say("the lab is not clean", why=repr(error)[:300]); break
-    say("all late", how=how, rounds=len(done), rounds_with_loss=sum(bool(r.get("lost")) for r in done), rounds_with_a_false_ready_point=sum(r["false_ready"] > 0 for r in done), connections_kept=sum(r["connection"].startswith("lives") for r in done))
+    say("all late", how=how, rounds=len(done), rounds_with_loss=sum(bool(r.get("lost")) for r in done), rounds_with_a_false_ready_point=sum(r["false_ready"] > 0 for r in done), connections_kept=sum(r["connection"].startswith("lives") for r in done), undecided=sum(r["connection"].startswith("undecided") for r in done))
 
 if __name__ == "__main__": main()

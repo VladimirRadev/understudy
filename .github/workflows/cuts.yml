@@ -1,5 +1,5 @@
 # Power cuts on a real virtax, on an unmodified x86-64 host. Each line of lab/campaigns is one job: the number of cuts, the
-# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "known-limit 0" a case in it that is expected to fail, "short SEED" lab/short.py, "late HOW:ROUNDS" lab/late.py, "record NAME" lab/record.py. A ";"
+# seed of their moments and, if given, a setting for the agent; "checks 0" runs lab/checks.py, "known-limit 0" a case in it that is expected to fail, "short SEED" lab/short.py, "late HOW:ROUNDS" lab/late.py, "cost TURNS" lab/cost.py, "record NAME" lab/record.py. A ";"
 # puts several into one job, one after the other. Changing the file starts them; `gh workflow run cuts.yml -f line="17 2027"` starts one. With `-f
 # agent=COMMIT` the lab stays as it is and runs the agent of that commit, to see whether a check finds a fault that is known.
 #
@@ -13,7 +13,7 @@ on:
     branches-ignore: [main]
     paths: [lab/campaigns]
   workflow_dispatch:
-    inputs: {line: {description: "a line as in lab/campaigns", required: true}, agent: {description: "the full hash of the commit whose agent runs, if not this one"}}
+    inputs: {line: {description: "a line as in lab/campaigns", required: true}, agent: {description: "the full hash of the commit whose agent runs, if not this one"}, against: {description: "for a line cost TURNS: the full hash of the commit whose agent takes turns with this one"}}
 permissions: {contents: read, checks: write}
 jobs:
   campaigns:
@@ -29,8 +29,14 @@ jobs:
         run: git fetch -q --depth 1 origin "$AGENT" && git checkout FETCH_HEAD -- src && git status --short
         env: {AGENT: "${{ inputs.agent }}"}
       - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
+      - if: inputs.against != ''
+        run: |
+          git fetch -q --depth 1 origin "$AGAINST" && git worktree add -q ../against FETCH_HEAD
+          (cd ../against && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/against" cargo zigbuild --locked --release --target x86_64-unknown-linux-musl)
+          cp target/against/x86_64-unknown-linux-musl/release/understudy target/x86_64-unknown-linux-musl/release/understudy-against
+        env: {AGAINST: "${{ inputs.against }}"}
       - uses: actions/upload-artifact@v6
-        with: {name: understudy-x86_64, path: target/x86_64-unknown-linux-musl/release/understudy, retention-days: 5}
+        with: {name: understudy-x86_64, path: "target/x86_64-unknown-linux-musl/release/understudy\ntarget/x86_64-unknown-linux-musl/release/understudy-against", retention-days: 5}
       - id: read
         run: echo "lines=$(if [ -n "$LINE" ]; then echo "$LINE"; else grep -v '^#' lab/campaigns; fi | jq -Rcs 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
         env: {LINE: "${{ inputs.line }}"}
@@ -66,7 +72,7 @@ jobs:
         run: lab/up.sh > up.log 2>&1 || { tail -30 up.log; exit 1; }
       - if: env.SKIP != '1'
         run: |
-          chmod +x understudy; failed=0
+          chmod +x understudy*; failed=0
           free() { df -h --output=avail "$LAB" | tail -1; }
           while sleep 60; do echo "-- disk:$(free) free, $(cd "$LAB" && du -h *.img | tr '\n\t' '  ')"; done &
           while sleep 5; do
@@ -81,6 +87,7 @@ jobs:
             short) timeout 105m lab/short.py "$seed" ;;
             record) timeout 10m lab/record.py "$seed" ;;
             processes) timeout 20m lab/checks.py processes ;;
+            cost) timeout 60m lab/cost.py "$PWD/understudy-against" "$PWD/understudy" "$seed" ;;
             late) timeout 60m lab/late.py ${seed/:/ } ;;
             chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
