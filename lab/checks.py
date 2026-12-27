@@ -151,7 +151,7 @@ def processes():
     """virtax's worker and the machine's process die on a server that lives, as when its memory is used up. The worker comes back and starts the machine
     again from its disks. After that three things that look the same to an agent that did not see them, and are not: somebody stops the machine, hibernates
     it, or takes its net away, and takes that back at once. And at the end the control node starts again too, and does not remember what happened."""
-    import late; late.clean()  # the kill meets every machine on the server, and four guests that boot at once there take more than a minute
+    import late
     _, port = cuts.start("processes-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); writer = Writer(port); writer.start(); time.sleep(4)
     late.fail("killed", 0.1)[1].wait(60); died = time.time()
     went_on = holds("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > died + 1, 60) and writer.wrong is None; told = writer.confirmed; found = has(port)
@@ -179,9 +179,13 @@ def processes():
     check("nothing of a run that nobody asked for leaves the server, although it speaks", left == 0 and after > 0 and runs[-1]["said"] > 0, f"it said {runs[-1]['said']} packets at its tap, {left} left the server before the label was taken off, {after} after it")
 
 def main():
+    import late
     if sys.argv[1:] == ["processes"]: print("The cluster:", vj("cluster version")); processes(); print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
     if sys.argv[1:] == ["known-limit"]: print("The cluster:", vj("cluster version"), "\n\nA known limit, expected to fail:"); known_limit(); print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
-    print("The cluster:", vj("cluster version")); m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
+    print("The cluster:", vj("cluster version"))
+    # This part comes first. Its kill meets every machine on the server, and those that other parts leave there would all boot at once.
+    print("\n12. virtax's worker and the machine's process die, and the server lives."); processes(); late.clean()
+    m, port = cuts.start("checks-" + time.strftime("%H%M%S"), "--label understudy=on"); writer = Writer(port); writer.start(); until("a safe point", safe)
 
     print("\n1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.")
     until("the early file is written", lambda: "early" in shell(m, "echo early > /data/early; sync; ls /data")); time.sleep(5); address = address_of(m)
@@ -276,8 +280,6 @@ def main():
     forks(writer)
 
     print("\n11. The server loses its power, and somebody stops the new machine before its takeover is done. Later it is started again."); stopped_early()
-
-    print("\n12. virtax's worker and the machine's process die, and the server lives."); processes()
     print(f"\n{len(failed)} failed"); sys.exit(bool(failed))
 
 if __name__ == "__main__": main()
