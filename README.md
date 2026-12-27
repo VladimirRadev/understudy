@@ -194,13 +194,15 @@ Everything in this repository was written during the hackathon (22 December 2026
 ## Limits
 
 - A server's death costs a pause: it has to be noticed, and the machine started. See the numbers.
-- **virtax 0.1.21 is needed. On 0.1.22 a takeover can silence a connection.** 0.1.22 came out on 26 December, after our measurements.
+- **virtax 0.1.21 is needed. On 0.1.22 and 0.1.23 a takeover can silence a connection.** They came out on 26 and 27 December, after our
+  measurements.
   When an address goes to another machine, its ingress node now forgets the connections of the one before. That is right for others,
   but a takeover does just that. The node learns a connection again from the client's next packet. So a client that still has something
   to send again goes on, and one that only waits for an answer waits in vain. The same agent kept the connection in 17 of 17 power cuts
   there and lost it in 3 of 18 rounds of takeovers in a row, and a client that only listens (Redis `SUBSCRIBE`) heard nothing more in 18 of
-  18 cases, against 0 of 6 on 0.1.21. The assumption was ours: virtax never promised to keep them. With the forgotten entry put back by
-  hand the connections went on ([what we ran](results/virtax-0.1.22)); the agent does not do that yet.
+  18 cases, against 0 of 6 on 0.1.21. On 0.1.23 it is the same: 17 of 17 power cuts good, 3 of 13 rounds and 18 of 18 listening clients
+  cut off. The assumption was ours: virtax never promised to keep them. With the forgotten entry put back by
+  hand the connections went on ([what we ran](results/virtax-0.1.22), [and on 0.1.23](results/virtax-0.1.23)); the agent does not do that yet.
   Before 0.1.20 a machine that always has a point could be captured only 63 times ([issue
   1935](https://github.com/boxd-sh/virtax/issues/1935)), and before 0.1.21 every point took room in the pool ([issue
   1936](https://github.com/boxd-sh/virtax/issues/1936)). virtax fixed both after our reports, during the contest. The two releases
