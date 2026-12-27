@@ -9,16 +9,17 @@ usage: late.py killed ROUNDS     the worker's and the machine's process are kill
 import json, re, subprocess, sys, time
 import cuts
 from checks import agent
-from cuts import Writer, ask, machine, on, public, safe, say, start, until, vj, vx
+from cuts import Writer, ask, machine, on, safe, say, start, until, vj, vx
 
 FAIL = {"killed": "systemctl kill -s KILL virtax-worker; pkill -9 virtax-vmm", "process": "pkill -9 virtax-vmm"}
 RESET = "echo b > /proc/sysrq-trigger"
 DELAYS = 0, 0.03, 0.06, 0.1, 0.2, 0.3
+OPEN = 0.02, 0.03, 0.01, 0.04, 0.05, 0.025  # for a reset: the point is asked for by then, and the worker has often not taken it yet
 
 def fail(how, delay):
     """Waits on worker-0 for the agent's next opening, says when that was, and then waits for DELAY s. A reset ends the connection to the server
     too, so what it says needs a moment to get out."""
-    delay = delay if how in FAIL else max(delay, 0.02)
+    delay = delay if how in FAIL else max(delay, 0.01)
     line = f"exec 3< <(journalctl -fn0 -u understudy -o cat 2>/dev/null); while read -r l <&3; do case $l in *'safe in'*) break;; esac; done; date +%s.%N; sleep {delay}; {FAIL.get(how, RESET)}"
     return delay, subprocess.Popen([f"{cuts.here}/on", "w0", f"sudo bash -c \"{line.replace('$', chr(92) + '$')}\""], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
 
@@ -38,18 +39,23 @@ def one(how, n, delay):
     if how == "alone": agent("w1", "stop")
     began = time.time(); delay, failing = fail(how, delay); failed_at = float(failing.stdout.readline()) + delay; known = writer.confirmed
     if how in ("reset", "alone"):
-        until("the server is back", lambda: on("w0", "cat /proc/sys/kernel/random/boot_id").strip() != boot, 120); back = time.time(); failing.kill()
+        new_start = lambda: on("w0", "cat /proc/sys/kernel/random/boot_id").strip() != boot; hung = False
+        try: until("the server is back", new_start, 75)
+        except RuntimeError:  # three levels of virtualization deep a server sometimes hangs at its boot
+            hung = True; subprocess.run([f"{cuts.here}/power", "cut", "w0"], check=True); subprocess.run([f"{cuts.here}/power", "on", "w0"], check=True); until("the server is back", new_start, 120)
+        back = time.time(); failing.kill()
     else: failing.wait(30); back = None
     if how == "alone": until("its agent is back", lambda: on("w0", "systemctl is-active understudy").strip() == "active", 90); time.sleep(20); agent("w1", "start")
     time.sleep(25); result = {"n": n, "how": how, "delay_s": delay, "failed_at": failed_at, "confirmed_at_the_failure": known}
-    if back: result["server_back_s"] = round(back - failed_at, 1)
+    if back: result |= {"server_back_s": round(back - failed_at, 1), "its_boot_hung": hung}
+    told = writer.confirmed
     try: result["redis_has"] = int(until("Redis answers a new client", lambda: ask(port, b"GET", b"n", wait=10), 60))
     except RuntimeError as error: result["redis_has"] = str(error)[:80]
     now = until("one machine", machine, 60) if isinstance(result["redis_has"], int) else None
     after = [(at, value) for at, value in ((t, None) for t, _ in writer.replies) if at > failed_at + 0.05]
     result |= {"confirmed": writer.confirmed, "connection": writer.wrong or f"lives, {len(after)} answers after the failure"}
     if after: times = [t for t, _ in writer.replies]; result["pause_s"] = round(max(b - a for a, b in zip(times, times[1:]) if b > failed_at), 2)
-    if isinstance(result["redis_has"], int): result["lost"] = max(0, writer.confirmed - result["redis_has"])
+    if isinstance(result["redis_has"], int): result["lost"] = max(0, told - result["redis_has"])
     if now: result |= {"now": now["id"] if now["id"] != m else "the same machine", "on": now["on"], "up_s": vx(f"machine exec {now['id']} -- cat /proc/uptime", check=False).split(" ")[0], "after_the_failure_s": round(time.time() - failed_at, 1)}
     # Which point was taken of which run of the machine, by the workers' logs, and what became of it.
     runs, captured = [], {}
@@ -81,7 +87,7 @@ def main():
     subprocess.run([f"{cuts.here}/on", "-p", "ctl", f"{cuts.here}/node/watch.py"], check=True)
     on("ctl", "pkill -f '[w]atch.py' || true"); on("ctl", f"VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key) nohup python3 watch.py > watch.log 2>&1 < /dev/null &")
     for n in range(rounds):
-        try: done.append(one(how, n + 1, DELAYS[n % len(DELAYS)]))
+        try: done.append(one(how, n + 1, (DELAYS if how in FAIL else OPEN)[n % len(DELAYS)]))
         except (RuntimeError, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error: say("this round ended early", n=n + 1, how=how, why=repr(error)[:400])
         with open(f"{cuts.here}/watch-{how}.log", "w") as file: file.write(on("ctl", "cat watch.log"))
         try: agent("w1", "start"); clean()
