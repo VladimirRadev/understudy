@@ -15,7 +15,8 @@ vx machine update "$M" --label understudy=on     # that is all: the machine is p
 
 **Every answer waits for a point.** Measured in the lab, a cluster of three VMs that is itself inside a VM of GitHub's
 ([`results/`](results/), `speed`). The first two columns are six hosts with two models of processor. The last two are the hosts of one
-model (Xeon 6975P-C), three with virtax 0.1.21 and three with 0.1.20:
+model (Xeon 6975P-C), three with virtax 0.1.21 and three with 0.1.20. The agent was `0e9fece`. Later we changed what happens when a process dies,
+and compared the two on three hosts, where they took turns: one client's answers took 338 and then 339 ms, 289 and 284 ms, 410 and 418 ms:
 
 | A Redis in memory, clients outside the cluster | Unprotected, 0.1.21 | Protected, 0.1.21 | the same, one model | Protected, 0.1.20, that model |
 | - | - | - | - | - |
@@ -78,41 +79,44 @@ server is cut, and so on. [`lab/cuts.py`](lab/cuts.py) does it, `.github/workflo
 
 | Agent and virtax | Hold | Cuts | Confirmed writes lost | Connections that went on | Pause: median (range) |
 | - | - | - | - | - | - |
-| this version (`0e9fece`), virtax 0.1.21 as released | on | **51** | **0** | **51** | **2.9 s** (2.4 to 4.2) |
+| this version (`1b0102b`), virtax 0.1.21 as released | on | 17 | **0** | 17 | 2.65 s (2.4 to 2.9) |
+| `871dfc7`, before four last corrections, 0.1.21 | on | **51** | **0** | **51** | **2.9 s** (2.5 to 3.9) |
 | `3343786`, a point every second, 0.1.18 with our patch | **off** | 3 | **853** | 0 | |
 
 The last row is the reason for the hold: without it a cut loses what Redis had confirmed. [Every single
-cut](results/campaign-9.md) of this version is in [`results/`](results/), and so are the starts that ended without a result.
+cut](results/processes-die/cuts.md) of the 51 is in [`results/`](results/), and so are the starts that ended without a result. What the
+four corrections changed is [there](results/README.md) too.
 
 Before, with earlier versions of the agent, no confirmed write was lost and every connection went on in these:
-[51](results/campaign-5.md), [51](results/campaign-6.md), [51](results/campaign-7.md) and [51 cuts](results/campaign-8.md) on virtax 0.1.21
-(median 2.8, 2.9, 3.4 and 3.3 s), 51 more there with `5d6aad8` (2.7 s, run 51857624647),
+[51](results/campaign-5.md), [51](results/campaign-6.md), [51](results/campaign-7.md), [51](results/campaign-8.md) and [51 cuts](results/campaign-9.md)
+on virtax 0.1.21 (median 2.8, 2.9, 3.4, 3.3 and 2.9 s), 51 more there with `5d6aad8` (2.7 s, run 51857624647),
 [51](results/campaign-4.md) on 0.1.20 (3.5 s), and [52](results/campaign-3.md) on 0.1.18 with a patch of ours (4.3 s). The
 processors differ, and so do the hosts from one day to the next. Two early versions of the agent had 18 cuts on 0.1.18. In two of
 these nobody took the
 machine over ([why](docs/correctness.md#two-failures-in-a-row)), and what was lost in them is unknown.
 
 A server that is only cut off is another case, because its agent still acts, and both agents can be wrong about each other. There every
-version before this one had [faults](docs/correctness.md#faults-found-in-our-own-agent-and-how) that could have cost data or a machine, and none of
+version before `0e9fece` had [faults](docs/correctness.md#faults-found-in-our-own-agent-and-how) that could have cost data or a machine, and none of
 these cuts showed them. Each is named there, with how it was found. Four tests now aim at such cases:
 
 - **Takeovers in a row** ([`lab/chains.py`](lab/chains.py)). The agents do not hear each other for up to 12 s, so that each takes the machine from
-  the other again and again. Meanwhile agents are stopped or killed and servers are cut off, and every fifth round ends with a power cut. In
-  360 rounds there were 2,134 takeovers and 72 power cuts. 1,713 takeovers were of a machine that had let nothing out yet, up to 24 in a
+  the other again and again. Meanwhile agents are stopped or killed and servers are cut off, and every fifth round ends with a power cut.
+  This version had 30 rounds with 205 takeovers and 6 power cuts, and `871dfc7` 90 rounds with 518 takeovers and 18 power cuts. Before them, `0e9fece` had
+  360 rounds with 2,134 takeovers and 72 power cuts. 1,713 of those takeovers were of a machine that had let nothing out yet, up to 24 in a
   row. No round went wrong: the client went on over its one connection, every number in order.
-  Two more runs of 90 rounds each went the same way, with 1,007 takeovers and 36 power cuts. We made them because of a limit that was reported
+  Two more runs of 90 rounds each with `0e9fece` went the same way, with 1,007 takeovers and 36 power cuts. We made them because of a limit that was reported
   on 26 December ([issue 2398](https://github.com/boxd-sh/virtax/issues/2398)): when machines are started one from the other in a line and
   each one's point is kept while the next is captured, virtax cannot capture the 63rd copy. The agent removes the points of the machine before
   as soon as the new one has its own. The lines of these two runs were 106 and 101 machines long, and every capture went through.
-  The version before, `8a26d79`, went through 360 other such rounds in the same way. Two versions before that one had failed in
+  The version before that, `8a26d79`, went through 360 other such rounds in the same way. Two versions before that one had failed in
   2 of 50 and in 3 of 180. So a fault that shows that often is gone, and a rarer one may still be there.
-- **400 single cuts of 1 to 5 s** ([`lab/short.py`](lab/short.py)). None went wrong. They say little about chains: each
+- **400 single cuts of 1 to 5 s** ([`lab/short.py`](lab/short.py)), with `0e9fece`. None went wrong. They say little about chains: each
   was one takeover, and in none was a machine taken over that had let nothing out.
 - **Forks** (part 10 of [`lab/checks.py`](lab/checks.py)). virtax's documentation shows how to make a machine from a point of another one. When that
   other one had been taken over before, `8a26d79` took the fork for its successor and removed the original. A review found that. The check
-  makes two forks, waits, and then cuts the power of the original's server. It passed in the 5 runs of this campaign, and with `8a26d79` it fails. In a later
+  makes two forks, waits, and then cuts the power of the original's server. It passed in the 5 runs with `0e9fece` and in the 2 runs with this version, and with `8a26d79` it fails. In another
   run one fork could not be taken over, because its address was gone (see "Limits").
-- **A machine that somebody stops in the middle of its takeover** (part 11 there) must be heard when it is started again. That passed in those 5 runs too. In a later one virtax
+- **A machine that somebody stops in the middle of its takeover** (part 11 there) must be heard when it is started again. That passed in those runs too. In another one virtax
   had started it on the server without power, so nobody heard it. What it says before the agent has closed a new hold is not covered (see "Limits").
 
 One connection was lost beside the campaigns: in one of 17 runs of the checks on 0.1.20 the client's connection was reset while a
@@ -127,7 +131,7 @@ both have overlooked. One thing they did overlook: this Redis keeps everything i
 machine's disk. virtax has fixed two faults there since our first runs. Until 0.1.19 a point's disk could be older than its
 memory, and until 0.1.20 a server that had lost its power could read its disks from copies that it had not finished writing ([what
 both meant for us](docs/correctness.md#a-points-disk-and-our-numbers-before-25-december)). Two checks of their own now read the
-disk, one after a forced stop and one on a server that has come back. The second passed in all 40 runs on 0.1.21, the first in 39.
+disk, one after a forced stop and one on a server that has come back. Until 26 December the second passed in all 40 runs on 0.1.21, the first in 39. With this version both passed in 2 of 2.
 In the one that failed, Redis had ended by itself just after the start from the disk, so the read was cut short and says nothing
 about the data. We have not found out why it ended. It did not happen again in 750 more starts from the disk. In 40 starts after a power
 cut every confirmed number was there, and all 706 program files were unharmed. Each run of the checks tests one point only.
@@ -136,7 +140,7 @@ cut every confirmed number was there, and all 706 program files were unharmed. E
 in its place, and the rest until its first point is safe and TCP on both sides sends again.
 
 **The control node.** On virtax 0.1.18 the returned worker stood still after 7 of the 52 cuts, until the lab started `virtax-control`
-again. On 0.1.20 and 0.1.21 that happened after none of 357 cuts (see "Limits").
+again. On 0.1.20 and 0.1.21 that happened after none of 425 cuts (see "Limits").
 
 ## How it works
 
@@ -167,8 +171,8 @@ cannot start an old one again, however many takeovers there were in a row.
 
 No clock and no lease is involved, and the verdict may even be wrong. The order of two entries in virtax's Raft log
 decides: a packet was let go only if its point was ready *before* the net was taken away, and the takeover reads the points
-*after* it. [`src/model.rs`](src/model.rs) has two small models of this and goes through every order of their steps: one takeover, with
-crashes and late reports, and a chain of four machines, with agents that are late. Each shows that leaving out any part of the rule loses
+*after* it. [`src/model.rs`](src/model.rs) has three small models of this and goes through every order of their steps: one takeover, with
+crashes and late reports, a chain of four machines, with agents that are late, and a machine whose process dies on a server that lives. Each shows that leaving out any part of the rule loses
 data. [`docs/correctness.md`](docs/correctness.md) has the argument.
 
 ### The hold
@@ -187,24 +191,26 @@ running copies to checkpoint less often. New here:
   internals (see "Limits");
 - the fence is one entry in the platform's own log, so there is no lease, no heartbeat that safety depends on, and no pair
   of servers: any worker can take over any machine, and the machine is protected again right after;
-- the release rule and its counterexamples are checked exhaustively in two small models, of one takeover and of a chain of four machines.
+- the release rule and its counterexamples are checked exhaustively in three small models, of one takeover, of a chain of four machines and of a process that dies.
 
 Everything in this repository was written during the hackathon (22 December 2026 on).
 
 ## Limits
 
 - A server's death costs a pause: it has to be noticed, and the machine started. See the numbers.
-- **It protects against the loss of a server, not against the death of virtax's own processes on a server that lives.** If the worker and
-  the machine's process are killed there, for example for lack of memory, virtax starts the machine again from its disks. Our agent finds
-  it without a hold, cannot tell this from a machine that has spoken freely, and removes its points. In 6 of 6 tries the connection ended
-  and every confirmed write that was only in memory was lost. If the machine's process alone is killed, virtax leaves the machine off, and
-  its points are gone too (3 of 3). A server that is reset without warning is a power loss for it: 16 of 16 kept everything
-  ([the rounds](results/worker-and-machine-killed)).
+- **If virtax's worker and the machine's process die on a server that lives**, for example for lack of memory, virtax starts the machine again from
+  its disks. The agent sees that nobody asked for that and takes the machine back to the last point it had let something out for. In 24 of 24
+  rounds, 18 with `871dfc7` and 6 with this version, no confirmed write was lost and the connection went on, after a pause of 11 to 28 s, of which virtax needs 8 to 18 s to start it again
+  ([the rounds](results/processes-die)). Before that change `0e9fece` lost everything in memory in 10 of 12
+  rounds ([the first six](results/worker-and-machine-killed), and six beside ours). If the control node was started
+  again at the same moment, nobody knows why the machine runs anew: it stays silent and keeps its last point until its label is taken off, or until somebody stops it and starts it again.
+  **If the machine's process alone is killed**, the machine stays off and its points are gone (3 of 3), because virtax records that like a machine that powers itself off.
+  A server that is reset without warning is a power loss for it: 28 of 28 kept everything, 16 with `0e9fece` and 12 with `871dfc7`.
 - **virtax 0.1.21 is needed. On 0.1.22 and 0.1.23 a takeover can silence a connection.** They came out on 26 and 27 December, after our
   measurements.
   When an address goes to another machine, its ingress node now forgets the connections of the one before. That is right for others,
   but a takeover does just that. The node learns a connection again from the client's next packet. So a client that still has something
-  to send again goes on, and one that only waits for an answer waits in vain. The same agent kept the connection in 17 of 17 power cuts
+  to send again goes on, and one that only waits for an answer waits in vain. The agent of `0e9fece` kept the connection in 17 of 17 power cuts
   there and lost it in 3 of 18 rounds of takeovers in a row, and a client that only listens (Redis `SUBSCRIBE`) heard nothing more in 18 of
   18 cases, against 0 of 6 on 0.1.21. On 0.1.23 it is the same: 17 of 17 power cuts good, 3 of 13 rounds and 18 of 18 listening clients
   cut off. The assumption was ours: virtax never promised to keep them. With the forgotten entry put back by
@@ -217,7 +223,8 @@ Everything in this repository was written during the hackathon (22 December 2026
 - **It depends on more than virtax's public API.** It writes a machine's callers into virtax's own flow map, whose layout it knows
   ([`src/flows.rs`](src/flows.rs)). It works out the names that virtax gives its taps, and it puts its program before virtax's
   there ([`src/hold.rs`](src/hold.rs), [`src/bpf.rs`](src/bpf.rs)). And every ingress node needs one nftables rule of ours
-  ([`deploy/ingress.nft`](deploy/ingress.nft)). A new release of virtax may change any of this without notice. We have tested
+  ([`deploy/ingress.nft`](deploy/ingress.nft)). It finds the machine's process by the tap it has open, and reads virtax's events through a part
+  of the SDK that is meant for `vx`. A new release of virtax may change any of this without notice. We have tested
   0.1.21.
 - The pool and the control node must survive. Understudy protects against the loss of workers. It is made for one control node
   ([why](docs/correctness.md#what-this-rests-on)).

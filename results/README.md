@@ -3,7 +3,44 @@
 One JSON line for each measurement, as `lab/cuts.py` wrote it on GitHub's x86-64 runners (Intel; on the AMD ones virtax's guests hang at
 boot, three levels of virtualization deep). `lab/table.py FILE...` makes a table of them.
 
+## virtax 0.1.21, 27 December: a process that dies on a server that lives
+
+All of it is in [`processes-die/`](processes-die/). The reason for the change is what the final agent of 26 December (`0e9fece`) does in that case: it lost everything in memory in 10 of 12 rounds, 6 of 6 in
+[`worker-and-machine-killed/`](worker-and-machine-killed/) and 4 of 6 in `old-agent-killed-1.jsonl` and `-2`. In the two others its server fell silent after 20 s, and the other one went on.
+
+**Two versions were measured.** The large campaign ran with the agent of `871dfc7`. A second reading of that agent then led to four corrections, and this version is `1b0102b`. It had a short measurement only, in [`processes-die/last/`](processes-die/last/).
+The four corrections:
+
+- When virtax has forgotten the last point, a stop or a move that it still remembers counts. Before, a machine that somebody stopped and started again then was not heard any more.
+- An agent whose machine virtax does not start again goes on telling the others that it is there. Before, it fell silent after 20 s, and the other server took the machines beside that one too.
+- A hold is taken away only when its tap is surely gone, not when that cannot be read.
+- Only points that this worker took are removed.
+
+| File in `processes-die/` | Lab and agent | What |
+| - | - | - |
+| [`cuts.md`](processes-die/cuts.md), `cuts-job-1.jsonl`, `-2`, `-3` | `bc9f4fb`, agent of `871dfc7` | 51 power cuts with the seeds 2027, 2028 and 2029 (runs 52137338423, 52137343982, 52137349620): none lost, pause 2.9 s in the median, 3.9 s at worst |
+| `killed-1.jsonl`, `-2` | the same | worker and machine process killed, 12 rounds (runs 52137305074, 52137299349): none lost, 12 connections went on. `unwanted_run` is the run that virtax began by itself: how many packets it `said` at its tap, how many its hold `let_go`, and how many of the machine's packets were on the wire before the new one was heard |
+| `agent-killed-too.jsonl` | the same | the agent killed with them, 6 rounds (run 52137311426): none lost, 6 connections went on |
+| `reset.jsonl`, `reset-alone.jsonl` | the same | the server reset, with the other agent there and without it, 6 rounds each (runs 52137316947, 52137322447): none lost, 12 connections went on |
+| `chains.jsonl` | the same | forced chains, 90 rounds, seed 2398 (run 52137354942): none wrong, 518 takeovers |
+| `cost-host-1.jsonl`, `-2`, `-3` | the same, and the agent of `0e9fece` | the two agents in turns on one host, twelve turns of a minute each (runs 52137366048, 52137360251, 52137371292). `one` is `0e9fece`, `other` is `871dfc7` |
+| `checks-1.txt`, `-2` | `8aeb00e`, agent of `871dfc7` | all 39 checks (runs 52143200993, 52143195923) |
+| `checks-3.txt`, `-4` | `ecc69fe`, agent of `871dfc7` | the same with part 12 first (runs 52145179298, 52145174206) |
+| `old-agent-killed-1.jsonl`, `-2` | `871dfc7` and `bc9f4fb`, agent of `0e9fece` | worker and machine process killed, 3 rounds each (runs 52135054335, 52137376333): 2 lost in each |
+| [`last/`](processes-die/last/) | `1b0102b`, the same agent the short measurement of this version: `cuts.jsonl`, 17 power cuts with the seed 2027 (run 52151683888): none lost, pause 2.65 s in the median, 2.89 s at worst. `killed.jsonl`, 6 rounds (run 52151678445): none lost, 6 connections went on. `chains.jsonl`, 30 rounds, seed 2401 (run 52151689572): none wrong, 205 takeovers. `checks-1.txt`, `-2`, all 39 checks (runs 52151667528, 52151673076) |
+
+The agents' logs of these runs are not here, because they are too large. All starts:
+
+- Four runs of `lab/checks.py` with the agent of `871dfc7` ended with an error of the lab, and no check failed in them: 52137328004 (the script waited on one server while virtax had started the machine on the other), 52137333165 (no guest booted within 40 s,
+  probably because machines of other parts booted at the same time), 52141515994 (virtax refused a command while it held the machine still for a point) and 52141510865 (virtax did not end a machine that another part had left, for more than 180 s). The script was corrected after each, and nothing in the agent.
+- Trials are not here. With versions before `871dfc7` 17 rounds of a killed worker and process, and 11 with the agent killed too, lost nothing. In 2 of these the script looked too early to say whether the connection went on. With `871dfc7` itself a trial
+  of 3 rounds and 1 (run 52135047263) lost nothing either, and is not counted.
+- No run of the short measurement failed. In round 5 of `last/killed.jsonl` the field `let_go` is 50, although that run had said 8 packets. The counter is the one of the hold of the run before, which was there for a moment longer. No packet was on the wire.
+- Jobs that met an AMD host ended at once and were started again, as always.
+
 ## virtax 0.1.21 as it is released, 25 and 26 December
+
+In this section "final agent" is `0e9fece`, the final one of 26 December.
 
 The agent had five versions on this release that were measured. They differ in what they do at a takeover: the one of campaign 5 (`5e79c3f`,
 the same source as on 0.1.20), the first fix for chained takeovers (`c138c74`), the second (`b0979e5`), the one before the last (`8a26d79`), and

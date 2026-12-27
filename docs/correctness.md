@@ -81,7 +81,7 @@ The nasty moments:
   [limit](#known-and-left-as-it-is).
 - Test C: `src/model.rs` has the rule for one takeover as a small model and goes through every order of cut, heal, late report, crash of the
   agent and takeover. The model without either half of the rule loses an epoch, or it would prove nothing. A second one has a chain of four
-  machines, see (d).
+  machines, see (d). A third one has a process that dies, see (e).
 - Test J: `src/agent/tests/chains.rs` runs the agent itself against an imitated control node, which holds back or refuses single calls of one
   agent. So it can test orders of events that a real cluster does not give on demand. There is no hold and no network in it.
   With the agent of `1270937` 19 of its 25 tests fail, and with that of `8a26d79` the 6 that were written after it. The others guard what was
@@ -159,10 +159,12 @@ process dead and starts the machine again from its disks. For the machine that i
    command that ended: each is such a change, however short it was. A process that dies while its worker is dead is none, because nobody was there to say so. For virtax the
    machine has run all the time.
 
-When the process is gone and no other one is there yet, the agent waits: virtax will either start the machine again or say that it stopped. If neither comes for 20 s, the agent falls silent, so that another server takes the machine.
+When the process is gone and no other one is there yet, the agent waits: virtax will either start the machine again or say that it stopped. There is no end to this waiting (see [below](#known-and-left-as-it-is)).
 When another process is there, the agent closes the hold first and asks then, because the new run would speak beside the machine that is about to take its place, with the same address.
-When the control node does not remember the point any more, because it was started again itself or 50,000 events have passed, the agent cannot know. The hold stays shut, the last point stays, and the log says so, until somebody takes the label off or stops the
-machine. Whoever wants what the machine had in memory makes a machine from that point first, because it goes with the label.
+When the control node does not remember the point any more, it was started again itself or 50,000 events have passed. Then all that it still remembers came after that point. Its list begins with the state at its own start, and later only the oldest events are
+dropped (`record` and `add` in `control/bin/src/events.rs`). The point is still there, so if the list does not have its capture, the point was in that first state. So a stop or a move in the list still says that somebody wanted this run. If there is none, the agent
+cannot know. The hold stays shut, the last point stays, and the log says so. This ends when somebody takes the label off, or stops the machine and starts it again. The agent looks every 20 s then, so it can take that long until the machine is heard. The
+last point goes in both cases. Whoever wants what the machine had in memory makes a machine from that point first.
 
 **To which point?** Not to the newest. virtax takes every point that was asked for and not taken, and the worker that came back takes it of the new run ([issue
 2414](https://github.com/boxd-sh/virtax/issues/2414)). It is ready like any other and carries the labels of the run before. And not to the oldest either: the next epoch can be let out already
@@ -172,8 +174,9 @@ when the point before it is not removed yet. So the agent notes on its server, i
 3. It notes n.
 4. It opens the hold.
 
-So nothing was let out after the point in the note, and that point is of the run that let it out. As soon as the process is gone, the agent removes every other point of the machine. Mostly that comes before virtax starts the machine again, and then no false point is
-ever taken. In any case it comes before the fence, because every agent goes on with a machine that is fenced, and from the newest point there is. Then all goes on as after a power loss. The note outlives the agent and not the server, and after a start of the
+So nothing was let out after the point in the note, and that point is of the run that let it out. When the process is gone and its tap too, the agent removes every other point that it took of the
+machine. The tap goes only when the worker is back. In 18 rounds the removal came 4.5 to 14.1 s after the process had died, and each time about 4 s before virtax started the machine again. No false point was taken then. In any case it comes before the fence, because every agent goes
+on with a machine that is fenced, and from the newest point there is. Then all goes on as after a power loss. The note outlives the agent and not the server, and after a start of the
 server it is not needed. If it cannot be written, the old one is removed, and it is as if the process could not die: the machine is heard, and its memory is lost when that happens. If the old note cannot be removed either, nothing is let out and the
 agent falls silent. A note that cannot be read is an error and no reason to remove points.
 
@@ -183,8 +186,9 @@ What is proven, and what is only argued:
   without the removal, with the removal after the fence, when the oldest point is kept, with the note after the opening, without the look at the process, and with that look before the point is ready.
 - The model leaves out: a second death of the process, a third server, how the agent tells a run that nobody asked for from another one, what happens to the new machine once it has started (that is the chain of (d)), a note that fails, and time. It says itself what stays
   wrong: if the other agent calls this one silent before the points are removed, it can choose the false one.
-- `src/agent/tests/processes.rs` runs the agents themselves against an imitated control node: this one dies or is late at each step of the way back while the other one looks, it hears of the false point before it sees the process dead, the control node has forgotten, somebody
-  stopped or moved the machine, the process is the same, and the note cannot be written, removed or read.
+- `src/agent/tests/processes.rs` runs the agents themselves against an imitated control node: this one is late at each step of the way back while the other one looks. It dies at each step, and a new
+  agent on the same server goes on. It dies between the removal and the fence, and the other server's agent goes on, alone or together with a new one here. The other one takes the machine during the removal. It hears of the false point before it sees the process dead.
+  The control node has forgotten, also when somebody stopped the machine after that. Somebody stopped or moved the machine, or the process is the same. A second machine beside it is well. The note cannot be written, removed or read.
 - Test M (`lab/checks.py`, part 12) kills both processes on the real cluster while a point is open. Every confirmed write must be there, and the client must go on over its one connection. Then somebody stops
   the machine, hibernates it, or takes its net away, and takes that back in the same line: none of these may be mistaken. At the end the control node is started again together with the crash, so that
   nobody knows what happened. Then the machine must not be heard, its last point must be there, and no packet of it may be on the wire between the servers, although it speaks at its tap.
@@ -227,7 +231,7 @@ not know is dropped, and does not leave under the server's own address. So nothi
   and around a change of leader the second answer could come from a node that is behind the first. Understudy 0.1 is meant for
   a cluster with one control node, and tested only there.
 - The events in (e) must have no gap. A control node writes them down by comparing the state with what it saw before. With one node there is a worker's work of many milliseconds between a stop, its end and the next start, and the node looks at every new entry (argued, not
-  measured). With several, one that was behind catches up in one jump, and a stop and a start that fall into it leave no event. If the client asks that one, the agent takes a machine that somebody stopped back to its last point.
+  measured). One that starts again reads the entries of its last second at once (it keeps its state every second or every 500 entries), and with several, one that was behind catches up in one jump. A stop and a start that both fall into that leave no event. If the client asks that one, the agent takes a machine that somebody stopped back to its last point.
 - What virtax calls ready is in the pool, and the pool survives.
 - The agents' heartbeats decide when a takeover is tried, never whether it is safe.
 
@@ -371,6 +375,8 @@ Most of these would need a new mechanism, and every new one so far has brought f
   When we killed the worker and the machine's process on a server that lives, such a point was there in 4 of 6 rounds with the version before; now the agent there removes what was asked for as soon as the process is gone, see (e). After a reset
   of the server there was none in 16 rounds, because the machine is fenced before the worker starts it again. What is left of it: another server knows no note. If the server dies or its agent falls silent
   after the worker has taken such a point and before the agent has removed it, the other one takes the newest point, which is this one.
+- *virtax does not start the machine again.* The agent waits for that without an end, and it goes on telling the others that it is there. So no other server takes the machine. Its last point stays, and somebody can make a machine from it by hand. We had the agent fall silent after 20 s, but it speaks
+  for all machines of its server: with a quiet one beside it the other server took both, and with a busy one it took none (against the imitated control node).
 - *Both processes die in the middle of a takeover.* Until the new machine has let something out there is no note for it, so the agent takes a run that virtax began by itself for the one it had made. Its memory is lost
   then, as before this version. That takes a second failure within about two seconds of the first.
 - *A new machine that sends before its hold is closed.* Nobody knows then what it has said, so the points of the machines before it are removed, and until its first own point is safe there
@@ -392,5 +398,5 @@ to take machines, but nothing is lost: the points are in the pool.
 
 virtax 0.1.19 fixed a fault that fits what we saw: a leader that waited for the answer of a node could send it nothing more once
 that node had lost its power ([issue 1903](https://github.com/boxd-sh/virtax/issues/1903)). On 0.1.20 and 0.1.21 no worker stood
-still, in 357 cuts, 144 power cuts among the forced chains and in 57 runs of `lab/checks.py` with two to five power cuts each. We have not shown that 1903 was the cause
+still, in 425 cuts, 144 power cuts among the forced chains and in 57 runs of `lab/checks.py` with two to five power cuts each. We have not shown that 1903 was the cause
 of what we saw.
