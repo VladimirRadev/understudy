@@ -172,7 +172,7 @@ when the point before it is not removed yet. So the agent notes on its server, i
 
 So nothing was let out after the point in the note, and that point is of the run that let it out. When the agent finds that the run was begun by nobody, it goes on as after a power loss. Once
 the fence is there and the run is stopped, and before it makes the new machine, it removes every other point of the old one, so that nobody can choose a wrong one from then on. virtax needs up to 40 s to end the old run
-when a point was open that it had not taken yet: 37 to 40 s in the 11 rounds of that kind that we saw to their end, 1 to 11 s in the 3 others. It made no difference whether the point was removed before or after the fence. Until then the server holds
+when a point was open that it had not taken yet: 37 to 40 s in the 18 rounds of that kind that we saw to their end, 1 to 11 s in the 4 others. It made no difference whether the point was removed before or after the fence. Until then the server holds
 the memory of both. The note outlives the agent and not the server, and after a start of the server it is not needed.
 
 What is proven, and what is only argued:
