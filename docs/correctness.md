@@ -319,7 +319,9 @@ Most of these would need a new mechanism, and every new one so far has brought f
   taken by hand, can still replace it. And an old agent that takes over a machine of a new one copies the label with the wrong disk. So update all agents together, and make such machines anew.
 - *A point of before that is taken after.* By its source, a virtax worker takes every point that was asked for and is not marked as taken, also when it has just started again
   (`work.rs` of 0.1.21, lines 4538 and 7594 to 7625). A point asked for just before a power loss could so be taken of the machine that virtax has started from its disks. It
-  carries the labels of the time before, so the agent would take the machine back to it, and with that to an empty memory. We have not seen it in any run, and we have no small repair.
+  carries the labels of the time before, so the agent would take the machine back to it, and with that to an empty memory. virtax confirmed the fault on 27 December ([issue 2414](https://github.com/boxd-sh/virtax/issues/2414)).
+  When we killed the worker and the machine's process on a server that lives, such a point was there in 4 of 6 rounds; the agent let nothing out for it and never went back to it, but it
+  removed the good points as well (README, Limits). After a reset of the server there was none in 16 rounds, because the machine is fenced before the worker starts it again.
 - *A new machine that sends before its hold is closed.* Nobody knows then what it has said, so the points of the machines before it are removed, and until its first own point is safe there
   is none to go back to. That took 1.0 to 1.4 s in the logs. If its server loses its power in that time, its memory is lost, with what another machine or a caller may have heard of it.
 - *An address that somebody else gets.* Between the fence and the new machine the address belongs to nobody, for less than 23 to 32 ms in the median, and longer if an agent ends just then or its

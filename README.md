@@ -194,6 +194,12 @@ Everything in this repository was written during the hackathon (22 December 2026
 ## Limits
 
 - A server's death costs a pause: it has to be noticed, and the machine started. See the numbers.
+- **It protects against the loss of a server, not against the death of virtax's own processes on a server that lives.** If the worker and
+  the machine's process are killed there, for example for lack of memory, virtax starts the machine again from its disks. Our agent finds
+  it without a hold, cannot tell this from a machine that has spoken freely, and removes its points. In 6 of 6 tries the connection ended
+  and every confirmed write that was only in memory was lost. If the machine's process alone is killed, virtax leaves the machine off, and
+  its points are gone too (3 of 3). A server that is reset without warning is a power loss for it: 16 of 16 kept everything
+  ([the rounds](results/worker-and-machine-killed)).
 - **virtax 0.1.21 is needed. On 0.1.22 and 0.1.23 a takeover can silence a connection.** They came out on 26 and 27 December, after our
   measurements.
   When an address goes to another machine, its ingress node now forgets the connections of the one before. That is right for others,
