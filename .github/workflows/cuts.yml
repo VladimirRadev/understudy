@@ -80,6 +80,7 @@ jobs:
             gh api -X PATCH "$RESULTS" -f "output[title]=disk:$(free) free" -f "output[summary]=$(cd "$LAB" && du -h *.img)" -f "output[text]=$(tail -c 60000 lab/cuts.jsonl 2>/dev/null)" --jq .id > /dev/null && before=$now
           done &
           while read -r count seed setting; do
+            for w in w0 w1; do echo "$w before $count $seed: $(lab/on $w "grep -E 'MemTotal|MemAvailable' /proc/meminfo | tr -s ' \n' ' '" < /dev/null)" | tee -a lab/free-memory.log; done
             lab/deploy.sh "$PWD/understudy" $setting < /dev/null; echo "== $count $seed ${setting:-}"
             case "$count" in
             checks) timeout 40m lab/checks.py ;;

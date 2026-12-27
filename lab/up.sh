@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes a virtax cluster of three VMs on one Linux host with nested KVM: ctl (control node, ingress node, storage target)
-# and the workers w0 and w1. Needs root through sudo, 7 GB of memory and 15 GB of disk. State goes to $LAB (./state).
+# and the workers w0 and w1. Needs root through sudo, 13 GB of memory and 15 GB of disk. State goes to $LAB (./state).
 set -euo pipefail
 cd "$(dirname "$0")"; LAB=${LAB:-$PWD/state}; mkdir -p "$LAB"
 net=172.30.0; u=https://cloud-images.ubuntu.com/releases/26.04/release
@@ -37,8 +37,8 @@ vm() { # NAME MEMORY ADDRESS...
     "$PWD/power" on "$name" "$memory" "$n"
 }
 vm ctl 1536 $net.210 $net.211 $net.212
-vm w0 2304 $net.220
-vm w1 2304 $net.221
+vm w0 5120 $net.220
+vm w1 5120 $net.221
 for v in ctl w0 w1; do for _ in $(seq 100); do ./on $v true 2>/dev/null && break; sleep 1; done; ./on $v 'cloud-init status --wait >/dev/null; hostname'; done
 
 ./on ctl 'ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519; cat ~/.ssh/id_ed25519.pub' > "$LAB/ctl.pub"
