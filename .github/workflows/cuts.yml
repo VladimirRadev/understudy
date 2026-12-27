@@ -88,6 +88,7 @@ jobs:
             record) timeout 10m lab/record.py "$seed" ;;
             processes) timeout 20m lab/checks.py processes ;;
             cost) timeout 60m lab/cost.py "$PWD/understudy-against" "$PWD/understudy" "$seed" ;;
+            quiet) timeout 40m lab/quiet.py "$seed" ;;
             late) timeout 60m lab/late.py ${seed/:/ } ;;
             chains) timeout 105m lab/chains.py ${seed/:/ } ;;
             *) timeout 105m lab/cuts.py "$count" "$seed" ;;
