@@ -1,0 +1,31 @@
+{"at": 1798207334.7, "what": "the lab", "cluster": {"build": "8c7846ee18fee6db", "differing": [], "rules": 10}, "processor": "INTEL(R) XEON(R) PLATINUM 8573C"}
+{"at": 1798207348.4, "what": "pool, before the first point", "machine": "nothing is written to its disk", "places": 5}
+{"at": 1798207357.1, "what": "pool", "machine": "nothing is written to its disk", "points": 1, "places": 42, "worker_disk_mb": 2617}
+{"at": 1798207368.2, "what": "pool", "machine": "nothing is written to its disk", "points": 30, "places": 70, "worker_disk_mb": 2619}
+{"at": 1798207379.2, "what": "pool", "machine": "nothing is written to its disk", "points": 58, "places": 99, "worker_disk_mb": 2621}
+{"at": 1798207391.7, "what": "pool", "machine": "nothing is written to its disk", "points": 88, "places": 128, "worker_disk_mb": 2623}
+{"at": 1798207402.9, "what": "pool", "machine": "nothing is written to its disk", "points": 117, "places": 160, "worker_disk_mb": 2626}
+{"at": 1798207414.1, "what": "pool", "machine": "nothing is written to its disk", "points": 147, "places": 184, "worker_disk_mb": 2628}
+{"at": 1798207425.3, "what": "pool", "machine": "nothing is written to its disk", "points": 178, "places": 188, "worker_disk_mb": 2630}
+{"at": 1798207436.5, "what": "pool", "machine": "nothing is written to its disk", "points": 206, "places": 187, "worker_disk_mb": 2632}
+{"at": 1798207447.8, "what": "pool", "machine": "nothing is written to its disk", "points": 236, "places": 187, "worker_disk_mb": 2633}
+{"at": 1798207459.3, "what": "pool", "machine": "nothing is written to its disk", "points": 268, "places": 188, "worker_disk_mb": 2643}
+{"at": 1798207470.6, "what": "pool", "machine": "nothing is written to its disk", "points": 298, "places": 188, "worker_disk_mb": 2645}
+{"at": 1798207481.9, "what": "pool", "machine": "nothing is written to its disk", "points": 327, "places": 187, "worker_disk_mb": 2647}
+{"at": 1798207517.9, "what": "pool, 20 s after the last point is gone", "machine": "nothing is written to its disk", "places": 171, "wrong": null}
+{"at": 1798207527.2, "what": "pool, before the first point", "machine": "its disk is written all the time", "places": 169}
+{"at": 1798207536.1, "what": "pool", "machine": "its disk is written all the time", "points": 0, "places": 218, "worker_disk_mb": 2648}
+{"at": 1798207547.4, "what": "pool", "machine": "its disk is written all the time", "points": 23, "places": 257, "worker_disk_mb": 2650}
+{"at": 1798207558.8, "what": "pool", "machine": "its disk is written all the time", "points": 46, "places": 328, "worker_disk_mb": 2652}
+{"at": 1798207570.1, "what": "pool", "machine": "its disk is written all the time", "points": 70, "places": 331, "worker_disk_mb": 2654}
+{"at": 1798207581.6, "what": "pool", "machine": "its disk is written all the time", "points": 94, "places": 334, "worker_disk_mb": 2656}
+{"at": 1798207592.9, "what": "pool", "machine": "its disk is written all the time", "points": 118, "places": 337, "worker_disk_mb": 2658}
+{"at": 1798207604.1, "what": "pool", "machine": "its disk is written all the time", "points": 142, "places": 339, "worker_disk_mb": 2660}
+{"at": 1798207615.5, "what": "pool", "machine": "its disk is written all the time", "points": 166, "places": 370, "worker_disk_mb": 2661}
+{"at": 1798207626.8, "what": "pool", "machine": "its disk is written all the time", "points": 190, "places": 374, "worker_disk_mb": 2663}
+{"at": 1798207638.0, "what": "pool", "machine": "its disk is written all the time", "points": 212, "places": 376, "worker_disk_mb": 2665}
+{"at": 1798207649.5, "what": "pool", "machine": "its disk is written all the time", "points": 236, "places": 379, "worker_disk_mb": 2674}
+{"at": 1798207660.8, "what": "pool", "machine": "its disk is written all the time", "points": 258, "places": 381, "worker_disk_mb": 2676}
+{"at": 1798207672.0, "what": "pool", "machine": "its disk is written all the time", "points": 281, "places": 418, "worker_disk_mb": 2678}
+{"at": 1798207683.2, "what": "pool", "machine": "its disk is written all the time", "points": 303, "places": 424, "worker_disk_mb": 2679}
+{"at": 1798207715.3, "what": "pool, 20 s after the last point is gone", "machine": "its disk is written all the time", "places": 418, "wrong": null}

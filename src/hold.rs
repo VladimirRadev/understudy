@@ -6,7 +6,7 @@
 //!
 //! It is kernel state. When this program ends, however it ends, the hold stays as it was and lets nothing more go.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
 
@@ -62,6 +62,32 @@ pub fn tap_name(machine: &str, net: &str) -> String {
     format!("virtax-x{hash:08x}")[..15].to_owned()
 }
 
+/// The process of virtax that has `tap` open and so runs its machine, and when it began. A machine that starts again, wakes or
+/// arrives gets another process, and a net that is plugged in again gets another tap of the same one.
+pub fn process_of(proc: &Path, tap: &str) -> Option<String> {
+    let open = format!("iff:\t{tap}\n");
+    let mut processes = fs::read_dir(proc).ok()?.flatten().map(|process| process.path());
+    let process = processes.find(|process| {
+        let is_vmm = fs::read_to_string(process.join("comm")).is_ok_and(|name| name.starts_with("virtax-vmm"));
+        let mut files = fs::read_dir(process.join("fdinfo")).into_iter().flatten().flatten();
+        is_vmm && files.any(|file| fs::read_to_string(file.path()).is_ok_and(|info| info.contains(&open)))
+    })?;
+    Some(format!("{}@{}", process.file_name()?.to_str()?, began(&process)?))
+}
+
+/// Whether the process that `process_of` named is still there. Its number alone may be another one's by now.
+pub fn lives(proc: &Path, process: &str) -> bool {
+    process.split_once('@').is_some_and(|(number, start)| began(&proc.join(number)).as_deref() == Some(start))
+}
+
+/// When a process began, unless it is dead and only waits to be forgotten.
+fn began(process: &Path) -> Option<String> {
+    let stat = fs::read_to_string(process.join("stat")).ok()?;
+    // Behind its name, which can hold blanks: its state first, and the 20th word is its start.
+    let words: Vec<&str> = stat.rsplit(')').next()?.split_whitespace().collect();
+    (!["Z", "X"].contains(words.first()?)).then(|| words.get(19).map(|start| (*start).to_owned()))?
+}
+
 fn index(device: &str) -> Result<u32> {
     let path = format!("/sys/class/net/{device}/ifindex");
     Ok(fs::read_to_string(&path).with_context(|| path)?.trim().parse()?)
@@ -92,6 +118,9 @@ fn in_force(tap: &str) -> Option<usize> {
 pub fn is_closed(tap: &str) -> bool {
     in_force(tap).is_some()
 }
+
+/// Whoever has this has noted what is let out next (`note` in src/agent.rs). To let go first and to note then would be too late.
+pub struct Noted;
 
 pub struct Hold {
     tap: String,
@@ -144,7 +173,7 @@ impl Hold {
     }
 
     /// Lets out the epoch the last [`mark`](Self::mark) ended.
-    pub fn let_go(&self) -> Result<()> {
+    pub fn let_go(&self, _: &Noted) -> Result<()> {
         if !self.first.is_first()? {
             bail!("another program runs before the hold at {}", self.tap);
         }
@@ -158,6 +187,23 @@ pub fn open(tap: &str) -> Result<()> {
         run(&format!("tc qdisc change dev {} root plug release_indefinite", holds(tap)[n].0))?;
     }
     forget(tap)
+}
+
+/// Whether there is no such device. If that cannot be read, nobody knows, and then its hold stays.
+fn is_gone(device: &Path) -> bool {
+    device.try_exists().is_ok_and(|exists| !exists)
+}
+
+/// Takes away the holds whose taps are gone, such as that of a run that nobody wanted, with what they keep.
+pub fn forget_those_without_a_tap() -> Result<()> {
+    for pin in fs::read_dir(PINS)?.flatten() {
+        let name = pin.file_name();
+        let tap = name.to_str().and_then(|name| name.split_once('-')).map(|(_, hash)| format!("virtax-x{hash}"));
+        if let Some(tap) = tap.filter(|tap| is_gone(&Path::new("/sys/class/net").join(tap))) {
+            forget(&tap)?;
+        }
+    }
+    Ok(())
 }
 
 /// Takes away the holds of `tap`, with what they keep.
@@ -195,6 +241,14 @@ mod tests {
         assert!(Passed { sent: way(11, 966), ..asked }.owes(before), "it has only acknowledged");
         assert!(!Passed { sent: way(12, 1042), ..asked }.owes(before), "it has answered");
         assert!(!Passed { heard: way(11, 966), ..before }.owes(before), "it was only told that its answer has come");
+    }
+
+    #[test]
+    fn a_tap_that_cannot_be_read_is_not_gone() {
+        let file = std::env::current_exe().unwrap();
+        assert!(!super::is_gone(&file));
+        assert!(super::is_gone(&file.with_extension("no-such-file")));
+        assert!(!super::is_gone(&file.join("in-a-file")), "an error is no answer");
     }
 
     #[test]

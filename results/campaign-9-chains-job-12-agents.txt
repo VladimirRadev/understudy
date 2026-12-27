@@ -1,0 +1,1548 @@
+1798276175.555408 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276192.318735 w0 understudy[5331]: mch_74dd3495d1164778c864: guarded from epoch 1
+1798276192.840110 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 1 confirmed, let out in 1s
+1798276193.849436 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 1 safe in 2s, asked for in 21ms, ready after 496ms
+1798276194.129573 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 2 confirmed, let out in 1s
+1798276195.137294 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 2 safe in 1s, asked for in 7ms, ready after 256ms
+1798276195.358605 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 3 confirmed, let out in 1s
+1798276196.367602 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 3 safe in 1s, asked for in 6ms, ready after 192ms
+1798276196.590033 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 4 confirmed, let out in 1s
+1798276197.598455 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 4 safe in 1s, asked for in 6ms, ready after 192ms
+1798276197.820130 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 5 confirmed, let out in 1s
+1798276198.829529 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 5 safe in 1s, asked for in 6ms, ready after 195ms
+1798276199.123953 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 6 confirmed, let out in 1s
+1798276200.132331 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 6 safe in 1s, asked for in 5ms, ready after 218ms
+1798276200.500622 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 7 confirmed, let out in 1s
+1798276201.512985 w0 understudy[5331]: mch_74dd3495d1164778c864: epoch 7 safe in 1s, asked for in 8ms, ready after 284ms
+1798276201.955100 w0 understudy[5331]: mch_0f78f50cebcea621031d: there is no safe point to go on from
+1798276202.063920 w0 understudy[5331]: mch_74dd3495d1164778c864: the point of epoch 8 is no good: Failed { why: "its machine stopped before the point's state was kept" } None
+1798276202.978300 w0 understudy[5331]: mch_0f78f50cebcea621031d: taken over from epoch 7
+1798276203.061064 w0 understudy[5331]: mch_4fc4cab4e2ecb283ad0b: made in the place of mch_0f78f50cebcea621031d, from epoch 7 of mch_74dd3495d1164778c864
+1798276203.522747 w0 understudy[5331]: mch_4fc4cab4e2ecb283ad0b: its hold is closed after 551 ms and 0 packets
+1798276204.346050 w0 understudy[5331]: mch_0f78f50cebcea621031d: another machine has its place already
+1798276204.622082 w0 understudy[5331]: mch_23afc202979324c94fbc: there is no safe point to go on from
+1798276205.641122 w0 understudy[5331]: mch_23afc202979324c94fbc: taken over from epoch 7
+1798276205.702956 w0 understudy[5331]: mch_92d3bc08d7ba14ca10f4: made in the place of mch_23afc202979324c94fbc, from epoch 7 of mch_74dd3495d1164778c864
+1798276206.184673 w0 understudy[5331]: mch_92d3bc08d7ba14ca10f4: its hold is closed after 552 ms and 0 packets
+1798276207.063998 w0 understudy[5331]: mch_92d3bc08d7ba14ca10f4: in the place of mch_23afc202979324c94fbc after 1431 ms; 1 callers
+1798276207.099736 w0 understudy[5331]: mch_92d3bc08d7ba14ca10f4: guarded from epoch 10
+1798276207.320188 w0 understudy[5331]: mch_23afc202979324c94fbc: another machine or another worker has its place; it is not heard after epoch 9
+1798276207.537464 w0 understudy[5331]: mch_2779e26220828ffab854: there is no safe point to go on from
+1798276208.566814 w0 understudy[5331]: mch_2779e26220828ffab854: taken over from epoch 10
+1798276208.645847 w0 understudy[5331]: mch_ace72354fa5e40def794: made in the place of mch_2779e26220828ffab854, from epoch 10 of mch_92d3bc08d7ba14ca10f4
+1798276209.086117 w0 understudy[5331]: mch_ace72354fa5e40def794: its hold is closed after 528 ms and 0 packets
+1798276210.003904 w0 understudy[5331]: mch_ace72354fa5e40def794: in the place of mch_2779e26220828ffab854 after 1446 ms; 1 callers
+1798276210.029113 w0 understudy[5331]: mch_ace72354fa5e40def794: guarded from epoch 11
+1798276210.056940 w0 understudy[5331]: mch_2779e26220828ffab854: another worker has not let the disk go yet (disk dsk_ac103c025aadbdbe2164, worker worker-0)
+1798276210.170538 w0 understudy[5331]: mch_de460eb69ff86f5982fb: there is no safe point to go on from
+1798276210.957027 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 5331 (understudy) on client request.
+1798276210.957092 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276210.958101 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276210.958211 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276211.227553 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 1.
+1798276211.229739 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276214.097327 w0 understudy[6506]: mch_de460eb69ff86f5982fb: taken over from epoch 13
+1798276214.175273 w0 understudy[6506]: mch_dc4e55deccaec54013ab: made in the place of mch_de460eb69ff86f5982fb, from epoch 13 of mch_de460eb69ff86f5982fb
+1798276214.636450 w0 understudy[6506]: mch_dc4e55deccaec54013ab: its hold is closed after 545 ms and 0 packets
+1798276215.728549 w0 understudy[6506]: mch_de460eb69ff86f5982fb: another machine has its place already
+1798276215.800744 w0 understudy[6506]: mch_979d0ead71a542941a8a: there is no safe point to go on from
+1798276216.821950 w0 understudy[6506]: mch_979d0ead71a542941a8a: taken over from epoch 13
+1798276216.907231 w0 understudy[6506]: mch_d67f9754a241a7f7696c: made in the place of mch_979d0ead71a542941a8a, from epoch 13 of mch_de460eb69ff86f5982fb
+1798276217.374154 w0 understudy[6506]: mch_d67f9754a241a7f7696c: its hold is closed after 560 ms and 0 packets
+1798276218.445420 w0 understudy[6506]: mch_979d0ead71a542941a8a: another machine has its place already
+1798276218.496656 w0 understudy[6506]: mch_cb1fd130397c9fc3dc0d: there is no safe point to go on from
+1798276225.520458 w0 understudy[6506]: mch_cb1fd130397c9fc3dc0d: taken over from epoch 17
+1798276225.585350 w0 understudy[6506]: mch_7ba9e543330c25d5492e: made in the place of mch_cb1fd130397c9fc3dc0d, from epoch 17 of mch_cb1fd130397c9fc3dc0d
+1798276226.099429 w0 understudy[6506]: mch_7ba9e543330c25d5492e: its hold is closed after 586 ms and 0 packets
+1798276226.907951 w0 understudy[6506]: mch_7ba9e543330c25d5492e: in the place of mch_cb1fd130397c9fc3dc0d after 1393 ms; 1 callers
+1798276226.922192 w0 understudy[6506]: mch_cb1fd130397c9fc3dc0d: the machine has no block or net of this name (name eth1)
+1798276227.225612 w0 understudy[6506]: mch_88a21b0ea387fd903e9f: there is no safe point to go on from
+1798276228.264988 w0 understudy[6506]: mch_88a21b0ea387fd903e9f: taken over from epoch 17
+1798276228.355263 w0 understudy[6506]: mch_eb93886326167d39314a: made in the place of mch_88a21b0ea387fd903e9f, from epoch 17 of mch_cb1fd130397c9fc3dc0d
+1798276228.859627 w0 understudy[6506]: mch_eb93886326167d39314a: its hold is closed after 602 ms and 0 packets
+1798276229.653624 w0 understudy[6506]: mch_88a21b0ea387fd903e9f: another machine has its place already
+1798276229.671654 w0 understudy[6506]: mch_eb93886326167d39314a: taken over from epoch 17
+1798276229.747806 w0 understudy[6506]: mch_eb93886326167d39314a: no machine is made in its place: another net in the cluster has the address (address 10.64.0.2)
+1798276229.959827 w0 understudy[6506]: mch_0f9522c21e064be7dd99: there is no safe point to go on from
+1798276231.000072 w0 understudy[6506]: mch_0f9522c21e064be7dd99: taken over from epoch 17
+1798276231.103508 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: made in the place of mch_0f9522c21e064be7dd99, from epoch 17 of mch_cb1fd130397c9fc3dc0d
+1798276231.603905 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: its hold is closed after 614 ms and 0 packets
+1798276232.594533 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: in the place of mch_0f9522c21e064be7dd99 after 1605 ms; 1 callers
+1798276232.641932 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: guarded from epoch 18
+1798276232.892541 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 18 confirmed, let out in 1s
+1798276233.899307 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 18 safe in 1s, asked for in 9ms, ready after 222ms
+1798276235.237793 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 19 confirmed, let out in 1s
+1798276236.248513 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 19 safe in 1s, asked for in 6ms, ready after 208ms
+1798276236.486255 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 20 confirmed, let out in 1s
+1798276237.498150 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 20 safe in 1s, asked for in 7ms, ready after 184ms
+1798276237.818296 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 21 confirmed, let out in 1s
+1798276238.827498 w0 understudy[6506]: mch_8358226ab8a5e07af9a7: epoch 21 safe in 1s, asked for in 8ms, ready after 254ms
+1798276243.311537 w0 understudy[6506]: the control node: no answer in time: deadline has elapsed
+1798276243.342163 w0 understudy[6506]: mch_0f9522c21e064be7dd99: /sys/class/net/virtax-xb78d0f6/statistics/rx_packets: No such file or directory (os error 2)
+1798276244.613610 w0 understudy[6506]: mch_fd3f9c96bc9bdb5822c9: taken over from epoch 25
+1798276244.717484 w0 understudy[6506]: mch_5e64e57dbde2c65d13b6: made in the place of mch_fd3f9c96bc9bdb5822c9, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276245.253783 w0 understudy[6506]: mch_5e64e57dbde2c65d13b6: its hold is closed after 653 ms and 0 packets
+1798276246.297542 w0 understudy[6506]: mch_fd3f9c96bc9bdb5822c9: another machine has its place already
+1798276246.390393 w0 understudy[6506]: mch_4474f58921684943adae: there is no safe point to go on from
+1798276247.441600 w0 understudy[6506]: mch_4474f58921684943adae: taken over from epoch 25
+1798276247.519133 w0 understudy[6506]: mch_3ad73fa17fb94fc0e57b: made in the place of mch_4474f58921684943adae, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276248.039940 w0 understudy[6506]: mch_3ad73fa17fb94fc0e57b: its hold is closed after 608 ms and 0 packets
+1798276249.069360 w0 understudy[6506]: mch_4474f58921684943adae: another machine has its place already
+1798276249.148185 w0 understudy[6506]: mch_5f4f40f2f7c8dcae2a12: there is no safe point to go on from
+1798276250.185843 w0 understudy[6506]: mch_5f4f40f2f7c8dcae2a12: taken over from epoch 25
+1798276250.247934 w0 understudy[6506]: mch_59ab18c9bc3b0078a8bc: made in the place of mch_5f4f40f2f7c8dcae2a12, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276250.805077 w0 understudy[6506]: mch_59ab18c9bc3b0078a8bc: its hold is closed after 626 ms and 0 packets
+1798276251.837854 w0 understudy[6506]: mch_5f4f40f2f7c8dcae2a12: another machine has its place already
+1798276251.941921 w0 understudy[6506]: mch_d1db2c24ecd17776cb87: there is no safe point to go on from
+1798276252.994316 w0 understudy[6506]: mch_d1db2c24ecd17776cb87: taken over from epoch 25
+1798276253.101754 w0 understudy[6506]: mch_803ce9349f53aec581f6: made in the place of mch_d1db2c24ecd17776cb87, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276253.648959 w0 understudy[6506]: mch_803ce9349f53aec581f6: its hold is closed after 664 ms and 0 packets
+1798276254.416404 w0 understudy[6506]: mch_d1db2c24ecd17776cb87: another machine has its place already
+1798276254.640924 w0 understudy[6506]: mch_a068bfb0101dc1b8096a: there is no safe point to go on from
+1798276255.679660 w0 understudy[6506]: mch_a068bfb0101dc1b8096a: taken over from epoch 25
+1798276255.778330 w0 understudy[6506]: mch_e261077a0f64a4d3c28b: made in the place of mch_a068bfb0101dc1b8096a, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276256.367791 w0 understudy[6506]: mch_e261077a0f64a4d3c28b: its hold is closed after 695 ms and 0 packets
+1798276257.399786 w0 understudy[6506]: mch_2ee3b42f3466391ea5e5: there is no safe point to go on from
+1798276257.399786 w0 understudy[6506]: mch_a068bfb0101dc1b8096a: another machine has its place already
+1798276265.129084 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 6506 (understudy) on client request.
+1798276265.129269 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276265.131185 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276265.131590 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276265.132301 w0 systemd[1]: understudy.service: Consumed 1.481s CPU time over 54.171s wall clock time, 3M memory peak.
+1798276265.478494 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 2.
+1798276265.482861 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276272.315307 w0 understudy[10306]: the control node: no answer in time: deadline has elapsed
+1798276274.391813 w0 understudy[10306]: mch_2ee3b42f3466391ea5e5: taken over from epoch 35
+1798276274.458990 w0 understudy[10306]: mch_5ed2d4436bf382ad8ccf: made in the place of mch_2ee3b42f3466391ea5e5, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276274.895392 w0 understudy[10306]: mch_5ed2d4436bf382ad8ccf: its hold is closed after 511 ms and 0 packets
+1798276275.761050 w0 understudy[10306]: mch_2ee3b42f3466391ea5e5: another machine has its place already
+1798276275.790097 w0 understudy[10306]: mch_b5738ab72cfd8376a081: there is no safe point to go on from
+1798276276.828974 w0 understudy[10306]: mch_b5738ab72cfd8376a081: taken over from epoch 35
+1798276276.910822 w0 understudy[10306]: mch_711663ccd891e68000a9: made in the place of mch_b5738ab72cfd8376a081, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276277.364294 w0 understudy[10306]: mch_711663ccd891e68000a9: its hold is closed after 544 ms and 0 packets
+1798276278.193831 w0 understudy[10306]: mch_b5738ab72cfd8376a081: another machine has its place already
+1798276278.234550 w0 understudy[10306]: mch_f720d1cceef87bafd605: there is no safe point to go on from
+1798276279.262585 w0 understudy[10306]: mch_f720d1cceef87bafd605: taken over from epoch 35
+1798276279.360749 w0 understudy[10306]: mch_e500d0b4cc5750ca6602: made in the place of mch_f720d1cceef87bafd605, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276279.785458 w0 understudy[10306]: mch_e500d0b4cc5750ca6602: its hold is closed after 531 ms and 0 packets
+1798276280.642636 w0 understudy[10306]: mch_f720d1cceef87bafd605: another machine has its place already
+1798276280.682901 w0 understudy[10306]: mch_ffa704a36d0255b5fb18: there is no safe point to go on from
+1798276281.759790 w0 understudy[10306]: mch_ffa704a36d0255b5fb18: taken over from epoch 35
+1798276281.840852 w0 understudy[10306]: mch_0aeb07ba9194b1a6f643: made in the place of mch_ffa704a36d0255b5fb18, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276282.279288 w0 understudy[10306]: mch_0aeb07ba9194b1a6f643: its hold is closed after 531 ms and 0 packets
+1798276283.402270 w0 understudy[10306]: mch_ffa704a36d0255b5fb18: another machine has its place already
+1798276283.454439 w0 understudy[10306]: mch_a17228b10916b314d6bf: there is no safe point to go on from
+1798276284.513426 w0 understudy[10306]: mch_a17228b10916b314d6bf: taken over from epoch 35
+1798276284.610948 w0 understudy[10306]: mch_401bc8ffdb2ca40e06c9: made in the place of mch_a17228b10916b314d6bf, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276284.979049 w0 understudy[10306]: mch_401bc8ffdb2ca40e06c9: its hold is closed after 476 ms and 0 packets
+1798276286.151342 w0 understudy[10306]: mch_a17228b10916b314d6bf: another machine has its place already
+1798276286.159960 w0 understudy[10306]: mch_5809f02d46aee5a0e19c: there is no safe point to go on from
+1798276287.236810 w0 understudy[10306]: mch_5809f02d46aee5a0e19c: taken over from epoch 35
+1798276287.313651 w0 understudy[10306]: mch_c910fac8d6af0fb9a8b2: made in the place of mch_5809f02d46aee5a0e19c, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276287.734249 w0 understudy[10306]: mch_c910fac8d6af0fb9a8b2: its hold is closed after 507 ms and 0 packets
+1798276288.648358 w0 understudy[10306]: mch_c910fac8d6af0fb9a8b2: in the place of mch_5809f02d46aee5a0e19c after 1421 ms; 1 callers
+1798276288.670242 w0 understudy[10306]: mch_c910fac8d6af0fb9a8b2: guarded from epoch 36
+1798276288.700555 w0 understudy[10306]: mch_5809f02d46aee5a0e19c: another worker has not let the disk go yet (disk dsk_e4714d8fb3bccffc0496, worker worker-0)
+1798276288.881418 w0 understudy[10306]: mch_0964fbdca9055af4fd93: there is no safe point to go on from
+1798276294.598254 w0 understudy[10306]: mch_0964fbdca9055af4fd93: taken over from epoch 39
+1798276294.672272 w0 understudy[10306]: mch_974130b0544623e93eac: made in the place of mch_0964fbdca9055af4fd93, from epoch 39 of mch_0964fbdca9055af4fd93
+1798276295.124723 w0 understudy[10306]: mch_974130b0544623e93eac: its hold is closed after 533 ms and 0 packets
+1798276296.229524 w0 understudy[10306]: mch_0964fbdca9055af4fd93: another machine has its place already
+1798276296.283400 w0 understudy[10306]: mch_ea39e4e8342829b45f03: there is no safe point to go on from
+1798276297.330039 w0 understudy[10306]: mch_ea39e4e8342829b45f03: taken over from epoch 39
+1798276297.419569 w0 understudy[10306]: mch_0f303c4829d954ce85a4: made in the place of mch_ea39e4e8342829b45f03, from epoch 39 of mch_0964fbdca9055af4fd93
+1798276297.893096 w0 understudy[10306]: mch_0f303c4829d954ce85a4: its hold is closed after 571 ms and 0 packets
+1798276298.967336 w0 understudy[10306]: mch_ea39e4e8342829b45f03: another machine has its place already
+1798276302.632475 w0 understudy[10306]: mch_374249c28e80ffe74c93: taken over from epoch 40
+1798276302.667763 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: made in the place of mch_374249c28e80ffe74c93, from epoch 40 of mch_374249c28e80ffe74c93
+1798276303.053714 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: its hold is closed after 428 ms and 0 packets
+1798276304.207201 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: in the place of mch_374249c28e80ffe74c93 after 1581 ms; 1 callers
+1798276304.250834 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: guarded from epoch 41
+1798276304.540596 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 41 confirmed, let out in 1s
+1798276305.555041 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 41 safe in 1s, asked for in 6ms, ready after 253ms
+1798276305.880972 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 42 confirmed, let out in 1s
+1798276306.896134 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 42 safe in 1s, asked for in 17ms, ready after 256ms
+1798276307.186467 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 43 confirmed, let out in 1s
+1798276308.198047 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 43 safe in 1s, asked for in 6ms, ready after 223ms
+1798276308.645534 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 44 confirmed, let out in 1s
+1798276309.657126 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 44 safe in 1s, asked for in 11ms, ready after 381ms
+1798276309.907238 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 45 confirmed, let out in 1s
+1798276310.918285 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 45 safe in 1s, asked for in 5ms, ready after 201ms
+1798276311.269516 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 46 confirmed, let out in 1s
+1798276312.279283 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 46 safe in 1s, asked for in 8ms, ready after 270ms
+1798276312.582065 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 47 confirmed, let out in 1s
+1798276313.602613 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 47 safe in 1s, asked for in 9ms, ready after 250ms
+1798276314.170568 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 48 confirmed, let out in 1s
+1798276315.184518 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 48 safe in 1s, asked for in 40ms, ready after 443ms
+1798276315.559862 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 49 confirmed, let out in 1s
+1798276316.591150 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 49 safe in 1s, asked for in 14ms, ready after 302ms
+1798276317.088221 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 50 confirmed, let out in 1s
+1798276318.101590 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 50 safe in 1s, asked for in 19ms, ready after 391ms
+1798276318.404524 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 51 confirmed, let out in 1s
+1798276319.427376 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 51 safe in 1s, asked for in 5ms, ready after 247ms
+1798276319.634158 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 52 confirmed, let out in 1s
+1798276320.649834 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 52 safe in 1s, asked for in 8ms, ready after 167ms
+1798276320.947506 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 53 confirmed, let out in 1s
+1798276321.959022 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 53 safe in 1s, asked for in 8ms, ready after 225ms
+1798276322.252613 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 54 confirmed, let out in 1s
+1798276323.265572 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 54 safe in 1s, asked for in 12ms, ready after 236ms
+1798276323.569154 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 55 confirmed, let out in 1s
+1798276324.579453 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 55 safe in 1s, asked for in 7ms, ready after 245ms
+1798276324.872345 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 56 confirmed, let out in 1s
+1798276325.888242 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 56 safe in 1s, asked for in 8ms, ready after 226ms
+1798276326.177384 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 57 confirmed, let out in 1s
+1798276327.188106 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 57 safe in 1s, asked for in 6ms, ready after 229ms
+1798276327.441795 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 58 confirmed, let out in 1s
+1798276328.454171 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 58 safe in 1s, asked for in 6ms, ready after 202ms
+1798276328.660514 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 59 confirmed, let out in 1s
+1798276329.676973 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 59 safe in 1s, asked for in 6ms, ready after 158ms
+1798276329.917277 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 60 confirmed, let out in 1s
+1798276330.929096 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 60 safe in 1s, asked for in 6ms, ready after 186ms
+1798276331.196270 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 61 confirmed, let out in 1s
+1798276332.207566 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 61 safe in 1s, asked for in 5ms, ready after 210ms
+1798276332.540713 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 62 confirmed, let out in 1s
+1798276333.192110 w0 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 10306 (understudy) on client request.
+1798276334.524279 w0 systemd[1]: understudy.service: Sent signal SIGCONT to main process 10306 (understudy) on client request.
+1798276334.546161 w0 understudy[10306]: mch_dd520d2b5b1b28fb7d42: epoch 62 safe in 2s, asked for in 8ms, ready after 277ms
+1798276334.604762 w0 understudy[10306]: mch_374249c28e80ffe74c93: another worker has not let the disk go yet (disk dsk_56eb05e20bd1bb177f46, worker worker-0)
+1798276340.635305 w0 understudy[10306]: the control node: no answer in time: deadline has elapsed
+1798276341.924966 w0 understudy[10306]: mch_1bef6072c82f140c69fa: taken over from epoch 67
+1798276342.002253 w0 understudy[10306]: mch_8ab9893ad2aacfc74e62: made in the place of mch_1bef6072c82f140c69fa, from epoch 67 of mch_1bef6072c82f140c69fa
+1798276342.517203 w0 understudy[10306]: mch_8ab9893ad2aacfc74e62: its hold is closed after 595 ms and 0 packets
+1798276343.545050 w0 understudy[10306]: mch_1bef6072c82f140c69fa: another machine has its place already
+1798276343.628421 w0 understudy[10306]: mch_845b2a4a2ba539ef1c62: there is no safe point to go on from
+1798276344.670312 w0 understudy[10306]: mch_845b2a4a2ba539ef1c62: taken over from epoch 67
+1798276344.750992 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: made in the place of mch_845b2a4a2ba539ef1c62, from epoch 67 of mch_1bef6072c82f140c69fa
+1798276345.292627 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: its hold is closed after 635 ms and 0 packets
+1798276346.468118 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: in the place of mch_845b2a4a2ba539ef1c62 after 1812 ms; 1 callers
+1798276346.509082 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: guarded from epoch 69
+1798276346.762813 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: epoch 69 confirmed, let out in 1s
+1798276347.772139 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: epoch 69 safe in 1s, asked for in 7ms, ready after 206ms
+1798276348.019296 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: epoch 70 confirmed, let out in 1s
+1798276349.032491 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: epoch 70 safe in 1s, asked for in 6ms, ready after 223ms
+1798276349.265717 w0 understudy[10306]: mch_20fe5d7897b0443f80fe: epoch 71 confirmed, let out in 1s
+1798276349.659110 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 10306 (understudy) on client request.
+1798276349.659184 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276349.660561 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276349.660732 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276349.661323 w0 systemd[1]: understudy.service: Consumed 2.408s CPU time over 1min 24.527s wall clock time, 3.5M memory peak.
+1798276349.978810 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 3.
+1798276349.983204 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276350.114006 w0 understudy[13460]: mch_20fe5d7897b0443f80fe: guarded from epoch 72
+1798276350.331758 w0 understudy[13460]: mch_20fe5d7897b0443f80fe: epoch 72 confirmed, let out in 1s
+1798276351.233308 w0 understudy[13460]: mch_febf0b3cee8f60cd3b22: there is no safe point to go on from
+1798276351.359206 w0 understudy[13460]: mch_20fe5d7897b0443f80fe: epoch 72 safe in 1s, asked for in 6ms, ready after 196ms
+1798276351.678277 w0 understudy[13460]: mch_20fe5d7897b0443f80fe: /sys/class/net/virtax-x7f7c3f3/statistics/rx_packets: Invalid argument (os error 22)
+1798276352.309248 w0 understudy[13460]: mch_febf0b3cee8f60cd3b22: taken over from epoch 72
+1798276352.385253 w0 understudy[13460]: mch_d14e7757b921807782c1: made in the place of mch_febf0b3cee8f60cd3b22, from epoch 72 of mch_20fe5d7897b0443f80fe
+1798276353.039336 w0 understudy[13460]: mch_d14e7757b921807782c1: its hold is closed after 747 ms and 0 packets
+1798276353.953434 w0 understudy[13460]: mch_febf0b3cee8f60cd3b22: another machine has its place already
+1798276354.013135 w0 understudy[13460]: mch_fec711b20af475917bc7: there is no safe point to go on from
+1798276355.043985 w0 understudy[13460]: mch_fec711b20af475917bc7: taken over from epoch 73
+1798276355.158250 w0 understudy[13460]: mch_fb83b477479d602270a1: made in the place of mch_fec711b20af475917bc7, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276355.613979 w0 understudy[13460]: mch_fb83b477479d602270a1: its hold is closed after 580 ms and 0 packets
+1798276356.701779 w0 understudy[13460]: mch_fec711b20af475917bc7: another machine has its place already
+1798276356.716602 w0 understudy[13460]: mch_5ec8cdf57f175e1685ff: there is no safe point to go on from
+1798276357.756266 w0 understudy[13460]: mch_5ec8cdf57f175e1685ff: taken over from epoch 73
+1798276357.831964 w0 understudy[13460]: mch_c70e057a83663fab7abe: made in the place of mch_5ec8cdf57f175e1685ff, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276358.356261 w0 understudy[13460]: mch_c70e057a83663fab7abe: its hold is closed after 609 ms and 0 packets
+1798276359.396744 w0 understudy[13460]: mch_5ec8cdf57f175e1685ff: another machine has its place already
+1798276359.490740 w0 understudy[13460]: mch_2bed60c31c72d9826480: there is no safe point to go on from
+1798276360.554723 w0 understudy[13460]: mch_2bed60c31c72d9826480: taken over from epoch 73
+1798276360.659901 w0 understudy[13460]: mch_10268e109704f4cdf8a0: made in the place of mch_2bed60c31c72d9826480, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276361.099247 w0 understudy[13460]: mch_10268e109704f4cdf8a0: its hold is closed after 566 ms and 0 packets
+1798276361.944509 w0 understudy[13460]: mch_2bed60c31c72d9826480: another machine has its place already
+1798276362.191423 w0 understudy[13460]: mch_ea263b101a91fb2f3903: there is no safe point to go on from
+1798276363.233593 w0 understudy[13460]: mch_ea263b101a91fb2f3903: taken over from epoch 73
+1798276363.299358 w0 understudy[13460]: mch_d90d83679b36e012f310: made in the place of mch_ea263b101a91fb2f3903, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276363.746142 w0 understudy[13460]: mch_d90d83679b36e012f310: its hold is closed after 532 ms and 0 packets
+1798276364.884117 w0 understudy[13460]: mch_d90d83679b36e012f310: in the place of mch_ea263b101a91fb2f3903 after 1670 ms; 1 callers
+1798276364.923415 w0 understudy[13460]: mch_d90d83679b36e012f310: guarded from epoch 74
+1798276365.140301 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 74 confirmed, let out in 1s
+1798276366.157863 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 74 safe in 1s, asked for in 10ms, ready after 189ms
+1798276366.415587 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 75 confirmed, let out in 1s
+1798276367.433800 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 75 safe in 1s, asked for in 9ms, ready after 184ms
+1798276367.654143 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 76 confirmed, let out in 1s
+1798276368.672822 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 76 safe in 1s, asked for in 6ms, ready after 164ms
+1798276368.973003 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 77 confirmed, let out in 1s
+1798276369.991504 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 77 safe in 1s, asked for in 7ms, ready after 219ms
+1798276370.431565 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 78 confirmed, let out in 1s
+1798276371.443596 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 78 safe in 1s, asked for in 16ms, ready after 344ms
+1798276371.712135 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 79 confirmed, let out in 1s
+1798276372.724060 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 79 safe in 1s, asked for in 8ms, ready after 202ms
+1798276372.978996 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 80 confirmed, let out in 1s
+1798276373.995248 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 80 safe in 1s, asked for in 10ms, ready after 205ms
+1798276374.292431 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 81 confirmed, let out in 1s
+1798276375.308155 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 81 safe in 1s, asked for in 9ms, ready after 236ms
+1798276375.577781 w0 understudy[13460]: mch_d90d83679b36e012f310: epoch 82 confirmed, let out in 1s
+1798276376.553779 w0 understudy[13460]: mch_54c414d90d85ddfe56a1: there is no safe point to go on from
+1798276376.611338 w0 understudy[13460]: mch_ea263b101a91fb2f3903: No such device (os error 19)
+1798276377.586147 w0 understudy[13460]: mch_54c414d90d85ddfe56a1: taken over from epoch 82
+1798276377.682625 w0 understudy[13460]: mch_cd0991341a2a8fa99625: made in the place of mch_54c414d90d85ddfe56a1, from epoch 82 of mch_d90d83679b36e012f310
+1798276378.245137 w0 understudy[13460]: mch_cd0991341a2a8fa99625: its hold is closed after 670 ms and 0 packets
+1798276378.936856 w0 understudy[13460]: mch_2b268032a454b33d7d2d: there is no safe point to go on from
+1798276379.013792 w0 understudy[13460]: mch_54c414d90d85ddfe56a1: another machine has its place already
+1798276380.006398 w0 understudy[13460]: mch_2b268032a454b33d7d2d: taken over from epoch 82
+1798276380.095732 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: made in the place of mch_2b268032a454b33d7d2d, from epoch 82 of mch_d90d83679b36e012f310
+1798276380.633676 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: its hold is closed after 638 ms and 0 packets
+1798276381.828531 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: in the place of mch_2b268032a454b33d7d2d after 1832 ms; 1 callers
+1798276381.868831 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: guarded from epoch 83
+1798276382.135837 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: epoch 83 confirmed, let out in 1s
+1798276383.145568 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: epoch 83 safe in 1s, asked for in 10ms, ready after 228ms
+1798276383.364917 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: epoch 84 confirmed, let out in 1s
+1798276384.376611 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: epoch 84 safe in 1s, asked for in 5ms, ready after 199ms
+1798276384.672068 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: epoch 85 confirmed, let out in 1s
+1798276385.443038 w0 understudy[13460]: mch_5282c0175e9c83fc325e: there is no safe point to go on from
+1798276385.728031 w0 understudy[13460]: mch_6a3f8134746af78c2ad9: epoch 85 safe in 1s, asked for in 9ms, ready after 229ms
+1798276386.194189 w0 understudy[13460]: mch_2b268032a454b33d7d2d: /sys/class/net/virtax-x8d75e7b/statistics/rx_packets: Invalid argument (os error 22)
+1798276392.289083 w0 understudy[13460]: mch_5282c0175e9c83fc325e: taken over from epoch 90
+1798276392.368671 w0 understudy[13460]: mch_2232e80f74f540561cbf: made in the place of mch_5282c0175e9c83fc325e, from epoch 90 of mch_5282c0175e9c83fc325e
+1798276392.956175 w0 understudy[13460]: mch_2232e80f74f540561cbf: its hold is closed after 675 ms and 0 packets
+1798276393.719335 w0 understudy[13460]: mch_5282c0175e9c83fc325e: another machine has its place already
+1798276393.851000 w0 understudy[13460]: mch_b52bdf2b1c0e050fcc46: there is no safe point to go on from
+1798276395.650661 w0 understudy[13460]: mch_b52bdf2b1c0e050fcc46: taken over from epoch 91
+1798276395.729515 w0 understudy[13460]: mch_1320d0790aa269db7a30: made in the place of mch_b52bdf2b1c0e050fcc46, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276396.274770 w0 understudy[13460]: mch_1320d0790aa269db7a30: its hold is closed after 633 ms and 0 packets
+1798276396.985601 w0 understudy[13460]: mch_b1fcde04e6a4b6d51f41: there is no safe point to go on from
+1798276397.047663 w0 understudy[13460]: mch_b52bdf2b1c0e050fcc46: another machine has its place already
+1798276398.075526 w0 understudy[13460]: mch_b1fcde04e6a4b6d51f41: taken over from epoch 91
+1798276398.159581 w0 understudy[13460]: mch_726f4b7f21ac150e2006: made in the place of mch_b1fcde04e6a4b6d51f41, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276398.739264 w0 understudy[13460]: mch_726f4b7f21ac150e2006: its hold is closed after 673 ms and 0 packets
+1798276399.514457 w0 understudy[13460]: mch_b1fcde04e6a4b6d51f41: another machine has its place already
+1798276399.572125 w0 understudy[13460]: mch_7a91d1a4b9afd0b9ee05: there is no safe point to go on from
+1798276400.624464 w0 understudy[13460]: mch_7a91d1a4b9afd0b9ee05: taken over from epoch 91
+1798276400.724726 w0 understudy[13460]: mch_9f245376d1f90caeed76: made in the place of mch_7a91d1a4b9afd0b9ee05, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276401.271416 w0 understudy[13460]: mch_9f245376d1f90caeed76: its hold is closed after 660 ms and 0 packets
+1798276402.344902 w0 understudy[13460]: mch_7a91d1a4b9afd0b9ee05: another machine has its place already
+1798276402.411950 w0 understudy[13460]: mch_43fa9cd055d5a4a47f0f: there is no safe point to go on from
+1798276403.452319 w0 understudy[13460]: mch_43fa9cd055d5a4a47f0f: taken over from epoch 91
+1798276403.539380 w0 understudy[13460]: mch_f13f9733dfdab1b951e7: made in the place of mch_43fa9cd055d5a4a47f0f, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276404.175791 w0 understudy[13460]: mch_f13f9733dfdab1b951e7: its hold is closed after 735 ms and 0 packets
+1798276405.432155 w0 understudy[13460]: mch_f13f9733dfdab1b951e7: in the place of mch_43fa9cd055d5a4a47f0f after 1993 ms; 1 callers
+1798276405.468246 w0 understudy[13460]: mch_f13f9733dfdab1b951e7: guarded from epoch 92
+1798276405.790112 w0 understudy[13460]: mch_f13f9733dfdab1b951e7: epoch 92 confirmed, let out in 1s
+-- Boot 91488122cd224e64a46daafe43185ad0 --
+1798276421.311208 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276433.803081 w0 understudy[1270]: mch_ed7963db8cef88694e6e: taken over from epoch 100
+1798276433.879382 w0 understudy[1270]: mch_a8cda5deaaafb12214bd: made in the place of mch_ed7963db8cef88694e6e, from epoch 100 of mch_ed7963db8cef88694e6e
+1798276434.297281 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 1270 (understudy) on client request.
+1798276434.297354 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276434.304683 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276434.304850 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276434.415597 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 1.
+1798276434.420321 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276434.571288 w0 understudy[1882]: mch_a8cda5deaaafb12214bd: its hold is closed after 129 ms and 0 packets
+1798276435.344011 w0 understudy[1882]: mch_ed7963db8cef88694e6e: another machine has its place already
+1798276435.522516 w0 understudy[1882]: mch_e1feab6422ed73cfa694: there is no safe point to go on from
+1798276436.580769 w0 understudy[1882]: mch_e1feab6422ed73cfa694: taken over from epoch 100
+1798276436.701341 w0 understudy[1882]: mch_63ed2b46fc0818fbd5eb: made in the place of mch_e1feab6422ed73cfa694, from epoch 100 of mch_ed7963db8cef88694e6e
+1798276437.104786 w0 understudy[1882]: mch_63ed2b46fc0818fbd5eb: its hold is closed after 536 ms and 0 packets
+1798276437.919059 w0 understudy[1882]: mch_63ed2b46fc0818fbd5eb: in the place of mch_e1feab6422ed73cfa694 after 1350 ms; 1 callers
+1798276437.952362 w0 understudy[1882]: mch_63ed2b46fc0818fbd5eb: guarded from epoch 101
+1798276438.193531 w0 understudy[1882]: mch_4d2fd22871f545f9fea2: there is no safe point to go on from
+1798276438.431885 w0 understudy[1882]: mch_e1feab6422ed73cfa694: the point of epoch 101 is no good: Failed { why: "its machine stopped before the point's state was kept" } None
+1798276439.755722 w0 understudy[1882]: mch_4d2fd22871f545f9fea2: taken over from epoch 100
+1798276439.859732 w0 understudy[1882]: mch_4560754c8dfbd82dfc44: made in the place of mch_4d2fd22871f545f9fea2, from epoch 100 of mch_ed7963db8cef88694e6e
+1798276440.343471 w0 understudy[1882]: mch_4560754c8dfbd82dfc44: its hold is closed after 604 ms and 0 packets
+1798276441.125197 w0 understudy[1882]: mch_c21984e32d20dbaa9039: there is no safe point to go on from
+1798276441.145842 w0 understudy[1882]: mch_4d2fd22871f545f9fea2: another machine has its place already
+1798276448.114535 w0 understudy[1882]: mch_c21984e32d20dbaa9039: taken over from epoch 107
+1798276448.186079 w0 understudy[1882]: mch_87b308c1a09d77301af0: made in the place of mch_c21984e32d20dbaa9039, from epoch 107 of mch_c21984e32d20dbaa9039
+1798276448.625748 w0 understudy[1882]: mch_87b308c1a09d77301af0: its hold is closed after 517 ms and 0 packets
+1798276449.467356 w0 understudy[1882]: mch_c21984e32d20dbaa9039: another machine has its place already
+1798276449.764674 w0 understudy[1882]: mch_7f55b00a775f7e02b662: there is no safe point to go on from
+1798276456.506869 w0 understudy[1882]: mch_7f55b00a775f7e02b662: taken over from epoch 111
+1798276456.575844 w0 understudy[1882]: mch_a61e85f31d30630d1b6a: made in the place of mch_7f55b00a775f7e02b662, from epoch 111 of mch_7f55b00a775f7e02b662
+1798276457.037197 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 1882 (understudy) on client request.
+1798276457.037260 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276457.044277 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276457.044380 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276457.153778 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 2.
+1798276457.158764 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276457.302158 w0 understudy[3156]: mch_a61e85f31d30630d1b6a: its hold is closed after 118 ms and 0 packets
+1798276458.109821 w0 understudy[3156]: mch_a61e85f31d30630d1b6a: in the place of mch_7f55b00a775f7e02b662 after 927 ms; 1 callers
+1798276458.161805 w0 understudy[3156]: mch_a61e85f31d30630d1b6a: guarded from epoch 112
+1798276458.371083 w0 understudy[3156]: mch_a61e85f31d30630d1b6a: epoch 112 confirmed, let out in 1s
+1798276459.377081 w0 understudy[3156]: mch_a61e85f31d30630d1b6a: epoch 112 safe in 1s, asked for in 8ms, ready after 184ms
+1798276459.626596 w0 understudy[3156]: mch_a61e85f31d30630d1b6a: epoch 113 confirmed, let out in 1s
+1798276459.731004 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 3156 (understudy) on client request.
+1798276459.731190 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276459.733010 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276459.734254 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276459.902901 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 3.
+1798276459.904614 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276460.046652 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: guarded from epoch 114
+1798276460.323958 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: epoch 114 confirmed, let out in 1s
+1798276461.331589 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: epoch 114 safe in 1s, asked for in 9ms, ready after 260ms
+1798276461.684595 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: epoch 115 confirmed, let out in 1s
+1798276462.694264 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: epoch 115 safe in 1s, asked for in 8ms, ready after 193ms
+1798276462.971980 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: epoch 116 confirmed, let out in 1s
+1798276463.987941 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: epoch 116 safe in 1s, asked for in 8ms, ready after 225ms
+1798276468.408539 w0 understudy[3249]: the control node: no answer in time: deadline has elapsed
+1798276468.446095 w0 understudy[3249]: mch_a61e85f31d30630d1b6a: /sys/class/net/virtax-x1743fe3/statistics/rx_packets: No such file or directory (os error 2)
+1798276477.102346 w0 understudy[3249]: the control node took 1.5s to answer; a server that dies now is noticed that much later
+1798276479.160899 w0 understudy[3249]: mch_81287d4fe0b03c76ebaa: taken over from epoch 123
+1798276479.204965 w0 understudy[3249]: mch_2a65cbba81437db9255e: made in the place of mch_81287d4fe0b03c76ebaa, from epoch 123 of mch_81287d4fe0b03c76ebaa
+1798276479.626450 w0 understudy[3249]: mch_2a65cbba81437db9255e: its hold is closed after 473 ms and 0 packets
+1798276480.543069 w0 understudy[3249]: mch_2a65cbba81437db9255e: in the place of mch_81287d4fe0b03c76ebaa after 1389 ms; 1 callers
+1798276480.590696 w0 understudy[3249]: mch_2a65cbba81437db9255e: guarded from epoch 124
+1798276480.883398 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 124 confirmed, let out in 1s
+1798276481.890320 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 124 safe in 1s, asked for in 17ms, ready after 236ms
+1798276482.115133 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 125 confirmed, let out in 1s
+1798276483.126520 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 125 safe in 1s, asked for in 16ms, ready after 202ms
+1798276483.420023 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 126 confirmed, let out in 1s
+1798276484.432433 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 126 safe in 1s, asked for in 10ms, ready after 227ms
+1798276484.710763 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 127 confirmed, let out in 1s
+1798276485.717492 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 127 safe in 1s, asked for in 8ms, ready after 228ms
+1798276485.982446 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 128 confirmed, let out in 1s
+1798276487.003328 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 128 safe in 1s, asked for in 5ms, ready after 222ms
+1798276487.365610 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 129 confirmed, let out in 1s
+1798276488.373810 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 129 safe in 1s, asked for in 19ms, ready after 275ms
+1798276488.550587 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 130 confirmed, let out in 1s
+1798276489.568616 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 130 safe in 1s, asked for in 5ms, ready after 136ms
+1798276489.909294 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 131 confirmed, let out in 1s
+1798276490.919466 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 131 safe in 1s, asked for in 14ms, ready after 282ms
+1798276491.114699 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 132 confirmed, let out in 1s
+1798276492.125851 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 132 safe in 1s, asked for in 6ms, ready after 146ms
+1798276492.576402 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 133 confirmed, let out in 1s
+1798276493.583821 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 133 safe in 1s, asked for in 22ms, ready after 359ms
+1798276493.969544 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 134 confirmed, let out in 1s
+1798276494.981875 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 134 safe in 1s, asked for in 31ms, ready after 286ms
+1798276495.212922 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 135 confirmed, let out in 1s
+1798276496.223456 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 135 safe in 1s, asked for in 15ms, ready after 187ms
+1798276496.417278 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 136 confirmed, let out in 1s
+1798276497.427240 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 136 safe in 1s, asked for in 6ms, ready after 150ms
+1798276497.732537 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 137 confirmed, let out in 1s
+1798276498.742182 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 137 safe in 1s, asked for in 7ms, ready after 261ms
+1798276499.006339 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 138 confirmed, let out in 1s
+1798276500.017473 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 138 safe in 1s, asked for in 6ms, ready after 208ms
+1798276500.279505 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 139 confirmed, let out in 1s
+1798276501.287019 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 139 safe in 1s, asked for in 10ms, ready after 208ms
+1798276501.505012 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 140 confirmed, let out in 1s
+1798276502.513877 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 140 safe in 1s, asked for in 7ms, ready after 167ms
+1798276502.739424 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 141 confirmed, let out in 1s
+1798276503.309769 w0 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 3249 (understudy) on client request.
+1798276505.916563 w0 systemd[1]: understudy.service: Sent signal SIGCONT to main process 3249 (understudy) on client request.
+1798276505.924728 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 141 safe in 3s, asked for in 11ms, ready after 176ms
+1798276506.147914 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 142 confirmed, let out in 1s
+1798276507.157534 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 142 safe in 1s, asked for in 10ms, ready after 182ms
+1798276507.443447 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 143 confirmed, let out in 1s
+1798276508.452605 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 143 safe in 1s, asked for in 12ms, ready after 224ms
+1798276508.689607 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 144 confirmed, let out in 1s
+1798276509.698552 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 144 safe in 1s, asked for in 6ms, ready after 184ms
+1798276509.899749 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 145 confirmed, let out in 1s
+1798276510.910196 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 145 safe in 1s, asked for in 6ms, ready after 157ms
+1798276511.089351 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 146 confirmed, let out in 1s
+1798276512.098947 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 146 safe in 1s, asked for in 6ms, ready after 136ms
+1798276512.306599 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 147 confirmed, let out in 1s
+1798276513.315156 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 147 safe in 1s, asked for in 6ms, ready after 165ms
+1798276513.520364 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 148 confirmed, let out in 1s
+1798276514.527470 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 148 safe in 1s, asked for in 9ms, ready after 159ms
+1798276514.739148 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 149 confirmed, let out in 1s
+1798276515.751371 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 149 safe in 1s, asked for in 9ms, ready after 163ms
+1798276515.988096 w0 understudy[3249]: mch_2a65cbba81437db9255e: epoch 150 confirmed, let out in 1s
+1798276516.487693 w0 understudy[3249]: mch_d25fb735e1e0a734fb6f: there is no safe point to go on from
+1798276517.013580 w0 understudy[3249]: mch_81287d4fe0b03c76ebaa: /sys/class/net/virtax-xfe1c947/statistics/rx_packets: No such file or directory (os error 2)
+1798276517.571815 w0 understudy[3249]: mch_d25fb735e1e0a734fb6f: there is no safe point to go on from
+1798276518.629176 w0 understudy[3249]: mch_d25fb735e1e0a734fb6f: taken over from epoch 150
+1798276518.726685 w0 understudy[3249]: mch_3c0e7f48fdb90ad3ef52: made in the place of mch_d25fb735e1e0a734fb6f, from epoch 150 of mch_2a65cbba81437db9255e
+1798276519.248572 w0 understudy[3249]: mch_3c0e7f48fdb90ad3ef52: its hold is closed after 638 ms and 0 packets
+1798276520.270823 w0 understudy[3249]: mch_d25fb735e1e0a734fb6f: another machine has its place already
+1798276520.321121 w0 understudy[3249]: mch_1ded21f329fdde03bed1: there is no safe point to go on from
+1798276521.391174 w0 understudy[3249]: mch_1ded21f329fdde03bed1: taken over from epoch 151
+1798276521.489660 w0 understudy[3249]: mch_95fe4f90129832892c58: made in the place of mch_1ded21f329fdde03bed1, from epoch 151 of mch_d25fb735e1e0a734fb6f
+1798276522.016219 w0 understudy[3249]: mch_95fe4f90129832892c58: its hold is closed after 633 ms and 0 packets
+1798276522.786323 w0 understudy[3249]: mch_1ded21f329fdde03bed1: another machine has its place already
+1798276522.837927 w0 understudy[3249]: mch_75aaf67aac61e3d004db: there is no safe point to go on from
+1798276523.912672 w0 understudy[3249]: mch_75aaf67aac61e3d004db: taken over from epoch 151
+1798276524.000314 w0 understudy[3249]: mch_8d077a17b6de902c83ef: made in the place of mch_75aaf67aac61e3d004db, from epoch 151 of mch_d25fb735e1e0a734fb6f
+1798276524.440872 w0 understudy[3249]: mch_8d077a17b6de902c83ef: its hold is closed after 536 ms and 0 packets
+1798276525.673368 w0 understudy[3249]: mch_8d077a17b6de902c83ef: in the place of mch_75aaf67aac61e3d004db after 1769 ms; 1 callers
+1798276525.726071 w0 understudy[3249]: mch_8d077a17b6de902c83ef: guarded from epoch 152
+1798276526.001843 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 152 confirmed, let out in 1s
+1798276527.012169 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 152 safe in 1s, asked for in 7ms, ready after 207ms
+1798276527.275925 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 153 confirmed, let out in 1s
+1798276528.287781 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 153 safe in 1s, asked for in 16ms, ready after 239ms
+1798276528.550343 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 154 confirmed, let out in 1s
+1798276529.561646 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 154 safe in 1s, asked for in 7ms, ready after 203ms
+1798276529.830814 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 155 confirmed, let out in 1s
+1798276530.845012 w0 understudy[3249]: mch_8d077a17b6de902c83ef: epoch 155 safe in 1s, asked for in 7ms, ready after 211ms
+1798276531.109449 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 3249 (understudy) on client request.
+1798276531.109607 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276531.110763 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276531.110934 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276531.113510 w0 systemd[1]: understudy.service: Consumed 1.719s CPU time over 1min 11.375s wall clock time, 2.2M memory peak.
+1798276531.404293 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 4.
+1798276531.410657 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276531.536250 w0 understudy[6141]: mch_8d077a17b6de902c83ef: guarded from epoch 157
+1798276533.574950 w0 understudy[6141]: mch_8d077a17b6de902c83ef: another machine or another worker has its place; it is not heard after epoch 156
+1798276533.579927 w0 understudy[6141]: the control node took 1.8s to answer; a server that dies now is noticed that much later
+1798276534.104807 w0 understudy[6141]: mch_48954f8c266019f1dc54: taken over from epoch 157
+1798276534.174489 w0 understudy[6141]: mch_a6e62f81915b00292d2e: made in the place of mch_48954f8c266019f1dc54, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276535.084876 w0 understudy[6141]: mch_a6e62f81915b00292d2e: its hold is closed after 991 ms and 0 packets
+1798276535.410668 w0 understudy[6141]: mch_d9b6839d1819abf41ca9: there is no safe point to go on from
+1798276535.448822 w0 understudy[6141]: mch_48954f8c266019f1dc54: another machine has its place already
+1798276536.461271 w0 understudy[6141]: mch_d9b6839d1819abf41ca9: taken over from epoch 157
+1798276536.556562 w0 understudy[6141]: mch_c72d6188bc785d8df936: made in the place of mch_d9b6839d1819abf41ca9, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276536.789761 w0 understudy[6141]: mch_c72d6188bc785d8df936: its hold is closed after 333 ms and 0 packets
+1798276537.843621 w0 understudy[6141]: mch_d9b6839d1819abf41ca9: another machine has its place already
+1798276537.879108 w0 understudy[6141]: mch_e9ee7eb654c405171754: there is no safe point to go on from
+1798276538.965214 w0 understudy[6141]: mch_e9ee7eb654c405171754: taken over from epoch 157
+1798276539.060541 w0 understudy[6141]: mch_a58384e96ff302e1c277: made in the place of mch_e9ee7eb654c405171754, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276539.628151 w0 understudy[6141]: mch_a58384e96ff302e1c277: its hold is closed after 671 ms and 0 packets
+1798276540.391433 w0 understudy[6141]: mch_e9ee7eb654c405171754: another machine has its place already
+1798276540.489579 w0 understudy[6141]: mch_73333344ed58857694ef: there is no safe point to go on from
+1798276541.508885 w0 understudy[6141]: mch_73333344ed58857694ef: taken over from epoch 157
+1798276541.611758 w0 understudy[6141]: mch_8c20510c5c827aa4502a: made in the place of mch_73333344ed58857694ef, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276542.179511 w0 understudy[6141]: mch_8c20510c5c827aa4502a: its hold is closed after 679 ms and 0 packets
+1798276543.211167 w0 understudy[6141]: mch_73333344ed58857694ef: another machine has its place already
+1798276543.283087 w0 understudy[6141]: mch_c3f133ce4cb7872e0af3: there is no safe point to go on from
+1798276550.816201 w0 understudy[6141]: mch_c3f133ce4cb7872e0af3: taken over from epoch 162
+1798276550.918399 w0 understudy[6141]: mch_228f32152561b59e3b4a: made in the place of mch_c3f133ce4cb7872e0af3, from epoch 162 of mch_c3f133ce4cb7872e0af3
+1798276551.480670 w0 understudy[6141]: mch_228f32152561b59e3b4a: its hold is closed after 671 ms and 0 packets
+1798276555.435250 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 6141 (understudy) on client request.
+1798276555.435285 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276555.436228 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276555.436307 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276555.653239 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 5.
+1798276555.655517 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276556.731314 w0 understudy[7889]: the control node took 1.1s to answer; a server that dies now is noticed that much later
+1798276564.751356 w0 understudy[7889]: mch_966c6b7c75cf98909c1d: taken over from epoch 169
+1798276564.800512 w0 understudy[7889]: mch_b4af77286153296f4bd9: made in the place of mch_966c6b7c75cf98909c1d, from epoch 169 of mch_966c6b7c75cf98909c1d
+1798276565.173253 w0 understudy[7889]: mch_b4af77286153296f4bd9: its hold is closed after 429 ms and 0 packets
+1798276568.309571 w0 understudy[7889]: the control node took 3.0s to answer; a server that dies now is noticed that much later
+1798276568.615929 w0 understudy[7889]: mch_b4af77286153296f4bd9: in the place of mch_966c6b7c75cf98909c1d after 3872 ms; 1 callers
+1798276568.653491 w0 understudy[7889]: mch_b4af77286153296f4bd9: guarded from epoch 170
+1798276568.988576 w0 understudy[7889]: mch_b4af77286153296f4bd9: epoch 170 confirmed, let out in 1s
+-- Boot a23784a4f4bd4a85937239cf82ba657a --
+1798276583.762325 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276594.101330 w0 understudy[1290]: mch_8aba8e3365cc6260e135: taken over from epoch 180
+1798276594.169461 w0 understudy[1290]: mch_643a44c6250e254fe995: made in the place of mch_8aba8e3365cc6260e135, from epoch 180 of mch_8aba8e3365cc6260e135
+1798276594.920387 w0 understudy[1290]: mch_643a44c6250e254fe995: its hold is closed after 825 ms and 0 packets
+1798276595.461804 w0 understudy[1290]: mch_8aba8e3365cc6260e135: another machine has its place already
+1798276595.554750 w0 understudy[1290]: mch_6ff8d8ed87a3cf08d44c: there is no safe point to go on from
+1798276596.573698 w0 understudy[1290]: mch_6ff8d8ed87a3cf08d44c: taken over from epoch 180
+1798276596.664186 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: made in the place of mch_6ff8d8ed87a3cf08d44c, from epoch 180 of mch_8aba8e3365cc6260e135
+1798276597.143009 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: its hold is closed after 575 ms and 0 packets
+1798276598.115085 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: in the place of mch_6ff8d8ed87a3cf08d44c after 1549 ms; 1 callers
+1798276598.150245 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: guarded from epoch 181
+1798276598.391346 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: epoch 181 confirmed, let out in 1s
+1798276599.397694 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: epoch 181 safe in 1s, asked for in 9ms, ready after 209ms
+1798276599.583513 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: epoch 182 confirmed, let out in 1s
+1798276600.593091 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: epoch 182 safe in 1s, asked for in 10ms, ready after 169ms
+1798276600.823588 w0 understudy[1290]: mch_cbb02796e27fd4f21c00: epoch 183 confirmed, let out in 1s
+1798276601.091789 w0 understudy[1290]: mch_92b1f3370cb8f293ce4b: there is no safe point to go on from
+1798276601.845817 w0 understudy[1290]: mch_6ff8d8ed87a3cf08d44c: /sys/class/net/virtax-x1b988ff/statistics/rx_packets: No such file or directory (os error 2)
+1798276602.117000 w0 understudy[1290]: mch_92b1f3370cb8f293ce4b: taken over from epoch 183
+1798276602.209705 w0 understudy[1290]: mch_9b1c632507f06e90a805: made in the place of mch_92b1f3370cb8f293ce4b, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276602.751563 w0 understudy[1290]: mch_9b1c632507f06e90a805: its hold is closed after 640 ms and 0 packets
+1798276603.528185 w0 understudy[1290]: mch_92b1f3370cb8f293ce4b: another machine has its place already
+1798276603.583914 w0 understudy[1290]: mch_a718370143dc7a41b1c7: there is no safe point to go on from
+1798276604.611731 w0 understudy[1290]: mch_a718370143dc7a41b1c7: taken over from epoch 183
+1798276604.720100 w0 understudy[1290]: mch_33e521464b2d13a89f33: made in the place of mch_a718370143dc7a41b1c7, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276605.235712 w0 understudy[1290]: mch_33e521464b2d13a89f33: its hold is closed after 634 ms and 0 packets
+1798276606.293114 w0 understudy[1290]: mch_a718370143dc7a41b1c7: another machine has its place already
+1798276606.373869 w0 understudy[1290]: mch_bb6abcc9576f61b49100: there is no safe point to go on from
+1798276607.401002 w0 understudy[1290]: mch_bb6abcc9576f61b49100: taken over from epoch 183
+1798276607.484023 w0 understudy[1290]: mch_c12c02d719606cd28598: made in the place of mch_bb6abcc9576f61b49100, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276608.035665 w0 understudy[1290]: mch_c12c02d719606cd28598: its hold is closed after 642 ms and 0 packets
+1798276608.809659 w0 understudy[1290]: mch_bb6abcc9576f61b49100: another machine has its place already
+1798276608.884483 w0 understudy[1290]: mch_3e86f74c44999b622341: there is no safe point to go on from
+1798276609.909628 w0 understudy[1290]: mch_3e86f74c44999b622341: taken over from epoch 183
+1798276610.006685 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: made in the place of mch_3e86f74c44999b622341, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276610.608249 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: its hold is closed after 705 ms and 0 packets
+1798276611.741011 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: in the place of mch_3e86f74c44999b622341 after 1840 ms; 1 callers
+1798276611.770478 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: guarded from epoch 184
+1798276612.061385 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 184 confirmed, let out in 1s
+1798276613.067501 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 184 safe in 1s, asked for in 30ms, ready after 222ms
+1798276613.291832 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 185 confirmed, let out in 1s
+1798276614.300702 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 185 safe in 1s, asked for in 9ms, ready after 208ms
+1798276614.633981 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 186 confirmed, let out in 1s
+1798276615.645553 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 186 safe in 1s, asked for in 8ms, ready after 271ms
+1798276615.895401 w0 understudy[1290]: mch_23409db2fa7d6a86daa2: epoch 187 confirmed, let out in 1s
+1798276616.408087 w0 understudy[1290]: mch_4e03d4d348e1b365b1b6: there is no safe point to go on from
+1798276616.937237 w0 understudy[1290]: mch_3e86f74c44999b622341: /sys/class/net/virtax-xfcaebfa/statistics/rx_packets: No such file or directory (os error 2)
+1798276617.505169 w0 understudy[1290]: mch_4e03d4d348e1b365b1b6: taken over from epoch 187
+1798276617.612483 w0 understudy[1290]: mch_065d47d1a49db04d9c47: made in the place of mch_4e03d4d348e1b365b1b6, from epoch 187 of mch_23409db2fa7d6a86daa2
+1798276618.019719 w0 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1290 (understudy) on client request.
+1798276619.303916 w0 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1290 (understudy) on client request.
+1798276619.304007 w0 systemd[1]: understudy.service: Sending signal SIGCONT to process 4387 (understudy) on client request.
+1798276619.378421 w0 understudy[1290]: mch_065d47d1a49db04d9c47: its hold is closed after 1887 ms and 0 packets
+1798276619.619448 w0 understudy[1290]: mch_065d47d1a49db04d9c47: in the place of mch_4e03d4d348e1b365b1b6 after 2128 ms; 1 callers
+1798276619.662754 w0 understudy[1290]: mch_065d47d1a49db04d9c47: guarded from epoch 188
+1798276619.951809 w0 understudy[1290]: mch_4e03d4d348e1b365b1b6: another machine or another worker has its place; it is not heard after epoch 187
+1798276620.470330 w0 understudy[1290]: mch_f1e6893e7a446ff3e013: there is no safe point to go on from
+1798276621.518638 w0 understudy[1290]: mch_f1e6893e7a446ff3e013: taken over from epoch 188
+1798276621.589112 w0 understudy[1290]: mch_16c9f57789eb26b53146: made in the place of mch_f1e6893e7a446ff3e013, from epoch 188 of mch_065d47d1a49db04d9c47
+1798276622.183455 w0 understudy[1290]: mch_16c9f57789eb26b53146: its hold is closed after 675 ms and 0 packets
+1798276623.134910 w0 understudy[1290]: mch_16c9f57789eb26b53146: in the place of mch_f1e6893e7a446ff3e013 after 1626 ms; 1 callers
+1798276623.176392 w0 understudy[1290]: mch_16c9f57789eb26b53146: guarded from epoch 189
+1798276623.481559 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 189 confirmed, let out in 1s
+1798276624.491265 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 189 safe in 1s, asked for in 11ms, ready after 250ms
+1798276624.774530 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 190 confirmed, let out in 1s
+1798276625.783156 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 190 safe in 1s, asked for in 9ms, ready after 236ms
+1798276626.053417 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 191 confirmed, let out in 1s
+1798276627.061787 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 191 safe in 1s, asked for in 7ms, ready after 218ms
+1798276627.324039 w0 understudy[1290]: mch_16c9f57789eb26b53146: epoch 192 confirmed, let out in 1s
+1798276627.684271 w0 understudy[1290]: mch_b7cc0e6e9da74aa9c004: there is no safe point to go on from
+1798276628.347066 w0 understudy[1290]: mch_f1e6893e7a446ff3e013: /sys/class/net/virtax-x19fdbaf/statistics/rx_packets: No such file or directory (os error 2)
+1798276628.940667 w0 understudy[1290]: mch_b7cc0e6e9da74aa9c004: taken over from epoch 192
+1798276629.056369 w0 understudy[1290]: mch_79909cb481e21344cf79: made in the place of mch_b7cc0e6e9da74aa9c004, from epoch 192 of mch_16c9f57789eb26b53146
+1798276629.686435 w0 understudy[1290]: mch_79909cb481e21344cf79: its hold is closed after 757 ms and 0 packets
+1798276630.463625 w0 understudy[1290]: mch_b7cc0e6e9da74aa9c004: another machine has its place already
+1798276630.617336 w0 understudy[1290]: mch_e447f198aa71742f8609: there is no safe point to go on from
+1798276631.703091 w0 understudy[1290]: mch_e447f198aa71742f8609: taken over from epoch 192
+1798276631.812418 w0 understudy[1290]: mch_12cf9f11ec63fe242895: made in the place of mch_e447f198aa71742f8609, from epoch 192 of mch_16c9f57789eb26b53146
+1798276632.384762 w0 understudy[1290]: mch_12cf9f11ec63fe242895: its hold is closed after 691 ms and 0 packets
+1798276633.147488 w0 understudy[1290]: mch_e447f198aa71742f8609: another machine has its place already
+1798276633.352850 w0 understudy[1290]: mch_9e5a243cd2877d98e5be: there is no safe point to go on from
+1798276634.394323 w0 understudy[1290]: mch_9e5a243cd2877d98e5be: taken over from epoch 192
+1798276634.490389 w0 understudy[1290]: mch_118a277d7b6a23a582d9: made in the place of mch_9e5a243cd2877d98e5be, from epoch 192 of mch_16c9f57789eb26b53146
+1798276635.115546 w0 understudy[1290]: mch_118a277d7b6a23a582d9: its hold is closed after 731 ms and 0 packets
+1798276635.765603 w0 understudy[1290]: mch_db6c3dbf8fbfd0bb6d68: there is no safe point to go on from
+1798276635.885552 w0 understudy[1290]: mch_9e5a243cd2877d98e5be: another machine has its place already
+1798276636.823229 w0 understudy[1290]: mch_db6c3dbf8fbfd0bb6d68: taken over from epoch 192
+1798276636.918304 w0 understudy[1290]: mch_d186a27da96314d1a48b: made in the place of mch_db6c3dbf8fbfd0bb6d68, from epoch 192 of mch_16c9f57789eb26b53146
+1798276637.152335 w0 understudy[1290]: mch_d186a27da96314d1a48b: its hold is closed after 339 ms and 0 packets
+1798276638.195686 w0 understudy[1290]: mch_db6c3dbf8fbfd0bb6d68: another machine has its place already
+1798276638.304292 w0 understudy[1290]: mch_e72f336f1c1835881da6: there is no safe point to go on from
+1798276639.322273 w0 understudy[1290]: mch_e72f336f1c1835881da6: taken over from epoch 192
+1798276639.410768 w0 understudy[1290]: mch_26a579b4e3dab54495f7: made in the place of mch_e72f336f1c1835881da6, from epoch 192 of mch_16c9f57789eb26b53146
+1798276639.991302 w0 understudy[1290]: mch_26a579b4e3dab54495f7: its hold is closed after 679 ms and 0 packets
+1798276641.122035 w0 understudy[1290]: mch_26a579b4e3dab54495f7: in the place of mch_e72f336f1c1835881da6 after 1811 ms; 1 callers
+1798276641.157318 w0 understudy[1290]: mch_26a579b4e3dab54495f7: guarded from epoch 193
+1798276641.482100 w0 understudy[1290]: mch_26a579b4e3dab54495f7: epoch 193 confirmed, let out in 1s
+1798276642.492590 w0 understudy[1290]: mch_26a579b4e3dab54495f7: epoch 193 safe in 1s, asked for in 16ms, ready after 252ms
+1798276642.744475 w0 understudy[1290]: mch_26a579b4e3dab54495f7: epoch 194 confirmed, let out in 1s
+1798276643.755592 w0 understudy[1290]: mch_26a579b4e3dab54495f7: epoch 194 safe in 1s, asked for in 8ms, ready after 229ms
+1798276644.223507 w0 understudy[1290]: mch_26a579b4e3dab54495f7: epoch 195 confirmed, let out in 1s
+1798276644.361531 w0 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1290 (understudy) on client request.
+1798276645.447165 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 1290 (understudy) on client request.
+1798276645.447291 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276645.451222 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276645.451325 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276645.454478 w0 systemd[1]: understudy.service: Consumed 1.655s CPU time over 1min 1.689s wall clock time, 9.1M memory peak.
+1798276645.753536 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 1.
+1798276645.769824 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276646.008798 w0 systemd[1]: understudy.service: Sent signal SIGCONT to main process 7056 (understudy) on client request.
+1798276648.153683 w0 understudy[7056]: mch_0d4570b060029ae56371: taken over from epoch 195
+1798276648.206275 w0 understudy[7056]: mch_ef6cbd8c580f82fa5454: made in the place of mch_0d4570b060029ae56371, from epoch 195 of mch_26a579b4e3dab54495f7
+1798276648.730300 w0 understudy[7056]: mch_ef6cbd8c580f82fa5454: its hold is closed after 582 ms and 0 packets
+1798276649.562961 w0 understudy[7056]: mch_ef6cbd8c580f82fa5454: in the place of mch_0d4570b060029ae56371 after 1416 ms; 1 callers
+1798276649.594125 w0 understudy[7056]: mch_ef6cbd8c580f82fa5454: guarded from epoch 196
+1798276649.919624 w0 understudy[7056]: mch_ef6cbd8c580f82fa5454: epoch 196 confirmed, let out in 1s
+1798276650.929313 w0 understudy[7056]: mch_ef6cbd8c580f82fa5454: epoch 196 safe in 1s, asked for in 8ms, ready after 283ms
+1798276650.963727 w0 understudy[7056]: mch_0d4570b060029ae56371: another worker has not let the disk go yet (disk dsk_3b2034c8630e41cc572c, worker worker-0)
+1798276651.062479 w0 understudy[7056]: mch_58f884b79301a8e9122f: there is no safe point to go on from
+1798276652.121805 w0 understudy[7056]: mch_58f884b79301a8e9122f: taken over from epoch 196
+1798276652.225507 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: made in the place of mch_58f884b79301a8e9122f, from epoch 196 of mch_ef6cbd8c580f82fa5454
+1798276652.981476 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: its hold is closed after 873 ms and 0 packets
+1798276654.263237 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: in the place of mch_58f884b79301a8e9122f after 2156 ms; 1 callers
+1798276654.305782 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: guarded from epoch 197
+1798276654.632444 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 197 confirmed, let out in 1s
+1798276655.643054 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 197 safe in 1s, asked for in 15ms, ready after 294ms
+1798276656.055038 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 198 confirmed, let out in 1s
+1798276657.064421 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 198 safe in 1s, asked for in 7ms, ready after 323ms
+1798276657.381529 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 199 confirmed, let out in 1s
+1798276658.390944 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 199 safe in 1s, asked for in 8ms, ready after 243ms
+1798276658.838140 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 200 confirmed, let out in 1s
+1798276659.851296 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 200 safe in 1s, asked for in 11ms, ready after 385ms
+1798276660.149405 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 201 confirmed, let out in 1s
+1798276661.159401 w0 understudy[7056]: mch_71cdcee8ace137dfd2d8: epoch 201 safe in 1s, asked for in 8ms, ready after 242ms
+1798276665.760796 w0 understudy[7056]: the control node: no answer in time: deadline has elapsed
+1798276665.823839 w0 understudy[7056]: mch_58f884b79301a8e9122f: another worker has not let the disk go yet (disk dsk_d1c1f5567e8f8fb571c8, worker worker-0)
+1798276667.081430 w0 understudy[7056]: mch_b25aae4b2d9194d1050a: taken over from epoch 201
+1798276667.187347 w0 understudy[7056]: mch_e3f36e9256752d1c7857: made in the place of mch_b25aae4b2d9194d1050a, from epoch 201 of mch_71cdcee8ace137dfd2d8
+1798276667.674672 w0 understudy[7056]: mch_e3f36e9256752d1c7857: its hold is closed after 601 ms and 0 packets
+1798276668.734427 w0 understudy[7056]: mch_b25aae4b2d9194d1050a: another machine has its place already
+1798276668.767472 w0 understudy[7056]: mch_a9663d3d48cdd1b37bf4: there is no safe point to go on from
+1798276669.844482 w0 understudy[7056]: mch_a9663d3d48cdd1b37bf4: taken over from epoch 201
+1798276669.945147 w0 understudy[7056]: mch_4c5345312516280d7823: made in the place of mch_a9663d3d48cdd1b37bf4, from epoch 201 of mch_71cdcee8ace137dfd2d8
+1798276670.418577 w0 understudy[7056]: mch_4c5345312516280d7823: its hold is closed after 583 ms and 0 packets
+1798276671.429337 w0 understudy[7056]: mch_4c5345312516280d7823: in the place of mch_a9663d3d48cdd1b37bf4 after 1594 ms; 1 callers
+1798276671.473734 w0 understudy[7056]: mch_4c5345312516280d7823: guarded from epoch 202
+1798276671.796443 w0 understudy[7056]: mch_4c5345312516280d7823: epoch 202 confirmed, let out in 1s
+-- Boot 9add7ac3eaad4d46ac41ba203a82c544 --
+1798276685.908261 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276697.630292 w0 understudy[1306]: mch_d38aa4e3467921c905e0: taken over from epoch 209
+1798276697.740708 w0 understudy[1306]: mch_2bbe432fcf8c3d924792: made in the place of mch_d38aa4e3467921c905e0, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276698.558065 w0 understudy[1306]: mch_2bbe432fcf8c3d924792: its hold is closed after 935 ms and 0 packets
+1798276699.324026 w0 understudy[1306]: mch_d38aa4e3467921c905e0: another machine has its place already
+1798276699.428589 w0 understudy[1306]: mch_381c477f2ba56efb12aa: there is no safe point to go on from
+1798276700.453447 w0 understudy[1306]: mch_381c477f2ba56efb12aa: taken over from epoch 209
+1798276700.561699 w0 understudy[1306]: mch_225a555ede17e2326284: made in the place of mch_381c477f2ba56efb12aa, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276701.173688 w0 understudy[1306]: mch_225a555ede17e2326284: its hold is closed after 733 ms and 0 packets
+1798276702.192931 w0 understudy[1306]: mch_381c477f2ba56efb12aa: another machine has its place already
+1798276702.410572 w0 understudy[1306]: mch_d1ba7638c4d2657ed8bd: there is no safe point to go on from
+1798276703.442120 w0 understudy[1306]: mch_d1ba7638c4d2657ed8bd: taken over from epoch 209
+1798276703.550395 w0 understudy[1306]: mch_e68f80030d05f440bf89: made in the place of mch_d1ba7638c4d2657ed8bd, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276704.104757 w0 understudy[1306]: mch_e68f80030d05f440bf89: its hold is closed after 670 ms and 0 packets
+1798276705.066205 w0 understudy[1306]: mch_a09e9aa116a9e09e2bf4: there is no safe point to go on from
+1798276705.136869 w0 understudy[1306]: mch_d1ba7638c4d2657ed8bd: another machine has its place already
+1798276706.121393 w0 understudy[1306]: mch_a09e9aa116a9e09e2bf4: taken over from epoch 209
+1798276706.225975 w0 understudy[1306]: mch_239ba3a74a900ad05cf8: made in the place of mch_a09e9aa116a9e09e2bf4, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276706.731633 w0 understudy[1306]: mch_239ba3a74a900ad05cf8: its hold is closed after 614 ms and 0 packets
+1798276707.526909 w0 understudy[1306]: mch_a09e9aa116a9e09e2bf4: another machine has its place already
+1798276707.553595 w0 understudy[1306]: mch_bd1fefa8887892bc1b8d: there is no safe point to go on from
+1798276709.915200 w0 understudy[1306]: mch_bd1fefa8887892bc1b8d: taken over from epoch 210
+1798276710.007379 w0 understudy[1306]: mch_fc833124ac2875d7d7c6: made in the place of mch_bd1fefa8887892bc1b8d, from epoch 210 of mch_bd1fefa8887892bc1b8d
+1798276710.585159 w0 understudy[1306]: mch_fc833124ac2875d7d7c6: its hold is closed after 675 ms and 0 packets
+1798276711.576270 w0 understudy[1306]: mch_fc833124ac2875d7d7c6: in the place of mch_bd1fefa8887892bc1b8d after 1668 ms; 1 callers
+1798276711.612185 w0 understudy[1306]: mch_fc833124ac2875d7d7c6: guarded from epoch 211
+1798276711.930754 w0 understudy[1306]: mch_fc833124ac2875d7d7c6: epoch 211 confirmed, let out in 1s
+1798276712.940161 w0 understudy[1306]: mch_fc833124ac2875d7d7c6: epoch 211 safe in 1s, asked for in 23ms, ready after 269ms
+1798276713.389512 w0 understudy[1306]: mch_625b0f60384f233c3b21: there is no safe point to go on from
+1798276713.608762 w0 understudy[1306]: mch_bd1fefa8887892bc1b8d: another machine or another worker has its place; it is not heard after epoch 211
+1798276714.420094 w0 understudy[1306]: mch_625b0f60384f233c3b21: taken over from epoch 212
+1798276714.520926 w0 understudy[1306]: mch_c9a7433fd63fa96d9e81: made in the place of mch_625b0f60384f233c3b21, from epoch 212 of mch_fc833124ac2875d7d7c6
+1798276715.031422 w0 understudy[1306]: mch_c9a7433fd63fa96d9e81: its hold is closed after 618 ms and 0 packets
+1798276715.806644 w0 understudy[1306]: mch_625b0f60384f233c3b21: another machine has its place already
+1798276715.826279 w0 understudy[1306]: mch_7dd911ae1fbd611c129f: there is no safe point to go on from
+1798276716.934617 w0 understudy[1306]: mch_7dd911ae1fbd611c129f: taken over from epoch 212
+1798276717.042108 w0 understudy[1306]: mch_191f0c6bd34fef04ee77: made in the place of mch_7dd911ae1fbd611c129f, from epoch 212 of mch_fc833124ac2875d7d7c6
+1798276717.580653 w0 understudy[1306]: mch_191f0c6bd34fef04ee77: its hold is closed after 653 ms and 0 packets
+1798276718.344818 w0 understudy[1306]: mch_7dd911ae1fbd611c129f: another machine has its place already
+1798276718.369617 w0 understudy[1306]: mch_154ab02ab5f3b3382ca3: there is no safe point to go on from
+1798276719.495879 w0 understudy[1306]: mch_154ab02ab5f3b3382ca3: taken over from epoch 212
+1798276719.588928 w0 understudy[1306]: mch_df18a22d57397b554489: made in the place of mch_154ab02ab5f3b3382ca3, from epoch 212 of mch_fc833124ac2875d7d7c6
+1798276720.106729 w0 understudy[1306]: mch_df18a22d57397b554489: its hold is closed after 617 ms and 0 packets
+1798276721.092567 w0 understudy[1306]: mch_df18a22d57397b554489: in the place of mch_154ab02ab5f3b3382ca3 after 1603 ms; 1 callers
+1798276721.128132 w0 understudy[1306]: mch_df18a22d57397b554489: guarded from epoch 213
+1798276721.482390 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 213 confirmed, let out in 1s
+1798276722.497120 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 213 safe in 1s, asked for in 30ms, ready after 284ms
+1798276722.725293 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 214 confirmed, let out in 1s
+1798276723.733880 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 214 safe in 1s, asked for in 10ms, ready after 212ms
+1798276724.021095 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 215 confirmed, let out in 1s
+1798276725.029500 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 215 safe in 1s, asked for in 8ms, ready after 231ms
+1798276725.327504 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 216 confirmed, let out in 1s
+1798276726.337327 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 216 safe in 1s, asked for in 12ms, ready after 241ms
+1798276726.640260 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 217 confirmed, let out in 1s
+1798276727.649298 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 217 safe in 1s, asked for in 8ms, ready after 250ms
+1798276727.910533 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 218 confirmed, let out in 1s
+1798276728.920945 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 218 safe in 1s, asked for in 11ms, ready after 212ms
+1798276729.131794 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 219 confirmed, let out in 1s
+1798276730.138787 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 219 safe in 1s, asked for in 9ms, ready after 174ms
+1798276730.422149 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 220 confirmed, let out in 1s
+1798276731.430504 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 220 safe in 1s, asked for in 10ms, ready after 233ms
+1798276731.715495 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 221 confirmed, let out in 1s
+1798276732.728173 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 221 safe in 1s, asked for in 10ms, ready after 230ms
+1798276733.011525 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 222 confirmed, let out in 1s
+1798276734.020118 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 222 safe in 1s, asked for in 18ms, ready after 232ms
+1798276734.306999 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 223 confirmed, let out in 1s
+1798276735.315857 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 223 safe in 1s, asked for in 11ms, ready after 223ms
+1798276735.656822 w0 understudy[1306]: mch_df18a22d57397b554489: epoch 224 confirmed, let out in 1s
+1798276736.014590 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 1306 (understudy) on client request.
+1798276736.014633 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276736.015530 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276736.015638 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276736.016078 w0 systemd[1]: understudy.service: Consumed 1.175s CPU time over 50.107s wall clock time, 8.7M memory peak.
+1798276736.129319 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 1.
+1798276736.131180 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276736.268220 w0 understudy[4884]: mch_df18a22d57397b554489: guarded from epoch 225
+1798276736.530367 w0 understudy[4884]: mch_df18a22d57397b554489: epoch 225 confirmed, let out in 1s
+1798276737.000226 w0 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 4884 (understudy) on client request.
+1798276740.937602 w0 systemd[1]: understudy.service: Sent signal SIGCONT to main process 4884 (understudy) on client request.
+1798276740.963859 w0 understudy[4884]: mch_df18a22d57397b554489: /sys/class/net/virtax-xe8d58e6/statistics/rx_packets: No such file or directory (os error 2)
+1798276741.996249 w0 understudy[4884]: mch_8762fe1495593d4a2bee: taken over from epoch 226
+1798276742.087359 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: made in the place of mch_8762fe1495593d4a2bee, from epoch 226 of mch_8762fe1495593d4a2bee
+1798276742.817243 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: its hold is closed after 826 ms and 0 packets
+1798276744.011465 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: in the place of mch_8762fe1495593d4a2bee after 2020 ms; 1 callers
+1798276744.044295 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: guarded from epoch 227
+1798276744.310626 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 227 confirmed, let out in 1s
+1798276745.315855 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 227 safe in 1s, asked for in 8ms, ready after 229ms
+1798276745.719046 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 228 confirmed, let out in 1s
+1798276746.728444 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 228 safe in 1s, asked for in 11ms, ready after 383ms
+1798276747.059763 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 229 confirmed, let out in 1s
+1798276748.070161 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 229 safe in 1s, asked for in 15ms, ready after 257ms
+1798276748.397193 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 230 confirmed, let out in 1s
+1798276749.168818 w0 understudy[4884]: mch_ab4fae8e063a388118b0: there is no safe point to go on from
+1798276749.410362 w0 understudy[4884]: mch_21e7d342be8b8904cdf1: epoch 230 safe in 1s, asked for in 17ms, ready after 265ms
+1798276749.660845 w0 understudy[4884]: mch_8762fe1495593d4a2bee: /sys/class/net/virtax-xcaa609f/statistics/rx_packets: Invalid argument (os error 22)
+1798276750.233259 w0 understudy[4884]: mch_ab4fae8e063a388118b0: taken over from epoch 230
+1798276750.313146 w0 understudy[4884]: mch_7808b17df7491fb8399d: made in the place of mch_ab4fae8e063a388118b0, from epoch 230 of mch_21e7d342be8b8904cdf1
+1798276750.768176 w0 understudy[4884]: mch_7808b17df7491fb8399d: its hold is closed after 543 ms and 0 packets
+1798276751.645849 w0 understudy[4884]: mch_7808b17df7491fb8399d: in the place of mch_ab4fae8e063a388118b0 after 1421 ms; 1 callers
+1798276751.679396 w0 understudy[4884]: mch_7808b17df7491fb8399d: guarded from epoch 231
+1798276751.849112 w0 understudy[4884]: mch_e4c861fff6be8d2d9606: there is no safe point to go on from
+1798276752.271110 w0 understudy[4884]: mch_ab4fae8e063a388118b0: another machine or another worker has its place; it is not heard after epoch 230
+1798276752.948030 w0 understudy[4884]: mch_e4c861fff6be8d2d9606: taken over from epoch 231
+1798276753.055591 w0 understudy[4884]: mch_d408b02c7e24581a07bd: made in the place of mch_e4c861fff6be8d2d9606, from epoch 231 of mch_7808b17df7491fb8399d
+1798276753.547516 w0 understudy[4884]: mch_d408b02c7e24581a07bd: its hold is closed after 608 ms and 0 packets
+1798276754.388773 w0 understudy[4884]: mch_d408b02c7e24581a07bd: in the place of mch_e4c861fff6be8d2d9606 after 1449 ms; 1 callers
+1798276754.419599 w0 understudy[4884]: mch_d408b02c7e24581a07bd: guarded from epoch 232
+1798276754.686339 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 232 confirmed, let out in 1s
+1798276755.693514 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 232 safe in 1s, asked for in 9ms, ready after 224ms
+1798276755.921311 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 233 confirmed, let out in 1s
+1798276756.931991 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 233 safe in 1s, asked for in 14ms, ready after 212ms
+1798276757.163197 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 234 confirmed, let out in 1s
+1798276758.171565 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 234 safe in 1s, asked for in 10ms, ready after 164ms
+1798276758.426787 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 235 confirmed, let out in 1s
+1798276759.437928 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 235 safe in 1s, asked for in 22ms, ready after 205ms
+1798276759.732711 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 236 confirmed, let out in 1s
+1798276760.744038 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 236 safe in 1s, asked for in 9ms, ready after 232ms
+1798276760.998193 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 237 confirmed, let out in 1s
+1798276762.009936 w0 understudy[4884]: mch_d408b02c7e24581a07bd: epoch 237 safe in 1s, asked for in 13ms, ready after 206ms
+1798276764.695040 w0 understudy[4884]: mch_e4c861fff6be8d2d9606: /sys/class/net/virtax-xa722129/statistics/rx_packets: No such file or directory (os error 2)
+1798276764.696614 w0 understudy[4884]: the control node took 3.1s to answer; a server that dies now is noticed that much later
+1798276765.471114 w0 understudy[4884]: mch_6e27288834ef68a4b512: taken over from epoch 238
+1798276765.572711 w0 understudy[4884]: mch_789406a2e685e5de019e: made in the place of mch_6e27288834ef68a4b512, from epoch 238 of mch_6e27288834ef68a4b512
+1798276766.086024 w0 understudy[4884]: mch_789406a2e685e5de019e: its hold is closed after 622 ms and 0 packets
+1798276766.898823 w0 understudy[4884]: mch_6e27288834ef68a4b512: another machine has its place already
+1798276766.910727 w0 understudy[4884]: mch_e8168224e9eb41459e04: there is no safe point to go on from
+1798276768.007744 w0 understudy[4884]: mch_e8168224e9eb41459e04: taken over from epoch 238
+1798276768.123420 w0 understudy[4884]: mch_0c86a39a51f385026811: made in the place of mch_e8168224e9eb41459e04, from epoch 238 of mch_6e27288834ef68a4b512
+1798276768.713752 w0 understudy[4884]: mch_0c86a39a51f385026811: its hold is closed after 712 ms and 0 packets
+1798276769.618237 w0 understudy[4884]: mch_90931d93b0bddc3853a6: there is no safe point to go on from
+1798276769.733827 w0 understudy[4884]: mch_e8168224e9eb41459e04: another machine has its place already
+1798276770.698121 w0 understudy[4884]: mch_90931d93b0bddc3853a6: taken over from epoch 238
+1798276770.784836 w0 understudy[4884]: mch_28f8d0c9b3ef27b2a097: made in the place of mch_90931d93b0bddc3853a6, from epoch 238 of mch_6e27288834ef68a4b512
+1798276771.219924 w0 systemd[1]: understudy.service: Sent signal SIGKILL to main process 4884 (understudy) on client request.
+1798276771.220174 w0 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276771.221574 w0 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276771.221703 w0 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276771.364139 w0 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 2.
+1798276771.369235 w0 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276771.487585 w0 understudy[7442]: mch_28f8d0c9b3ef27b2a097: its hold is closed after 86 ms and 0 packets
+1798276772.258449 w0 understudy[7442]: mch_90931d93b0bddc3853a6: another machine has its place already
+1798276772.469604 w0 understudy[7442]: mch_65b05df289a3c1efda36: there is no safe point to go on from
+1798276773.532791 w0 understudy[7442]: mch_65b05df289a3c1efda36: taken over from epoch 238
+1798276773.645729 w0 understudy[7442]: mch_4a269e7401d8f88ba168: made in the place of mch_65b05df289a3c1efda36, from epoch 238 of mch_6e27288834ef68a4b512
+1798276774.219252 w0 understudy[7442]: mch_4a269e7401d8f88ba168: its hold is closed after 693 ms and 0 packets
+1798276774.912129 w0 understudy[7442]: mch_0d7bc39e07bdd62696aa: there is no safe point to go on from
+1798276775.007532 w0 understudy[7442]: mch_65b05df289a3c1efda36: another machine has its place already
+1798276778.123090 w0 understudy[7442]: mch_0d7bc39e07bdd62696aa: taken over from epoch 240
+1798276778.177126 w0 understudy[7442]: mch_b30d2fd5d8870669e130: made in the place of mch_0d7bc39e07bdd62696aa, from epoch 240 of mch_0d7bc39e07bdd62696aa
+1798276778.594686 w0 understudy[7442]: mch_b30d2fd5d8870669e130: its hold is closed after 478 ms and 0 packets
+1798276779.603201 w0 understudy[7442]: mch_b30d2fd5d8870669e130: in the place of mch_0d7bc39e07bdd62696aa after 1487 ms; 1 callers
+1798276779.654578 w0 understudy[7442]: mch_b30d2fd5d8870669e130: guarded from epoch 241
+1798276780.009333 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 241 confirmed, let out in 1s
+1798276781.019653 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 241 safe in 1s, asked for in 12ms, ready after 322ms
+1798276781.477623 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 242 confirmed, let out in 1s
+1798276782.493951 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 242 safe in 1s, asked for in 19ms, ready after 260ms
+1798276785.171658 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 243 confirmed, let out in 1s
+1798276786.184779 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 243 safe in 1s, asked for in 9ms, ready after 214ms
+1798276786.590162 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 244 confirmed, let out in 1s
+1798276787.598660 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 244 safe in 1s, asked for in 13ms, ready after 307ms
+1798276787.957456 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 245 confirmed, let out in 1s
+1798276788.972103 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 245 safe in 1s, asked for in 10ms, ready after 299ms
+1798276789.514780 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 246 confirmed, let out in 1s
+1798276790.526135 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 246 safe in 1s, asked for in 30ms, ready after 422ms
+1798276790.972832 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 247 confirmed, let out in 1s
+1798276791.996479 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 247 safe in 1s, asked for in 13ms, ready after 361ms
+1798276792.461956 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 248 confirmed, let out in 1s
+1798276793.472927 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 248 safe in 1s, asked for in 19ms, ready after 355ms
+1798276793.813154 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 249 confirmed, let out in 1s
+1798276794.821583 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 249 safe in 1s, asked for in 17ms, ready after 284ms
+1798276795.068903 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 250 confirmed, let out in 1s
+1798276796.075570 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 250 safe in 1s, asked for in 13ms, ready after 193ms
+1798276796.447163 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 251 confirmed, let out in 1s
+1798276797.458682 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 251 safe in 1s, asked for in 10ms, ready after 307ms
+1798276797.757111 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 252 confirmed, let out in 1s
+1798276798.769136 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 252 safe in 1s, asked for in 11ms, ready after 239ms
+1798276799.139651 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 253 confirmed, let out in 1s
+1798276800.150794 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 253 safe in 1s, asked for in 21ms, ready after 316ms
+1798276800.448082 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 254 confirmed, let out in 1s
+1798276801.457273 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 254 safe in 1s, asked for in 14ms, ready after 249ms
+1798276801.791124 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 255 confirmed, let out in 1s
+1798276802.802196 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 255 safe in 1s, asked for in 15ms, ready after 269ms
+1798276803.072878 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 256 confirmed, let out in 1s
+1798276804.085861 w0 understudy[7442]: mch_b30d2fd5d8870669e130: epoch 256 safe in 1s, asked for in 11ms, ready after 244ms
+1798276178.154464 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276201.586208 w1 understudy[5351]: mch_74dd3495d1164778c864: taken over from epoch 7
+1798276201.670565 w1 understudy[5351]: mch_0f78f50cebcea621031d: made in the place of mch_74dd3495d1164778c864, from epoch 7 of mch_74dd3495d1164778c864
+1798276202.344228 w1 understudy[5351]: mch_0f78f50cebcea621031d: its hold is closed after 771 ms and 0 packets
+1798276203.210560 w1 understudy[5351]: mch_74dd3495d1164778c864: another machine has its place already
+1798276203.222170 w1 understudy[5351]: mch_4fc4cab4e2ecb283ad0b: there is no safe point to go on from
+1798276204.263318 w1 understudy[5351]: mch_4fc4cab4e2ecb283ad0b: taken over from epoch 7
+1798276204.333808 w1 understudy[5351]: mch_23afc202979324c94fbc: made in the place of mch_4fc4cab4e2ecb283ad0b, from epoch 7 of mch_74dd3495d1164778c864
+1798276204.726536 w1 understudy[5351]: mch_23afc202979324c94fbc: its hold is closed after 471 ms and 0 packets
+1798276205.572047 w1 understudy[5351]: mch_23afc202979324c94fbc: in the place of mch_4fc4cab4e2ecb283ad0b after 1317 ms; 1 callers
+1798276205.601623 w1 understudy[5351]: mch_23afc202979324c94fbc: guarded from epoch 9
+1798276205.955313 w1 understudy[5351]: mch_92d3bc08d7ba14ca10f4: there is no safe point to go on from
+1798276206.062052 w1 understudy[5351]: mch_4fc4cab4e2ecb283ad0b: the point of epoch 9 is no good: Failed { why: "its machine stopped before the point's state was kept" } None
+1798276207.242540 w1 understudy[5351]: mch_92d3bc08d7ba14ca10f4: taken over from epoch 7
+1798276207.376160 w1 understudy[5351]: mch_2779e26220828ffab854: made in the place of mch_92d3bc08d7ba14ca10f4, from epoch 10 of mch_92d3bc08d7ba14ca10f4
+1798276207.860702 w1 understudy[5351]: mch_2779e26220828ffab854: its hold is closed after 650 ms and 0 packets
+1798276208.656227 w1 understudy[5351]: mch_92d3bc08d7ba14ca10f4: another machine has its place already
+1798276208.854576 w1 understudy[5351]: mch_ace72354fa5e40def794: there is no safe point to go on from
+1798276209.918495 w1 understudy[5351]: mch_ace72354fa5e40def794: taken over from epoch 10
+1798276209.994896 w1 understudy[5351]: mch_de460eb69ff86f5982fb: made in the place of mch_ace72354fa5e40def794, from epoch 10 of mch_92d3bc08d7ba14ca10f4
+1798276210.406752 w1 understudy[5351]: mch_de460eb69ff86f5982fb: its hold is closed after 497 ms and 0 packets
+1798276211.281912 w1 understudy[5351]: mch_de460eb69ff86f5982fb: in the place of mch_ace72354fa5e40def794 after 1372 ms; 1 callers
+1798276211.315881 w1 understudy[5351]: mch_de460eb69ff86f5982fb: guarded from epoch 11
+1798276211.591693 w1 understudy[5351]: mch_de460eb69ff86f5982fb: epoch 11 confirmed, let out in 1s
+1798276212.600620 w1 understudy[5351]: mch_de460eb69ff86f5982fb: epoch 11 safe in 1s, asked for in 8ms, ready after 207ms
+1798276212.838931 w1 understudy[5351]: mch_de460eb69ff86f5982fb: epoch 12 confirmed, let out in 1s
+1798276213.848230 w1 understudy[5351]: mch_de460eb69ff86f5982fb: epoch 12 safe in 1s, asked for in 6ms, ready after 204ms
+1798276214.059820 w1 understudy[5351]: mch_de460eb69ff86f5982fb: epoch 13 confirmed, let out in 1s
+1798276214.384270 w1 understudy[5351]: mch_dc4e55deccaec54013ab: there is no safe point to go on from
+1798276215.082912 w1 understudy[5351]: mch_ace72354fa5e40def794: /sys/class/net/virtax-x9e756eb/statistics/rx_packets: No such file or directory (os error 2)
+1798276215.418572 w1 understudy[5351]: mch_dc4e55deccaec54013ab: taken over from epoch 13
+1798276215.514778 w1 understudy[5351]: mch_979d0ead71a542941a8a: made in the place of mch_dc4e55deccaec54013ab, from epoch 13 of mch_de460eb69ff86f5982fb
+1798276215.949155 w1 understudy[5351]: mch_979d0ead71a542941a8a: its hold is closed after 539 ms and 0 packets
+1798276217.066147 w1 understudy[5351]: mch_dc4e55deccaec54013ab: another machine has its place already
+1798276217.121017 w1 understudy[5351]: mch_d67f9754a241a7f7696c: there is no safe point to go on from
+1798276218.156970 w1 understudy[5351]: mch_d67f9754a241a7f7696c: taken over from epoch 13
+1798276218.224643 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: made in the place of mch_d67f9754a241a7f7696c, from epoch 13 of mch_de460eb69ff86f5982fb
+1798276218.743685 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: its hold is closed after 597 ms and 0 packets
+1798276219.972767 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: in the place of mch_d67f9754a241a7f7696c after 1826 ms; 1 callers
+1798276220.003187 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: guarded from epoch 14
+1798276220.230033 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 14 confirmed, let out in 1s
+1798276221.236438 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 14 safe in 1s, asked for in 4ms, ready after 192ms
+1798276222.650755 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 15 confirmed, let out in 1s
+1798276223.666353 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 15 safe in 1s, asked for in 6ms, ready after 213ms
+1798276223.927547 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 16 confirmed, let out in 1s
+1798276224.937001 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 16 safe in 1s, asked for in 5ms, ready after 217ms
+1798276225.163289 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 17 confirmed, let out in 1s
+1798276225.820181 w1 understudy[5351]: mch_7ba9e543330c25d5492e: there is no safe point to go on from
+1798276226.180767 w1 understudy[5351]: mch_cb1fd130397c9fc3dc0d: epoch 17 safe in 1s, asked for in 6ms, ready after 177ms
+1798276226.366058 w1 understudy[5351]: mch_d67f9754a241a7f7696c: /sys/class/net/virtax-x72739f5/statistics/rx_packets: Invalid argument (os error 22)
+1798276226.878361 w1 understudy[5351]: mch_7ba9e543330c25d5492e: taken over from epoch 17
+1798276226.965596 w1 understudy[5351]: mch_88a21b0ea387fd903e9f: made in the place of mch_7ba9e543330c25d5492e, from epoch 17 of mch_cb1fd130397c9fc3dc0d
+1798276227.462040 w1 understudy[5351]: mch_88a21b0ea387fd903e9f: its hold is closed after 589 ms and 0 packets
+1798276228.510115 w1 understudy[5351]: mch_7ba9e543330c25d5492e: another machine has its place already
+1798276228.538736 w1 understudy[5351]: mch_eb93886326167d39314a: there is no safe point to go on from
+1798276229.583370 w1 understudy[5351]: mch_eb93886326167d39314a: taken over from epoch 17
+1798276229.699784 w1 understudy[5351]: mch_0f9522c21e064be7dd99: made in the place of mch_eb93886326167d39314a, from epoch 17 of mch_cb1fd130397c9fc3dc0d
+1798276230.265115 w1 understudy[5351]: mch_0f9522c21e064be7dd99: its hold is closed after 689 ms and 0 packets
+1798276231.230291 w1 understudy[5351]: mch_8358226ab8a5e07af9a7: there is no safe point to go on from
+1798276231.292263 w1 understudy[5351]: mch_eb93886326167d39314a: another machine has its place already
+1798276238.999341 w1 understudy[5351]: mch_8358226ab8a5e07af9a7: taken over from epoch 21
+1798276239.071498 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: made in the place of mch_8358226ab8a5e07af9a7, from epoch 21 of mch_8358226ab8a5e07af9a7
+1798276239.470606 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: its hold is closed after 478 ms and 0 packets
+1798276240.367996 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: in the place of mch_8358226ab8a5e07af9a7 after 1375 ms; 1 callers
+1798276240.402711 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: guarded from epoch 22
+1798276240.628273 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 22 confirmed, let out in 1s
+1798276241.634710 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 22 safe in 1s, asked for in 4ms, ready after 192ms
+1798276241.907588 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 23 confirmed, let out in 1s
+1798276242.912503 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 23 safe in 1s, asked for in 7ms, ready after 159ms
+1798276243.117751 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 24 confirmed, let out in 1s
+1798276244.126948 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 24 safe in 1s, asked for in 8ms, ready after 182ms
+1798276244.606546 w1 understudy[5351]: mch_fd3f9c96bc9bdb5822c9: epoch 25 confirmed, let out in 1s
+1798276244.984233 w1 understudy[5351]: mch_5e64e57dbde2c65d13b6: there is no safe point to go on from
+1798276245.638293 w1 understudy[5351]: mch_8358226ab8a5e07af9a7: /sys/class/net/virtax-x1e855a5/statistics/rx_packets: No such file or directory (os error 2)
+1798276246.020372 w1 understudy[5351]: mch_5e64e57dbde2c65d13b6: taken over from epoch 25
+1798276246.106091 w1 understudy[5351]: mch_4474f58921684943adae: made in the place of mch_5e64e57dbde2c65d13b6, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276246.617262 w1 understudy[5351]: mch_4474f58921684943adae: its hold is closed after 608 ms and 0 packets
+1798276247.650953 w1 understudy[5351]: mch_5e64e57dbde2c65d13b6: another machine has its place already
+1798276247.735292 w1 understudy[5351]: mch_3ad73fa17fb94fc0e57b: there is no safe point to go on from
+1798276248.771071 w1 understudy[5351]: mch_3ad73fa17fb94fc0e57b: taken over from epoch 25
+1798276248.864815 w1 understudy[5351]: mch_5f4f40f2f7c8dcae2a12: made in the place of mch_3ad73fa17fb94fc0e57b, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276249.404686 w1 understudy[5351]: mch_5f4f40f2f7c8dcae2a12: its hold is closed after 643 ms and 0 packets
+1798276250.429168 w1 understudy[5351]: mch_3ad73fa17fb94fc0e57b: another machine has its place already
+1798276250.535695 w1 understudy[5351]: mch_59ab18c9bc3b0078a8bc: there is no safe point to go on from
+1798276251.557304 w1 understudy[5351]: mch_59ab18c9bc3b0078a8bc: taken over from epoch 25
+1798276251.638037 w1 understudy[5351]: mch_d1db2c24ecd17776cb87: made in the place of mch_59ab18c9bc3b0078a8bc, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276252.182800 w1 understudy[5351]: mch_d1db2c24ecd17776cb87: its hold is closed after 631 ms and 0 packets
+1798276253.217257 w1 understudy[5351]: mch_59ab18c9bc3b0078a8bc: another machine has its place already
+1798276253.309953 w1 understudy[5351]: mch_803ce9349f53aec581f6: there is no safe point to go on from
+1798276254.345900 w1 understudy[5351]: mch_803ce9349f53aec581f6: taken over from epoch 25
+1798276254.437152 w1 understudy[5351]: mch_a068bfb0101dc1b8096a: made in the place of mch_803ce9349f53aec581f6, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276254.971665 w1 understudy[5351]: mch_a068bfb0101dc1b8096a: its hold is closed after 636 ms and 0 packets
+1798276255.738565 w1 understudy[5351]: mch_803ce9349f53aec581f6: another machine has its place already
+1798276255.775758 w1 understudy[5351]: mch_a068bfb0101dc1b8096a: taken over from epoch 25
+1798276255.837502 w1 understudy[5351]: mch_a068bfb0101dc1b8096a: no machine is made in its place: another net in the cluster has the address (address 10.64.0.2)
+1798276256.066215 w1 understudy[5351]: mch_e261077a0f64a4d3c28b: there is no safe point to go on from
+1798276257.094641 w1 understudy[5351]: mch_e261077a0f64a4d3c28b: taken over from epoch 25
+1798276257.181924 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: made in the place of mch_e261077a0f64a4d3c28b, from epoch 25 of mch_fd3f9c96bc9bdb5822c9
+1798276257.752040 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: its hold is closed after 665 ms and 0 packets
+1798276259.034091 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: in the place of mch_e261077a0f64a4d3c28b after 1947 ms; 1 callers
+1798276259.062135 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: guarded from epoch 26
+1798276259.306036 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 26 confirmed, let out in 1s
+1798276260.317215 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 26 safe in 1s, asked for in 7ms, ready after 195ms
+1798276263.440689 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 27 confirmed, let out in 1s
+1798276264.450557 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 27 safe in 1s, asked for in 6ms, ready after 192ms
+1798276264.710576 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 28 confirmed, let out in 1s
+1798276265.720679 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 28 safe in 1s, asked for in 6ms, ready after 203ms
+1798276266.149609 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 29 confirmed, let out in 1s
+1798276267.159462 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 29 safe in 1s, asked for in 8ms, ready after 346ms
+1798276267.340704 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 5351 (understudy) on client request.
+1798276267.795228 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 5351 (understudy) on client request.
+1798276267.797662 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 30 confirmed, let out in 1s
+1798276268.807054 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 30 safe in 2s, asked for in 6ms, ready after 575ms
+1798276268.999823 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 31 confirmed, let out in 1s
+1798276270.008118 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 31 safe in 1s, asked for in 6ms, ready after 146ms
+1798276270.245341 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 32 confirmed, let out in 1s
+1798276271.254904 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 32 safe in 1s, asked for in 6ms, ready after 186ms
+1798276271.486680 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 33 confirmed, let out in 1s
+1798276272.495750 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 33 safe in 1s, asked for in 7ms, ready after 172ms
+1798276272.778143 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 34 confirmed, let out in 1s
+1798276273.790141 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 34 safe in 1s, asked for in 5ms, ready after 240ms
+1798276274.042890 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 35 confirmed, let out in 1s
+1798276274.524044 w1 understudy[5351]: mch_5ed2d4436bf382ad8ccf: there is no safe point to go on from
+1798276275.050940 w1 understudy[5351]: mch_2ee3b42f3466391ea5e5: epoch 35 safe in 1s, asked for in 8ms, ready after 200ms
+1798276275.194326 w1 understudy[5351]: mch_e261077a0f64a4d3c28b: /sys/class/net/virtax-x5c25ea7/statistics/rx_packets: Invalid argument (os error 22)
+1798276275.560727 w1 understudy[5351]: mch_5ed2d4436bf382ad8ccf: taken over from epoch 35
+1798276275.644689 w1 understudy[5351]: mch_b5738ab72cfd8376a081: made in the place of mch_5ed2d4436bf382ad8ccf, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276276.058426 w1 understudy[5351]: mch_b5738ab72cfd8376a081: its hold is closed after 505 ms and 0 packets
+1798276276.926522 w1 understudy[5351]: mch_5ed2d4436bf382ad8ccf: another machine has its place already
+1798276276.952657 w1 understudy[5351]: mch_711663ccd891e68000a9: there is no safe point to go on from
+1798276278.016215 w1 understudy[5351]: mch_711663ccd891e68000a9: taken over from epoch 35
+1798276278.088889 w1 understudy[5351]: mch_f720d1cceef87bafd605: made in the place of mch_711663ccd891e68000a9, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276278.510127 w1 understudy[5351]: mch_f720d1cceef87bafd605: its hold is closed after 499 ms and 0 packets
+1798276279.381544 w1 understudy[5351]: mch_711663ccd891e68000a9: another machine has its place already
+1798276279.402976 w1 understudy[5351]: mch_e500d0b4cc5750ca6602: there is no safe point to go on from
+1798276280.436186 w1 understudy[5351]: mch_e500d0b4cc5750ca6602: taken over from epoch 35
+1798276280.524318 w1 understudy[5351]: mch_ffa704a36d0255b5fb18: made in the place of mch_e500d0b4cc5750ca6602, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276280.910523 w1 understudy[5351]: mch_ffa704a36d0255b5fb18: its hold is closed after 481 ms and 0 packets
+1798276282.067643 w1 understudy[5351]: mch_e500d0b4cc5750ca6602: another machine has its place already
+1798276282.087907 w1 understudy[5351]: mch_0aeb07ba9194b1a6f643: there is no safe point to go on from
+1798276283.153995 w1 understudy[5351]: mch_0aeb07ba9194b1a6f643: taken over from epoch 35
+1798276283.247452 w1 understudy[5351]: mch_a17228b10916b314d6bf: made in the place of mch_0aeb07ba9194b1a6f643, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276283.623927 w1 understudy[5351]: mch_a17228b10916b314d6bf: its hold is closed after 481 ms and 0 packets
+1798276284.784012 w1 understudy[5351]: mch_0aeb07ba9194b1a6f643: another machine has its place already
+1798276284.823087 w1 understudy[5351]: mch_401bc8ffdb2ca40e06c9: there is no safe point to go on from
+1798276285.877183 w1 understudy[5351]: mch_401bc8ffdb2ca40e06c9: taken over from epoch 35
+1798276285.955981 w1 understudy[5351]: mch_5809f02d46aee5a0e19c: made in the place of mch_401bc8ffdb2ca40e06c9, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276286.377950 w1 understudy[5351]: mch_5809f02d46aee5a0e19c: its hold is closed after 510 ms and 0 packets
+1798276287.497255 w1 understudy[5351]: mch_401bc8ffdb2ca40e06c9: another machine has its place already
+1798276287.524280 w1 understudy[5351]: mch_c910fac8d6af0fb9a8b2: there is no safe point to go on from
+1798276288.579953 w1 understudy[5351]: mch_c910fac8d6af0fb9a8b2: taken over from epoch 35
+1798276288.708630 w1 understudy[5351]: mch_0964fbdca9055af4fd93: made in the place of mch_c910fac8d6af0fb9a8b2, from epoch 35 of mch_2ee3b42f3466391ea5e5
+1798276289.164520 w1 understudy[5351]: mch_0964fbdca9055af4fd93: its hold is closed after 593 ms and 0 packets
+1798276290.217535 w1 understudy[5351]: mch_0964fbdca9055af4fd93: in the place of mch_c910fac8d6af0fb9a8b2 after 1647 ms; 1 callers
+1798276290.264194 w1 understudy[5351]: mch_0964fbdca9055af4fd93: guarded from epoch 36
+1798276290.523075 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 36 confirmed, let out in 1s
+1798276291.532352 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 36 safe in 1s, asked for in 7ms, ready after 219ms
+1798276291.800057 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 37 confirmed, let out in 1s
+1798276292.810964 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 37 safe in 1s, asked for in 6ms, ready after 216ms
+1798276293.102974 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 38 confirmed, let out in 1s
+1798276294.113258 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 38 safe in 1s, asked for in 15ms, ready after 216ms
+1798276294.385828 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 39 confirmed, let out in 1s
+1798276294.915331 w1 understudy[5351]: mch_974130b0544623e93eac: there is no safe point to go on from
+1798276295.404183 w1 understudy[5351]: mch_0964fbdca9055af4fd93: epoch 39 safe in 1s, asked for in 7ms, ready after 214ms
+1798276295.551641 w1 understudy[5351]: mch_c910fac8d6af0fb9a8b2: /sys/class/net/virtax-x56a06c0/statistics/rx_packets: Invalid argument (os error 22)
+1798276295.956050 w1 understudy[5351]: mch_974130b0544623e93eac: taken over from epoch 39
+1798276296.030729 w1 understudy[5351]: mch_ea39e4e8342829b45f03: made in the place of mch_974130b0544623e93eac, from epoch 39 of mch_0964fbdca9055af4fd93
+1798276296.488683 w1 understudy[5351]: mch_ea39e4e8342829b45f03: its hold is closed after 541 ms and 0 packets
+1798276297.575132 w1 understudy[5351]: mch_974130b0544623e93eac: another machine has its place already
+1798276297.613260 w1 understudy[5351]: mch_0f303c4829d954ce85a4: there is no safe point to go on from
+1798276298.668067 w1 understudy[5351]: mch_0f303c4829d954ce85a4: taken over from epoch 39
+1798276298.774150 w1 understudy[5351]: mch_374249c28e80ffe74c93: made in the place of mch_0f303c4829d954ce85a4, from epoch 39 of mch_0964fbdca9055af4fd93
+1798276299.258891 w1 understudy[5351]: mch_374249c28e80ffe74c93: its hold is closed after 600 ms and 0 packets
+1798276300.659360 w1 understudy[5351]: mch_374249c28e80ffe74c93: in the place of mch_0f303c4829d954ce85a4 after 1999 ms; 1 callers
+1798276300.712250 w1 understudy[5351]: mch_374249c28e80ffe74c93: guarded from epoch 40
+1798276301.013703 w1 understudy[5351]: mch_374249c28e80ffe74c93: epoch 40 confirmed, let out in 1s
+-- Boot 0a92e73f2e044792a5d92263753ea1ca --
+1798276316.594249 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276331.253861 w1 understudy[1301]: the control node: no answer in time: deadline has elapsed
+1798276334.355134 w1 understudy[1301]: mch_dd520d2b5b1b28fb7d42: taken over from epoch 62
+1798276334.423354 w1 understudy[1301]: mch_1bef6072c82f140c69fa: made in the place of mch_dd520d2b5b1b28fb7d42, from epoch 62 of mch_dd520d2b5b1b28fb7d42
+1798276335.284579 w1 understudy[1301]: mch_1bef6072c82f140c69fa: its hold is closed after 936 ms and 0 packets
+1798276336.233156 w1 understudy[1301]: mch_1bef6072c82f140c69fa: in the place of mch_dd520d2b5b1b28fb7d42 after 1885 ms; 1 callers
+1798276336.262530 w1 understudy[1301]: mch_1bef6072c82f140c69fa: guarded from epoch 63
+1798276336.469389 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 63 confirmed, let out in 1s
+1798276337.475611 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 63 safe in 1s, asked for in 5ms, ready after 179ms
+1798276337.673697 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 64 confirmed, let out in 1s
+1798276338.682002 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 64 safe in 1s, asked for in 6ms, ready after 181ms
+1798276338.899089 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 65 confirmed, let out in 1s
+1798276339.909514 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 65 safe in 1s, asked for in 4ms, ready after 175ms
+1798276340.105579 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 66 confirmed, let out in 1s
+1798276341.114383 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 66 safe in 1s, asked for in 6ms, ready after 146ms
+1798276341.343821 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 67 confirmed, let out in 1s
+1798276342.281516 w1 understudy[1301]: mch_8ab9893ad2aacfc74e62: there is no safe point to go on from
+1798276342.363328 w1 understudy[1301]: mch_1bef6072c82f140c69fa: epoch 67 safe in 1s, asked for in 7ms, ready after 186ms
+1798276342.505538 w1 understudy[1301]: mch_dd520d2b5b1b28fb7d42: /sys/class/net/virtax-x38c69fb/statistics/rx_packets: Invalid argument (os error 22)
+1798276343.333815 w1 understudy[1301]: mch_8ab9893ad2aacfc74e62: taken over from epoch 67
+1798276343.441110 w1 understudy[1301]: mch_845b2a4a2ba539ef1c62: made in the place of mch_8ab9893ad2aacfc74e62, from epoch 67 of mch_1bef6072c82f140c69fa
+1798276343.888338 w1 understudy[1301]: mch_845b2a4a2ba539ef1c62: its hold is closed after 562 ms and 0 packets
+1798276344.623901 w1 understudy[1301]: mch_845b2a4a2ba539ef1c62: in the place of mch_8ab9893ad2aacfc74e62 after 1298 ms; 1 callers
+1798276344.660626 w1 understudy[1301]: mch_845b2a4a2ba539ef1c62: guarded from epoch 68
+1798276345.032247 w1 understudy[1301]: mch_20fe5d7897b0443f80fe: there is no safe point to go on from
+1798276345.143766 w1 understudy[1301]: mch_8ab9893ad2aacfc74e62: another machine or another worker has its place; it is not heard after epoch 67
+1798276350.703554 w1 understudy[1301]: mch_20fe5d7897b0443f80fe: taken over from epoch 72
+1798276350.781809 w1 understudy[1301]: mch_febf0b3cee8f60cd3b22: made in the place of mch_20fe5d7897b0443f80fe, from epoch 72 of mch_20fe5d7897b0443f80fe
+1798276351.328193 w1 understudy[1301]: mch_febf0b3cee8f60cd3b22: its hold is closed after 631 ms and 0 packets
+1798276352.260207 w1 understudy[1301]: mch_febf0b3cee8f60cd3b22: in the place of mch_20fe5d7897b0443f80fe after 1563 ms; 1 callers
+1798276352.304797 w1 understudy[1301]: mch_febf0b3cee8f60cd3b22: guarded from epoch 73
+1798276352.702055 w1 understudy[1301]: mch_d14e7757b921807782c1: there is no safe point to go on from
+1798276352.866783 w1 understudy[1301]: mch_20fe5d7897b0443f80fe: another machine or another worker has its place; it is not heard after epoch 72
+1798276353.732260 w1 understudy[1301]: mch_d14e7757b921807782c1: taken over from epoch 73
+1798276353.796815 w1 understudy[1301]: mch_fec711b20af475917bc7: made in the place of mch_d14e7757b921807782c1, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276354.287418 w1 understudy[1301]: mch_fec711b20af475917bc7: its hold is closed after 566 ms and 0 packets
+1798276355.357438 w1 understudy[1301]: mch_d14e7757b921807782c1: another machine has its place already
+1798276355.428109 w1 understudy[1301]: mch_fb83b477479d602270a1: there is no safe point to go on from
+1798276356.462910 w1 understudy[1301]: mch_fb83b477479d602270a1: taken over from epoch 73
+1798276356.545053 w1 understudy[1301]: mch_5ec8cdf57f175e1685ff: made in the place of mch_fb83b477479d602270a1, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276356.998740 w1 understudy[1301]: mch_5ec8cdf57f175e1685ff: its hold is closed after 545 ms and 0 packets
+1798276357.824392 w1 understudy[1301]: mch_fb83b477479d602270a1: another machine has its place already
+1798276358.128818 w1 understudy[1301]: mch_c70e057a83663fab7abe: there is no safe point to go on from
+1798276359.147579 w1 understudy[1301]: mch_c70e057a83663fab7abe: taken over from epoch 73
+1798276359.228504 w1 understudy[1301]: mch_2bed60c31c72d9826480: made in the place of mch_c70e057a83663fab7abe, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276359.678460 w1 understudy[1301]: mch_2bed60c31c72d9826480: its hold is closed after 536 ms and 0 packets
+1798276360.622266 w1 understudy[1301]: mch_2bed60c31c72d9826480: in the place of mch_c70e057a83663fab7abe after 1480 ms; 1 callers
+1798276360.649639 w1 understudy[1301]: mch_2bed60c31c72d9826480: guarded from epoch 74
+1798276360.688855 w1 understudy[1301]: mch_c70e057a83663fab7abe: another worker has not let the disk go yet (disk dsk_73c2bcc8a18163a63eb1, worker worker-1)
+1798276360.794757 w1 understudy[1301]: mch_10268e109704f4cdf8a0: there is no safe point to go on from
+1798276361.817126 w1 understudy[1301]: mch_10268e109704f4cdf8a0: taken over from epoch 73
+1798276361.909116 w1 understudy[1301]: mch_ea263b101a91fb2f3903: made in the place of mch_10268e109704f4cdf8a0, from epoch 73 of mch_febf0b3cee8f60cd3b22
+1798276362.421482 w1 understudy[1301]: mch_ea263b101a91fb2f3903: its hold is closed after 610 ms and 0 packets
+1798276363.460511 w1 understudy[1301]: mch_10268e109704f4cdf8a0: another machine has its place already
+1798276363.528945 w1 understudy[1301]: mch_d90d83679b36e012f310: there is no safe point to go on from
+1798276368.776874 w1 understudy[1301]: the control node: no answer in time: deadline has elapsed
+1798276373.355647 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1301 (understudy) on client request.
+1798276375.348899 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1301 (understudy) on client request.
+1798276376.386387 w1 understudy[1301]: mch_d90d83679b36e012f310: taken over from epoch 82
+1798276376.449725 w1 understudy[1301]: mch_54c414d90d85ddfe56a1: made in the place of mch_d90d83679b36e012f310, from epoch 82 of mch_d90d83679b36e012f310
+1798276376.938693 w1 understudy[1301]: mch_54c414d90d85ddfe56a1: its hold is closed after 559 ms and 0 packets
+1798276377.731366 w1 understudy[1301]: mch_d90d83679b36e012f310: another machine has its place already
+1798276377.743252 w1 understudy[1301]: mch_cd0991341a2a8fa99625: there is no safe point to go on from
+1798276378.829234 w1 understudy[1301]: mch_cd0991341a2a8fa99625: taken over from epoch 82
+1798276378.918959 w1 understudy[1301]: mch_2b268032a454b33d7d2d: made in the place of mch_cd0991341a2a8fa99625, from epoch 82 of mch_d90d83679b36e012f310
+1798276379.398115 w1 understudy[1301]: mch_2b268032a454b33d7d2d: its hold is closed after 576 ms and 0 packets
+1798276380.180848 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1301 (understudy) on client request.
+1798276384.016061 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1301 (understudy) on client request.
+1798276384.017973 w1 understudy[1301]: mch_cd0991341a2a8fa99625: no such machine (machine mch_2b268032a454b33d7d2d)
+1798276384.023048 w1 understudy[1301]: the control node took 3.8s to answer; a server that dies now is noticed that much later
+1798276385.066687 w1 understudy[1301]: mch_6a3f8134746af78c2ad9: taken over from epoch 85
+1798276385.150738 w1 understudy[1301]: mch_5282c0175e9c83fc325e: made in the place of mch_6a3f8134746af78c2ad9, from epoch 85 of mch_6a3f8134746af78c2ad9
+1798276385.680704 w1 understudy[1301]: mch_5282c0175e9c83fc325e: its hold is closed after 621 ms and 0 packets
+1798276386.853322 w1 understudy[1301]: mch_5282c0175e9c83fc325e: in the place of mch_6a3f8134746af78c2ad9 after 1795 ms; 1 callers
+1798276386.891432 w1 understudy[1301]: mch_5282c0175e9c83fc325e: guarded from epoch 86
+1798276387.157681 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 86 confirmed, let out in 1s
+1798276388.167400 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 86 safe in 1s, asked for in 9ms, ready after 228ms
+1798276388.406888 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 87 confirmed, let out in 1s
+1798276389.415785 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 87 safe in 1s, asked for in 8ms, ready after 222ms
+1798276389.731350 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 88 confirmed, let out in 1s
+1798276390.742696 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 88 safe in 1s, asked for in 8ms, ready after 254ms
+1798276391.003906 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 89 confirmed, let out in 1s
+1798276392.014747 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 89 safe in 1s, asked for in 6ms, ready after 208ms
+1798276392.244738 w1 understudy[1301]: mch_5282c0175e9c83fc325e: epoch 90 confirmed, let out in 1s
+1798276392.454008 w1 understudy[1301]: mch_2232e80f74f540561cbf: there is no safe point to go on from
+1798276393.298689 w1 understudy[1301]: mch_6a3f8134746af78c2ad9: /sys/class/net/virtax-x4dfdd0a/statistics/rx_packets: No such file or directory (os error 2)
+1798276393.571509 w1 understudy[1301]: mch_2232e80f74f540561cbf: taken over from epoch 90
+1798276393.653233 w1 understudy[1301]: mch_b52bdf2b1c0e050fcc46: made in the place of mch_2232e80f74f540561cbf, from epoch 90 of mch_5282c0175e9c83fc325e
+1798276394.194122 w1 understudy[1301]: mch_b52bdf2b1c0e050fcc46: its hold is closed after 631 ms and 0 packets
+1798276395.213661 w1 understudy[1301]: mch_b52bdf2b1c0e050fcc46: in the place of mch_2232e80f74f540561cbf after 1650 ms; 1 callers
+1798276395.249959 w1 understudy[1301]: mch_b52bdf2b1c0e050fcc46: guarded from epoch 91
+1798276395.554451 w1 understudy[1301]: mch_b52bdf2b1c0e050fcc46: epoch 91 confirmed, let out in 1s
+1798276395.779567 w1 understudy[1301]: mch_1320d0790aa269db7a30: there is no safe point to go on from
+1798276396.578655 w1 understudy[1301]: mch_2232e80f74f540561cbf: /sys/class/net/virtax-x3ac8bda/statistics/rx_packets: No such file or directory (os error 2)
+1798276396.849723 w1 understudy[1301]: mch_1320d0790aa269db7a30: taken over from epoch 91
+1798276396.938689 w1 understudy[1301]: mch_b1fcde04e6a4b6d51f41: made in the place of mch_1320d0790aa269db7a30, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276397.462896 w1 understudy[1301]: mch_b1fcde04e6a4b6d51f41: its hold is closed after 619 ms and 0 packets
+1798276398.231472 w1 understudy[1301]: mch_1320d0790aa269db7a30: another machine has its place already
+1798276398.254994 w1 understudy[1301]: mch_726f4b7f21ac150e2006: there is no safe point to go on from
+1798276399.320416 w1 understudy[1301]: mch_726f4b7f21ac150e2006: taken over from epoch 91
+1798276399.412808 w1 understudy[1301]: mch_7a91d1a4b9afd0b9ee05: made in the place of mch_726f4b7f21ac150e2006, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276399.976574 w1 understudy[1301]: mch_7a91d1a4b9afd0b9ee05: its hold is closed after 664 ms and 0 packets
+1798276400.743567 w1 understudy[1301]: mch_726f4b7f21ac150e2006: another machine has its place already
+1798276400.999040 w1 understudy[1301]: mch_9f245376d1f90caeed76: there is no safe point to go on from
+1798276402.068453 w1 understudy[1301]: mch_9f245376d1f90caeed76: taken over from epoch 91
+1798276402.158555 w1 understudy[1301]: mch_43fa9cd055d5a4a47f0f: made in the place of mch_9f245376d1f90caeed76, from epoch 91 of mch_b52bdf2b1c0e050fcc46
+1798276402.715902 w1 understudy[1301]: mch_43fa9cd055d5a4a47f0f: its hold is closed after 656 ms and 0 packets
+1798276403.768953 w1 understudy[1301]: mch_9f245376d1f90caeed76: another machine has its place already
+1798276403.810496 w1 understudy[1301]: mch_f13f9733dfdab1b951e7: there is no safe point to go on from
+1798276407.965398 w1 understudy[1301]: mch_f13f9733dfdab1b951e7: taken over from epoch 92
+1798276408.009137 w1 understudy[1301]: mch_ed7963db8cef88694e6e: made in the place of mch_f13f9733dfdab1b951e7, from epoch 92 of mch_f13f9733dfdab1b951e7
+1798276408.502886 w1 understudy[1301]: mch_ed7963db8cef88694e6e: its hold is closed after 543 ms and 0 packets
+1798276409.388887 w1 understudy[1301]: mch_ed7963db8cef88694e6e: in the place of mch_f13f9733dfdab1b951e7 after 1428 ms; 1 callers
+1798276409.417931 w1 understudy[1301]: mch_ed7963db8cef88694e6e: guarded from epoch 93
+1798276409.694697 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 93 confirmed, let out in 1s
+1798276410.703723 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 93 safe in 1s, asked for in 12ms, ready after 240ms
+1798276410.920710 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 94 confirmed, let out in 1s
+1798276411.935050 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 94 safe in 1s, asked for in 7ms, ready after 195ms
+1798276412.633762 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 95 confirmed, let out in 1s
+1798276413.641576 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 95 safe in 1s, asked for in 9ms, ready after 316ms
+1798276418.989679 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 96 confirmed, let out in 1s
+1798276419.995440 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 96 safe in 1s, asked for in 12ms, ready after 315ms
+1798276425.290366 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 97 confirmed, let out in 1s
+1798276426.297098 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 97 safe in 1s, asked for in 5ms, ready after 271ms
+1798276431.356917 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 98 confirmed, let out in 1s
+1798276432.369600 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 98 safe in 1s, asked for in 15ms, ready after 181ms
+1798276432.615448 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 99 confirmed, let out in 1s
+1798276433.625218 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 99 safe in 1s, asked for in 7ms, ready after 195ms
+1798276433.915935 w1 understudy[1301]: mch_ed7963db8cef88694e6e: epoch 100 confirmed, let out in 1s
+1798276434.202104 w1 understudy[1301]: mch_a8cda5deaaafb12214bd: there is no safe point to go on from
+1798276434.938336 w1 understudy[1301]: mch_f13f9733dfdab1b951e7: /sys/class/net/virtax-x10c296e/statistics/rx_packets: No such file or directory (os error 2)
+1798276435.235768 w1 understudy[1301]: mch_a8cda5deaaafb12214bd: taken over from epoch 100
+1798276435.320393 w1 understudy[1301]: mch_e1feab6422ed73cfa694: made in the place of mch_a8cda5deaaafb12214bd, from epoch 100 of mch_ed7963db8cef88694e6e
+1798276435.752348 w1 understudy[1301]: mch_e1feab6422ed73cfa694: its hold is closed after 524 ms and 0 packets
+1798276436.751739 w1 understudy[1301]: mch_e1feab6422ed73cfa694: in the place of mch_a8cda5deaaafb12214bd after 1523 ms; 1 callers
+1798276436.789037 w1 understudy[1301]: mch_e1feab6422ed73cfa694: guarded from epoch 101
+1798276436.881212 w1 understudy[1301]: mch_a8cda5deaaafb12214bd: another worker has not let the disk go yet (disk dsk_ce4c194e915bde67aa50, worker worker-1)
+1798276436.938036 w1 understudy[1301]: mch_63ed2b46fc0818fbd5eb: there is no safe point to go on from
+1798276438.003494 w1 understudy[1301]: mch_63ed2b46fc0818fbd5eb: taken over from epoch 100
+1798276438.134443 w1 understudy[1301]: mch_4d2fd22871f545f9fea2: made in the place of mch_63ed2b46fc0818fbd5eb, from epoch 100 of mch_ed7963db8cef88694e6e
+1798276438.610515 w1 understudy[1301]: mch_4d2fd22871f545f9fea2: its hold is closed after 634 ms and 0 packets
+1798276439.649515 w1 understudy[1301]: mch_4d2fd22871f545f9fea2: in the place of mch_63ed2b46fc0818fbd5eb after 1674 ms; 1 callers
+1798276439.690508 w1 understudy[1301]: mch_4d2fd22871f545f9fea2: guarded from epoch 102
+1798276439.919899 w1 understudy[1301]: mch_4560754c8dfbd82dfc44: there is no safe point to go on from
+1798276440.113974 w1 understudy[1301]: mch_63ed2b46fc0818fbd5eb: another machine or another worker has its place; it is not heard after epoch 101
+1798276440.976358 w1 understudy[1301]: mch_4560754c8dfbd82dfc44: taken over from epoch 102
+1798276441.063005 w1 understudy[1301]: mch_c21984e32d20dbaa9039: made in the place of mch_4560754c8dfbd82dfc44, from epoch 102 of mch_4d2fd22871f545f9fea2
+1798276441.534817 w1 understudy[1301]: mch_c21984e32d20dbaa9039: its hold is closed after 567 ms and 0 packets
+1798276442.613468 w1 understudy[1301]: mch_c21984e32d20dbaa9039: in the place of mch_4560754c8dfbd82dfc44 after 1646 ms; 1 callers
+1798276442.671837 w1 understudy[1301]: mch_c21984e32d20dbaa9039: guarded from epoch 103
+1798276442.986695 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 103 confirmed, let out in 1s
+1798276443.995815 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 103 safe in 1s, asked for in 6ms, ready after 229ms
+1798276444.294487 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 104 confirmed, let out in 1s
+1798276445.305673 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 104 safe in 1s, asked for in 11ms, ready after 248ms
+1798276445.507667 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 105 confirmed, let out in 1s
+1798276446.519261 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 105 safe in 1s, asked for in 11ms, ready after 156ms
+1798276446.760160 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 106 confirmed, let out in 1s
+1798276447.771400 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 106 safe in 1s, asked for in 8ms, ready after 193ms
+1798276448.078995 w1 understudy[1301]: mch_c21984e32d20dbaa9039: epoch 107 confirmed, let out in 1s
+1798276448.351741 w1 understudy[1301]: mch_87b308c1a09d77301af0: there is no safe point to go on from
+1798276449.103883 w1 understudy[1301]: mch_4560754c8dfbd82dfc44: /sys/class/net/virtax-x52073e8/statistics/rx_packets: No such file or directory (os error 2)
+1798276449.381002 w1 understudy[1301]: mch_87b308c1a09d77301af0: taken over from epoch 107
+1798276449.458554 w1 understudy[1301]: mch_7f55b00a775f7e02b662: made in the place of mch_87b308c1a09d77301af0, from epoch 107 of mch_c21984e32d20dbaa9039
+1798276449.983344 w1 understudy[1301]: mch_7f55b00a775f7e02b662: its hold is closed after 610 ms and 0 packets
+1798276451.099047 w1 understudy[1301]: mch_7f55b00a775f7e02b662: in the place of mch_87b308c1a09d77301af0 after 1728 ms; 1 callers
+1798276451.141348 w1 understudy[1301]: mch_7f55b00a775f7e02b662: guarded from epoch 108
+1798276451.391673 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 108 confirmed, let out in 1s
+1798276452.399939 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 108 safe in 1s, asked for in 11ms, ready after 190ms
+1798276452.666349 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 109 confirmed, let out in 1s
+1798276453.677443 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 109 safe in 1s, asked for in 8ms, ready after 245ms
+1798276453.953362 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 110 confirmed, let out in 1s
+1798276454.967440 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 110 safe in 1s, asked for in 10ms, ready after 212ms
+1798276455.258994 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 111 confirmed, let out in 1s
+1798276455.546874 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1301 (understudy) on client request.
+1798276456.861895 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1301 (understudy) on client request.
+1798276456.883980 w1 understudy[1301]: mch_7f55b00a775f7e02b662: epoch 111 safe in 2s, asked for in 8ms, ready after 243ms
+1798276457.302004 w1 understudy[1301]: mch_87b308c1a09d77301af0: /sys/class/net/virtax-x06ee358/statistics/rx_packets: Invalid argument (os error 22)
+1798276458.908734 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1301 (understudy) on client request.
+1798276460.245958 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1301 (understudy) on client request.
+1798276464.383725 w1 understudy[1301]: mch_a61e85f31d30630d1b6a: taken over from epoch 116
+1798276464.440112 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: made in the place of mch_a61e85f31d30630d1b6a, from epoch 116 of mch_a61e85f31d30630d1b6a
+1798276464.852847 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: its hold is closed after 476 ms and 0 packets
+1798276465.760073 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: in the place of mch_a61e85f31d30630d1b6a after 1383 ms; 1 callers
+1798276465.786340 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: guarded from epoch 117
+1798276466.015345 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 117 confirmed, let out in 1s
+1798276466.477157 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1301 (understudy) on client request.
+1798276467.469217 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1301 (understudy) on client request.
+1798276467.477383 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 117 safe in 2s, asked for in 8ms, ready after 181ms
+1798276467.752101 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 118 confirmed, let out in 1s
+1798276468.766444 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 118 safe in 1s, asked for in 9ms, ready after 254ms
+1798276471.939527 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 119 confirmed, let out in 1s
+1798276472.949783 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 119 safe in 1s, asked for in 13ms, ready after 319ms
+1798276473.295254 w1 understudy[1301]: mch_81287d4fe0b03c76ebaa: epoch 120 confirmed, let out in 1s
+1798276473.781766 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 1301 (understudy) on client request.
+1798276474.141333 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 1301 (understudy) on client request.
+1798276474.304214 w1 systemd[1]: understudy.service: Sent signal SIGKILL to main process 1301 (understudy) on client request.
+1798276474.304718 w1 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276474.308543 w1 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276474.308894 w1 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276474.310473 w1 systemd[1]: understudy.service: Consumed 4.613s CPU time over 2min 37.714s wall clock time, 10M memory peak.
+1798276474.507815 w1 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 1.
+1798276474.510230 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276474.646247 w1 understudy[10025]: mch_81287d4fe0b03c76ebaa: guarded from epoch 121
+1798276474.886078 w1 understudy[10025]: mch_81287d4fe0b03c76ebaa: epoch 121 confirmed, let out in 1s
+1798276475.892680 w1 understudy[10025]: mch_81287d4fe0b03c76ebaa: epoch 121 safe in 1s, asked for in 10ms, ready after 220ms
+1798276476.823954 w1 understudy[10025]: mch_81287d4fe0b03c76ebaa: epoch 122 confirmed, let out in 1s
+1798276477.839371 w1 understudy[10025]: mch_81287d4fe0b03c76ebaa: epoch 122 safe in 1s, asked for in 7ms, ready after 180ms
+1798276478.142724 w1 understudy[10025]: mch_81287d4fe0b03c76ebaa: epoch 123 confirmed, let out in 1s
+-- Boot 564b0625f5bc4b5899c8c23b9b59f8e0 --
+1798276493.351270 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276506.824944 w1 understudy[1277]: the control node took 3.1s to answer; a server that dies now is noticed that much later
+1798276514.414805 w1 understudy[1277]: the control node: no answer in time: deadline has elapsed
+1798276516.323621 w1 understudy[1277]: mch_2a65cbba81437db9255e: taken over from epoch 150
+1798276516.383373 w1 understudy[1277]: mch_d25fb735e1e0a734fb6f: made in the place of mch_2a65cbba81437db9255e, from epoch 150 of mch_2a65cbba81437db9255e
+1798276517.573638 w1 understudy[1277]: mch_d25fb735e1e0a734fb6f: its hold is closed after 1254 ms and 0 packets
+1798276518.445914 w1 understudy[1277]: mch_d25fb735e1e0a734fb6f: in the place of mch_2a65cbba81437db9255e after 2128 ms; 1 callers
+1798276518.480851 w1 understudy[1277]: mch_d25fb735e1e0a734fb6f: guarded from epoch 151
+1798276518.747917 w1 understudy[1277]: mch_2a65cbba81437db9255e: another machine or another worker has its place; it is not heard after epoch 150
+1798276518.955830 w1 understudy[1277]: mch_3c0e7f48fdb90ad3ef52: there is no safe point to go on from
+1798276519.991371 w1 understudy[1277]: mch_3c0e7f48fdb90ad3ef52: taken over from epoch 151
+1798276520.063848 w1 understudy[1277]: mch_1ded21f329fdde03bed1: made in the place of mch_3c0e7f48fdb90ad3ef52, from epoch 151 of mch_d25fb735e1e0a734fb6f
+1798276520.580997 w1 understudy[1277]: mch_1ded21f329fdde03bed1: its hold is closed after 597 ms and 0 packets
+1798276521.610561 w1 understudy[1277]: mch_3c0e7f48fdb90ad3ef52: another machine has its place already
+1798276521.688620 w1 understudy[1277]: mch_95fe4f90129832892c58: there is no safe point to go on from
+1798276522.699549 w1 understudy[1277]: mch_95fe4f90129832892c58: taken over from epoch 151
+1798276522.806767 w1 understudy[1277]: mch_75aaf67aac61e3d004db: made in the place of mch_95fe4f90129832892c58, from epoch 151 of mch_d25fb735e1e0a734fb6f
+1798276523.284301 w1 understudy[1277]: mch_75aaf67aac61e3d004db: its hold is closed after 593 ms and 0 packets
+1798276524.103495 w1 understudy[1277]: mch_95fe4f90129832892c58: another machine has its place already
+1798276524.134500 w1 understudy[1277]: mch_8d077a17b6de902c83ef: there is no safe point to go on from
+1798276532.668726 w1 understudy[1277]: mch_8d077a17b6de902c83ef: taken over from epoch 156
+1798276532.718841 w1 understudy[1277]: mch_48954f8c266019f1dc54: made in the place of mch_8d077a17b6de902c83ef, from epoch 156 of mch_8d077a17b6de902c83ef
+1798276533.153440 w1 understudy[1277]: mch_48954f8c266019f1dc54: its hold is closed after 491 ms and 0 packets
+1798276534.238961 w1 understudy[1277]: mch_8d077a17b6de902c83ef: another machine has its place already
+1798276534.243110 w1 understudy[1277]: mch_a6e62f81915b00292d2e: there is no safe point to go on from
+1798276535.284362 w1 understudy[1277]: mch_a6e62f81915b00292d2e: taken over from epoch 157
+1798276535.391356 w1 understudy[1277]: mch_d9b6839d1819abf41ca9: made in the place of mch_a6e62f81915b00292d2e, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276535.965501 w1 understudy[1277]: mch_d9b6839d1819abf41ca9: its hold is closed after 692 ms and 0 packets
+1798276536.638025 w1 understudy[1277]: mch_c72d6188bc785d8df936: there is no safe point to go on from
+1798276536.738546 w1 understudy[1277]: mch_a6e62f81915b00292d2e: another machine has its place already
+1798276537.706573 w1 understudy[1277]: mch_c72d6188bc785d8df936: taken over from epoch 157
+1798276537.811715 w1 understudy[1277]: mch_e9ee7eb654c405171754: made in the place of mch_c72d6188bc785d8df936, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276538.342266 w1 understudy[1277]: mch_e9ee7eb654c405171754: its hold is closed after 645 ms and 0 packets
+1798276539.111779 w1 understudy[1277]: mch_c72d6188bc785d8df936: another machine has its place already
+1798276539.146555 w1 understudy[1277]: mch_a58384e96ff302e1c277: there is no safe point to go on from
+1798276540.226952 w1 understudy[1277]: mch_a58384e96ff302e1c277: taken over from epoch 157
+1798276540.315613 w1 understudy[1277]: mch_73333344ed58857694ef: made in the place of mch_a58384e96ff302e1c277, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276540.807332 w1 understudy[1277]: mch_73333344ed58857694ef: its hold is closed after 589 ms and 0 packets
+1798276541.605134 w1 understudy[1277]: mch_a58384e96ff302e1c277: another machine has its place already
+1798276541.894379 w1 understudy[1277]: mch_8c20510c5c827aa4502a: there is no safe point to go on from
+1798276542.940836 w1 understudy[1277]: mch_8c20510c5c827aa4502a: taken over from epoch 157
+1798276543.032398 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: made in the place of mch_8c20510c5c827aa4502a, from epoch 157 of mch_8d077a17b6de902c83ef
+1798276543.621332 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: its hold is closed after 692 ms and 0 packets
+1798276544.786371 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: in the place of mch_8c20510c5c827aa4502a after 1858 ms; 1 callers
+1798276544.828846 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: guarded from epoch 158
+1798276545.170001 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 158 confirmed, let out in 1s
+1798276546.180266 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 158 safe in 1s, asked for in 11ms, ready after 281ms
+1798276546.419933 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 159 confirmed, let out in 1s
+1798276547.429232 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 159 safe in 1s, asked for in 11ms, ready after 215ms
+1798276547.698881 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 160 confirmed, let out in 1s
+1798276548.707842 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 160 safe in 1s, asked for in 11ms, ready after 204ms
+1798276548.991424 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 161 confirmed, let out in 1s
+1798276550.008687 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 161 safe in 1s, asked for in 8ms, ready after 216ms
+1798276550.259161 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 162 confirmed, let out in 1s
+1798276551.215579 w1 understudy[1277]: mch_228f32152561b59e3b4a: there is no safe point to go on from
+1798276551.272967 w1 understudy[1277]: mch_c3f133ce4cb7872e0af3: epoch 162 safe in 1s, asked for in 13ms, ready after 209ms
+1798276551.597800 w1 understudy[1277]: mch_8c20510c5c827aa4502a: /sys/class/net/virtax-x67dc91b/statistics/rx_packets: Invalid argument (os error 22)
+1798276553.264928 w1 understudy[1277]: mch_228f32152561b59e3b4a: taken over from epoch 162
+1798276553.317870 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: made in the place of mch_228f32152561b59e3b4a, from epoch 162 of mch_c3f133ce4cb7872e0af3
+1798276553.763458 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: its hold is closed after 505 ms and 0 packets
+1798276554.674353 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: in the place of mch_228f32152561b59e3b4a after 1416 ms; 1 callers
+1798276554.697738 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: guarded from epoch 163
+1798276554.966894 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 163 confirmed, let out in 1s
+1798276555.977900 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 163 safe in 1s, asked for in 7ms, ready after 246ms
+1798276556.530808 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 164 confirmed, let out in 1s
+1798276557.539347 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 164 safe in 1s, asked for in 9ms, ready after 227ms
+1798276557.821941 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 165 confirmed, let out in 1s
+1798276558.830166 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 165 safe in 1s, asked for in 9ms, ready after 222ms
+1798276559.105324 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 166 confirmed, let out in 1s
+1798276560.116422 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 166 safe in 1s, asked for in 9ms, ready after 225ms
+1798276560.536224 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 167 confirmed, let out in 1s
+1798276561.546591 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 167 safe in 1s, asked for in 9ms, ready after 334ms
+1798276561.817356 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 168 confirmed, let out in 1s
+1798276562.825706 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 168 safe in 1s, asked for in 8ms, ready after 224ms
+1798276563.113411 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 169 confirmed, let out in 1s
+1798276564.127983 w1 understudy[1277]: mch_966c6b7c75cf98909c1d: epoch 169 safe in 1s, asked for in 9ms, ready after 221ms
+1798276565.212945 w1 understudy[1277]: the control node took 1.6s to answer; a server that dies now is noticed that much later
+1798276565.231941 w1 understudy[1277]: mch_228f32152561b59e3b4a: another worker has not let the disk go yet (disk dsk_a84844f6bae9a5f34cf9, worker worker-1)
+1798276565.733973 w1 understudy[1277]: mch_b4af77286153296f4bd9: there is no safe point to go on from
+1798276566.766906 w1 understudy[1277]: mch_b4af77286153296f4bd9: there is no safe point to go on from
+1798276567.797655 w1 understudy[1277]: mch_b4af77286153296f4bd9: there is no safe point to go on from
+1798276570.394327 w1 understudy[1277]: mch_b4af77286153296f4bd9: taken over from epoch 170
+1798276570.449134 w1 understudy[1277]: mch_8aba8e3365cc6260e135: made in the place of mch_b4af77286153296f4bd9, from epoch 170 of mch_b4af77286153296f4bd9
+1798276570.808580 w1 understudy[1277]: mch_8aba8e3365cc6260e135: its hold is closed after 421 ms and 0 packets
+1798276571.789956 w1 understudy[1277]: mch_8aba8e3365cc6260e135: in the place of mch_b4af77286153296f4bd9 after 1402 ms; 1 callers
+1798276571.829391 w1 understudy[1277]: mch_8aba8e3365cc6260e135: guarded from epoch 171
+1798276572.092815 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 171 confirmed, let out in 1s
+1798276573.106608 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 171 safe in 1s, asked for in 14ms, ready after 222ms
+1798276573.478271 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 172 confirmed, let out in 1s
+1798276574.487265 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 172 safe in 1s, asked for in 10ms, ready after 236ms
+1798276579.698519 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 173 confirmed, let out in 1s
+1798276580.705893 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 173 safe in 1s, asked for in 7ms, ready after 185ms
+1798276585.915424 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 174 confirmed, let out in 1s
+1798276586.920886 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 174 safe in 1s, asked for in 7ms, ready after 174ms
+1798276587.136987 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 175 confirmed, let out in 1s
+1798276588.146288 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 175 safe in 1s, asked for in 10ms, ready after 192ms
+1798276588.450304 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 176 confirmed, let out in 1s
+1798276589.467300 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 176 safe in 1s, asked for in 12ms, ready after 253ms
+1798276589.752200 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 177 confirmed, let out in 1s
+1798276590.761153 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 177 safe in 1s, asked for in 12ms, ready after 230ms
+1798276591.089670 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 178 confirmed, let out in 1s
+1798276592.100569 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 178 safe in 1s, asked for in 12ms, ready after 256ms
+1798276592.410122 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 179 confirmed, let out in 1s
+1798276593.419016 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 179 safe in 1s, asked for in 7ms, ready after 258ms
+1798276593.699377 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 180 confirmed, let out in 1s
+1798276594.248267 w1 understudy[1277]: mch_643a44c6250e254fe995: there is no safe point to go on from
+1798276594.727938 w1 understudy[1277]: mch_8aba8e3365cc6260e135: epoch 180 safe in 1s, asked for in 6ms, ready after 226ms
+1798276594.950414 w1 understudy[1277]: mch_b4af77286153296f4bd9: /sys/class/net/virtax-x6f700ca/statistics/rx_packets: Invalid argument (os error 22)
+1798276595.306590 w1 understudy[1277]: mch_643a44c6250e254fe995: taken over from epoch 180
+1798276595.381000 w1 understudy[1277]: mch_6ff8d8ed87a3cf08d44c: made in the place of mch_643a44c6250e254fe995, from epoch 180 of mch_8aba8e3365cc6260e135
+1798276595.888659 w1 understudy[1277]: mch_6ff8d8ed87a3cf08d44c: its hold is closed after 590 ms and 0 packets
+1798276596.663457 w1 understudy[1277]: mch_643a44c6250e254fe995: another machine has its place already
+1798276596.677633 w1 understudy[1277]: mch_cbb02796e27fd4f21c00: there is no safe point to go on from
+1798276600.840054 w1 understudy[1277]: the control node took 3.1s to answer; a server that dies now is noticed that much later
+1798276600.842576 w1 understudy[1277]: mch_cbb02796e27fd4f21c00: taken over from epoch 183
+1798276600.925243 w1 understudy[1277]: mch_92b1f3370cb8f293ce4b: made in the place of mch_cbb02796e27fd4f21c00, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276601.440132 w1 understudy[1277]: mch_92b1f3370cb8f293ce4b: its hold is closed after 601 ms and 0 packets
+1798276602.216269 w1 understudy[1277]: mch_cbb02796e27fd4f21c00: another machine has its place already
+1798276602.245062 w1 understudy[1277]: mch_9b1c632507f06e90a805: there is no safe point to go on from
+1798276603.318635 w1 understudy[1277]: mch_9b1c632507f06e90a805: taken over from epoch 183
+1798276603.396176 w1 understudy[1277]: mch_a718370143dc7a41b1c7: made in the place of mch_9b1c632507f06e90a805, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276603.932961 w1 understudy[1277]: mch_a718370143dc7a41b1c7: its hold is closed after 621 ms and 0 packets
+1798276604.697499 w1 understudy[1277]: mch_9b1c632507f06e90a805: another machine has its place already
+1798276604.997480 w1 understudy[1277]: mch_33e521464b2d13a89f33: there is no safe point to go on from
+1798276606.077914 w1 understudy[1277]: mch_33e521464b2d13a89f33: taken over from epoch 183
+1798276606.154045 w1 understudy[1277]: mch_bb6abcc9576f61b49100: made in the place of mch_33e521464b2d13a89f33, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276606.734674 w1 understudy[1277]: mch_bb6abcc9576f61b49100: its hold is closed after 665 ms and 0 packets
+1798276607.520687 w1 understudy[1277]: mch_33e521464b2d13a89f33: another machine has its place already
+1798276607.559756 w1 understudy[1277]: mch_c12c02d719606cd28598: there is no safe point to go on from
+1798276608.628262 w1 understudy[1277]: mch_c12c02d719606cd28598: taken over from epoch 183
+1798276608.705975 w1 understudy[1277]: mch_3e86f74c44999b622341: made in the place of mch_c12c02d719606cd28598, from epoch 183 of mch_cbb02796e27fd4f21c00
+1798276609.189020 w1 understudy[1277]: mch_3e86f74c44999b622341: its hold is closed after 566 ms and 0 packets
+1798276609.993261 w1 understudy[1277]: mch_c12c02d719606cd28598: another machine has its place already
+1798276616.071951 w1 understudy[1277]: mch_23409db2fa7d6a86daa2: taken over from epoch 187
+1798276616.157175 w1 understudy[1277]: mch_4e03d4d348e1b365b1b6: made in the place of mch_23409db2fa7d6a86daa2, from epoch 187 of mch_23409db2fa7d6a86daa2
+1798276616.681137 w1 understudy[1277]: mch_4e03d4d348e1b365b1b6: its hold is closed after 615 ms and 0 packets
+1798276617.705784 w1 understudy[1277]: mch_23409db2fa7d6a86daa2: another machine has its place already
+1798276617.795391 w1 understudy[1277]: mch_065d47d1a49db04d9c47: there is no safe point to go on from
+1798276618.846195 w1 understudy[1277]: mch_065d47d1a49db04d9c47: there is no safe point to go on from
+1798276619.891963 w1 understudy[1277]: mch_065d47d1a49db04d9c47: taken over from epoch 187
+1798276620.007603 w1 understudy[1277]: mch_f1e6893e7a446ff3e013: made in the place of mch_065d47d1a49db04d9c47, from epoch 188 of mch_065d47d1a49db04d9c47
+1798276620.553580 w1 understudy[1277]: mch_f1e6893e7a446ff3e013: its hold is closed after 678 ms and 0 packets
+1798276621.581313 w1 understudy[1277]: mch_065d47d1a49db04d9c47: another machine has its place already
+1798276621.822941 w1 understudy[1277]: mch_16c9f57789eb26b53146: there is no safe point to go on from
+1798276627.303785 w1 understudy[1277]: mch_16c9f57789eb26b53146: taken over from epoch 191
+1798276627.400358 w1 understudy[1277]: mch_b7cc0e6e9da74aa9c004: made in the place of mch_16c9f57789eb26b53146, from epoch 192 of mch_16c9f57789eb26b53146
+1798276627.980446 w1 understudy[1277]: mch_b7cc0e6e9da74aa9c004: its hold is closed after 703 ms and 0 packets
+1798276629.237700 w1 understudy[1277]: mch_79909cb481e21344cf79: there is no safe point to go on from
+1798276629.266894 w1 understudy[1277]: mch_16c9f57789eb26b53146: another machine has its place already
+1798276630.278028 w1 understudy[1277]: mch_79909cb481e21344cf79: taken over from epoch 192
+1798276630.395796 w1 understudy[1277]: mch_e447f198aa71742f8609: made in the place of mch_79909cb481e21344cf79, from epoch 192 of mch_16c9f57789eb26b53146
+1798276631.040507 w1 understudy[1277]: mch_e447f198aa71742f8609: its hold is closed after 769 ms and 0 packets
+1798276631.949855 w1 understudy[1277]: mch_79909cb481e21344cf79: another machine has its place already
+1798276632.010413 w1 understudy[1277]: mch_12cf9f11ec63fe242895: there is no safe point to go on from
+1798276633.037119 w1 understudy[1277]: mch_12cf9f11ec63fe242895: taken over from epoch 192
+1798276633.142223 w1 understudy[1277]: mch_9e5a243cd2877d98e5be: made in the place of mch_12cf9f11ec63fe242895, from epoch 192 of mch_16c9f57789eb26b53146
+1798276633.747819 w1 understudy[1277]: mch_9e5a243cd2877d98e5be: its hold is closed after 715 ms and 0 packets
+1798276634.508389 w1 understudy[1277]: mch_12cf9f11ec63fe242895: another machine has its place already
+1798276634.525006 w1 understudy[1277]: mch_118a277d7b6a23a582d9: there is no safe point to go on from
+1798276635.608603 w1 understudy[1277]: mch_118a277d7b6a23a582d9: taken over from epoch 192
+1798276635.704122 w1 understudy[1277]: mch_db6c3dbf8fbfd0bb6d68: made in the place of mch_118a277d7b6a23a582d9, from epoch 192 of mch_16c9f57789eb26b53146
+1798276636.340354 w1 understudy[1277]: mch_db6c3dbf8fbfd0bb6d68: its hold is closed after 740 ms and 0 packets
+1798276636.971584 w1 understudy[1277]: mch_d186a27da96314d1a48b: there is no safe point to go on from
+1798276637.122243 w1 understudy[1277]: mch_118a277d7b6a23a582d9: another machine has its place already
+1798276638.003889 w1 understudy[1277]: mch_d186a27da96314d1a48b: taken over from epoch 192
+1798276638.096714 w1 understudy[1277]: mch_e72f336f1c1835881da6: made in the place of mch_d186a27da96314d1a48b, from epoch 192 of mch_16c9f57789eb26b53146
+1798276638.670604 w1 understudy[1277]: mch_e72f336f1c1835881da6: its hold is closed after 677 ms and 0 packets
+1798276639.433311 w1 understudy[1277]: mch_d186a27da96314d1a48b: another machine has its place already
+1798276639.661022 w1 understudy[1277]: mch_26a579b4e3dab54495f7: there is no safe point to go on from
+1798276645.348586 w1 understudy[1277]: mch_26a579b4e3dab54495f7: taken over from epoch 195
+1798276645.443288 w1 understudy[1277]: mch_0d4570b060029ae56371: made in the place of mch_26a579b4e3dab54495f7, from epoch 195 of mch_26a579b4e3dab54495f7
+1798276646.204649 w1 understudy[1277]: mch_0d4570b060029ae56371: its hold is closed after 864 ms and 0 packets
+1798276650.387936 w1 understudy[1277]: mch_26a579b4e3dab54495f7: another machine has its place already
+1798276650.394461 w1 understudy[1277]: the control node took 3.1s to answer; a server that dies now is noticed that much later
+1798276650.916374 w1 understudy[1277]: mch_ef6cbd8c580f82fa5454: taken over from epoch 196
+1798276650.968340 w1 understudy[1277]: mch_58f884b79301a8e9122f: made in the place of mch_ef6cbd8c580f82fa5454, from epoch 196 of mch_ef6cbd8c580f82fa5454
+1798276651.592638 w1 understudy[1277]: mch_58f884b79301a8e9122f: its hold is closed after 683 ms and 0 packets
+1798276652.395718 w1 understudy[1277]: mch_ef6cbd8c580f82fa5454: another machine has its place already
+1798276664.097234 w1 understudy[1277]: the control node: no answer in time: deadline has elapsed
+1798276664.485207 w1 systemd[1]: understudy.service: Sent signal SIGKILL to main process 1277 (understudy) on client request.
+1798276664.485302 w1 systemd[1]: understudy.service: Killed unit cgroup '/system.slice/understudy.service' with SIGKILL on client request.
+1798276664.485773 w1 systemd[1]: understudy.service: Main process exited, code=killed, status=9/KILL
+1798276664.485900 w1 systemd[1]: understudy.service: Failed with result 'signal'.
+1798276664.486670 w1 systemd[1]: understudy.service: Consumed 4.554s CPU time over 2min 51.134s wall clock time, 11.2M memory peak.
+1798276664.664610 w1 systemd[1]: understudy.service: Scheduled restart job, restart counter is at 1.
+1798276664.666856 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.
+1798276665.725763 w1 understudy[12577]: mch_71cdcee8ace137dfd2d8: taken over from epoch 201
+1798276665.807611 w1 understudy[12577]: mch_b25aae4b2d9194d1050a: made in the place of mch_71cdcee8ace137dfd2d8, from epoch 201 of mch_71cdcee8ace137dfd2d8
+1798276666.303276 w1 understudy[12577]: mch_b25aae4b2d9194d1050a: its hold is closed after 585 ms and 0 packets
+1798276667.349063 w1 understudy[12577]: mch_71cdcee8ace137dfd2d8: another machine has its place already
+1798276667.374484 w1 understudy[12577]: mch_e3f36e9256752d1c7857: there is no safe point to go on from
+1798276668.414415 w1 understudy[12577]: mch_e3f36e9256752d1c7857: taken over from epoch 201
+1798276668.542527 w1 understudy[12577]: mch_a9663d3d48cdd1b37bf4: made in the place of mch_e3f36e9256752d1c7857, from epoch 201 of mch_71cdcee8ace137dfd2d8
+1798276669.047649 w1 understudy[12577]: mch_a9663d3d48cdd1b37bf4: its hold is closed after 643 ms and 0 packets
+1798276670.104741 w1 understudy[12577]: mch_e3f36e9256752d1c7857: another machine has its place already
+1798276670.148709 w1 understudy[12577]: mch_4c5345312516280d7823: there is no safe point to go on from
+1798276673.288873 w1 understudy[12577]: mch_4c5345312516280d7823: taken over from epoch 202
+1798276673.341914 w1 understudy[12577]: mch_d38aa4e3467921c905e0: made in the place of mch_4c5345312516280d7823, from epoch 202 of mch_4c5345312516280d7823
+1798276673.677287 w1 understudy[12577]: mch_d38aa4e3467921c905e0: its hold is closed after 396 ms and 0 packets
+1798276674.770622 w1 understudy[12577]: mch_d38aa4e3467921c905e0: in the place of mch_4c5345312516280d7823 after 1489 ms; 1 callers
+1798276674.816062 w1 understudy[12577]: mch_d38aa4e3467921c905e0: guarded from epoch 203
+1798276675.154405 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 203 confirmed, let out in 1s
+1798276676.176644 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 203 safe in 1s, asked for in 41ms, ready after 287ms
+1798276681.642339 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 204 confirmed, let out in 1s
+1798276682.649629 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 204 safe in 1s, asked for in 8ms, ready after 196ms
+1798276688.003824 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 205 confirmed, let out in 1s
+1798276689.014458 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 205 safe in 1s, asked for in 18ms, ready after 315ms
+1798276693.017048 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 206 confirmed, let out in 1s
+1798276694.031007 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 206 safe in 1s, asked for in 9ms, ready after 207ms
+1798276694.365429 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 207 confirmed, let out in 1s
+1798276695.380548 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 207 safe in 1s, asked for in 14ms, ready after 282ms
+1798276695.668267 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 208 confirmed, let out in 1s
+1798276696.685276 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 208 safe in 1s, asked for in 17ms, ready after 236ms
+1798276697.192153 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 209 confirmed, let out in 1s
+1798276698.212643 w1 understudy[12577]: mch_d38aa4e3467921c905e0: epoch 209 safe in 1s, asked for in 37ms, ready after 439ms
+1798276698.355210 w1 understudy[12577]: mch_2bbe432fcf8c3d924792: there is no safe point to go on from
+1798276698.738526 w1 understudy[12577]: mch_4c5345312516280d7823: /sys/class/net/virtax-x7b9dae4/statistics/rx_packets: Invalid argument (os error 22)
+1798276699.404790 w1 understudy[12577]: mch_2bbe432fcf8c3d924792: taken over from epoch 209
+1798276699.487157 w1 understudy[12577]: mch_381c477f2ba56efb12aa: made in the place of mch_2bbe432fcf8c3d924792, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276700.023664 w1 understudy[12577]: mch_381c477f2ba56efb12aa: its hold is closed after 629 ms and 0 packets
+1798276700.793740 w1 understudy[12577]: mch_2bbe432fcf8c3d924792: another machine has its place already
+1798276701.035663 w1 understudy[12577]: mch_225a555ede17e2326284: there is no safe point to go on from
+1798276702.062607 w1 understudy[12577]: mch_225a555ede17e2326284: taken over from epoch 209
+1798276702.154918 w1 understudy[12577]: mch_d1ba7638c4d2657ed8bd: made in the place of mch_225a555ede17e2326284, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276702.713681 w1 understudy[12577]: mch_d1ba7638c4d2657ed8bd: its hold is closed after 658 ms and 0 packets
+1798276703.736848 w1 understudy[12577]: mch_225a555ede17e2326284: another machine has its place already
+1798276703.854314 w1 understudy[12577]: mch_e68f80030d05f440bf89: there is no safe point to go on from
+1798276704.872260 w1 understudy[12577]: mch_e68f80030d05f440bf89: taken over from epoch 209
+1798276704.984265 w1 understudy[12577]: mch_a09e9aa116a9e09e2bf4: made in the place of mch_e68f80030d05f440bf89, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276705.503386 w1 understudy[12577]: mch_a09e9aa116a9e09e2bf4: its hold is closed after 640 ms and 0 packets
+1798276706.275258 w1 understudy[12577]: mch_e68f80030d05f440bf89: another machine has its place already
+1798276706.352227 w1 understudy[12577]: mch_239ba3a74a900ad05cf8: there is no safe point to go on from
+1798276707.396532 w1 understudy[12577]: mch_239ba3a74a900ad05cf8: taken over from epoch 209
+1798276707.518361 w1 understudy[12577]: mch_bd1fefa8887892bc1b8d: made in the place of mch_239ba3a74a900ad05cf8, from epoch 209 of mch_d38aa4e3467921c905e0
+1798276708.058297 w1 understudy[12577]: mch_bd1fefa8887892bc1b8d: its hold is closed after 678 ms and 0 packets
+1798276709.244697 w1 understudy[12577]: mch_bd1fefa8887892bc1b8d: in the place of mch_239ba3a74a900ad05cf8 after 1864 ms; 1 callers
+1798276709.294462 w1 understudy[12577]: mch_bd1fefa8887892bc1b8d: guarded from epoch 210
+1798276709.611547 w1 understudy[12577]: mch_bd1fefa8887892bc1b8d: epoch 210 confirmed, let out in 1s
+1798276710.054018 w1 understudy[12577]: mch_fc833124ac2875d7d7c6: there is no safe point to go on from
+1798276710.401456 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 12577 (understudy) on client request.
+1798276711.934403 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 12577 (understudy) on client request.
+1798276711.966251 w1 understudy[12577]: mch_239ba3a74a900ad05cf8: /sys/class/net/virtax-x74c0062/statistics/rx_packets: No such file or directory (os error 2)
+1798276713.005885 w1 understudy[12577]: mch_fc833124ac2875d7d7c6: taken over from epoch 211
+1798276713.117701 w1 understudy[12577]: mch_625b0f60384f233c3b21: made in the place of mch_fc833124ac2875d7d7c6, from epoch 211 of mch_fc833124ac2875d7d7c6
+1798276713.766382 w1 understudy[12577]: mch_625b0f60384f233c3b21: its hold is closed after 768 ms and 0 packets
+1798276714.619029 w1 understudy[12577]: mch_c9a7433fd63fa96d9e81: there is no safe point to go on from
+1798276714.659564 w1 understudy[12577]: mch_fc833124ac2875d7d7c6: another machine has its place already
+1798276715.674647 w1 understudy[12577]: mch_c9a7433fd63fa96d9e81: taken over from epoch 212
+1798276715.766792 w1 understudy[12577]: mch_7dd911ae1fbd611c129f: made in the place of mch_c9a7433fd63fa96d9e81, from epoch 212 of mch_fc833124ac2875d7d7c6
+1798276716.317598 w1 understudy[12577]: mch_7dd911ae1fbd611c129f: its hold is closed after 651 ms and 0 packets
+1798276717.089982 w1 understudy[12577]: mch_c9a7433fd63fa96d9e81: another machine has its place already
+1798276717.155906 w1 understudy[12577]: mch_191f0c6bd34fef04ee77: there is no safe point to go on from
+1798276718.220929 w1 understudy[12577]: mch_191f0c6bd34fef04ee77: taken over from epoch 212
+1798276718.336996 w1 understudy[12577]: mch_154ab02ab5f3b3382ca3: made in the place of mch_191f0c6bd34fef04ee77, from epoch 212 of mch_fc833124ac2875d7d7c6
+1798276718.924128 w1 understudy[12577]: mch_154ab02ab5f3b3382ca3: its hold is closed after 713 ms and 0 packets
+1798276719.697798 w1 understudy[12577]: mch_191f0c6bd34fef04ee77: another machine has its place already
+1798276719.866592 w1 understudy[12577]: mch_df18a22d57397b554489: there is no safe point to go on from
+1798276729.562723 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 12577 (understudy) on client request.
+1798276733.041469 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 12577 (understudy) on client request.
+1798276733.041782 w1 understudy[12577]: the control node: no answer in time: deadline has elapsed
+1798276737.982527 w1 understudy[12577]: mch_df18a22d57397b554489: taken over from epoch 225
+1798276738.074052 w1 understudy[12577]: mch_8762fe1495593d4a2bee: made in the place of mch_df18a22d57397b554489, from epoch 225 of mch_df18a22d57397b554489
+1798276738.670562 w1 understudy[12577]: mch_8762fe1495593d4a2bee: its hold is closed after 695 ms and 0 packets
+1798276739.808953 w1 understudy[12577]: mch_8762fe1495593d4a2bee: in the place of mch_df18a22d57397b554489 after 1834 ms; 1 callers
+1798276739.849848 w1 understudy[12577]: mch_8762fe1495593d4a2bee: guarded from epoch 226
+1798276740.167034 w1 understudy[12577]: mch_8762fe1495593d4a2bee: epoch 226 confirmed, let out in 1s
+1798276740.988598 w1 systemd[1]: understudy.service: Sent signal SIGSTOP to main process 12577 (understudy) on client request.
+1798276742.489990 w1 systemd[1]: understudy.service: Sent signal SIGCONT to main process 12577 (understudy) on client request.
+1798276742.535324 w1 understudy[12577]: mch_8762fe1495593d4a2bee: epoch 226 safe in 3s, asked for in 10ms, ready after 243ms
+1798276742.593906 w1 understudy[12577]: mch_df18a22d57397b554489: another worker has not let the disk go yet (disk dsk_38d56ef66eb75a40877a, worker worker-1)
+1798276748.891829 w1 understudy[12577]: mch_21e7d342be8b8904cdf1: taken over from epoch 230
+1798276748.975150 w1 understudy[12577]: mch_ab4fae8e063a388118b0: made in the place of mch_21e7d342be8b8904cdf1, from epoch 230 of mch_21e7d342be8b8904cdf1
+1798276749.402484 w1 understudy[12577]: mch_ab4fae8e063a388118b0: its hold is closed after 520 ms and 0 packets
+1798276750.513611 w1 understudy[12577]: mch_21e7d342be8b8904cdf1: another machine has its place already
+1798276750.589375 w1 understudy[12577]: mch_7808b17df7491fb8399d: there is no safe point to go on from
+1798276751.677582 w1 understudy[12577]: mch_7808b17df7491fb8399d: taken over from epoch 230
+1798276751.780329 w1 understudy[12577]: mch_e4c861fff6be8d2d9606: made in the place of mch_7808b17df7491fb8399d, from epoch 230 of mch_21e7d342be8b8904cdf1
+1798276752.395518 w1 understudy[12577]: mch_e4c861fff6be8d2d9606: its hold is closed after 736 ms and 0 packets
+1798276753.159684 w1 understudy[12577]: mch_7808b17df7491fb8399d: another machine has its place already
+1798276753.330888 w1 understudy[12577]: mch_d408b02c7e24581a07bd: there is no safe point to go on from
+1798276759.098861 w1 understudy[12577]: the control node: no answer in time: deadline has elapsed
+1798276762.462481 w1 understudy[12577]: mch_d408b02c7e24581a07bd: taken over from epoch 237
+1798276762.519883 w1 understudy[12577]: mch_6e27288834ef68a4b512: made in the place of mch_d408b02c7e24581a07bd, from epoch 237 of mch_d408b02c7e24581a07bd
+1798276762.923473 w1 understudy[12577]: mch_6e27288834ef68a4b512: its hold is closed after 468 ms and 0 packets
+1798276763.910177 w1 understudy[12577]: mch_6e27288834ef68a4b512: in the place of mch_d408b02c7e24581a07bd after 1454 ms; 1 callers
+1798276763.952860 w1 understudy[12577]: mch_6e27288834ef68a4b512: guarded from epoch 238
+1798276764.408654 w1 understudy[12577]: mch_6e27288834ef68a4b512: epoch 238 confirmed, let out in 1s
+1798276765.417147 w1 understudy[12577]: mch_6e27288834ef68a4b512: epoch 238 safe in 1s, asked for in 14ms, ready after 356ms
+1798276765.625142 w1 understudy[12577]: mch_789406a2e685e5de019e: there is no safe point to go on from
+1798276766.506496 w1 understudy[12577]: mch_d408b02c7e24581a07bd: the point of epoch 239 is no good: Failed { why: "its machine stopped before the point's state was kept" } None
+1798276766.739649 w1 understudy[12577]: mch_789406a2e685e5de019e: taken over from epoch 238
+1798276766.855316 w1 understudy[12577]: mch_e8168224e9eb41459e04: made in the place of mch_789406a2e685e5de019e, from epoch 238 of mch_6e27288834ef68a4b512
+1798276767.387460 w1 understudy[12577]: mch_e8168224e9eb41459e04: its hold is closed after 657 ms and 0 packets
+1798276768.153157 w1 understudy[12577]: mch_789406a2e685e5de019e: another machine has its place already
+1798276768.407663 w1 understudy[12577]: mch_0c86a39a51f385026811: there is no safe point to go on from
+1798276769.420058 w1 understudy[12577]: mch_0c86a39a51f385026811: taken over from epoch 238
+1798276769.528545 w1 understudy[12577]: mch_90931d93b0bddc3853a6: made in the place of mch_0c86a39a51f385026811, from epoch 238 of mch_6e27288834ef68a4b512
+1798276770.054639 w1 understudy[12577]: mch_90931d93b0bddc3853a6: its hold is closed after 642 ms and 0 packets
+1798276770.831425 w1 understudy[12577]: mch_0c86a39a51f385026811: another machine has its place already
+1798276770.899626 w1 understudy[12577]: mch_28f8d0c9b3ef27b2a097: there is no safe point to go on from
+1798276771.955420 w1 understudy[12577]: mch_28f8d0c9b3ef27b2a097: taken over from epoch 238
+1798276772.066874 w1 understudy[12577]: mch_65b05df289a3c1efda36: made in the place of mch_28f8d0c9b3ef27b2a097, from epoch 238 of mch_6e27288834ef68a4b512
+1798276772.605910 w1 understudy[12577]: mch_65b05df289a3c1efda36: its hold is closed after 660 ms and 0 packets
+1798276773.635218 w1 understudy[12577]: mch_28f8d0c9b3ef27b2a097: another machine has its place already
+1798276773.669412 w1 understudy[12577]: mch_4a269e7401d8f88ba168: there is no safe point to go on from
+1798276774.738842 w1 understudy[12577]: mch_4a269e7401d8f88ba168: taken over from epoch 238
+1798276774.843491 w1 understudy[12577]: mch_0d7bc39e07bdd62696aa: made in the place of mch_4a269e7401d8f88ba168, from epoch 238 of mch_6e27288834ef68a4b512
+1798276775.418728 w1 understudy[12577]: mch_0d7bc39e07bdd62696aa: its hold is closed after 698 ms and 0 packets
+1798276776.753657 w1 understudy[12577]: mch_0d7bc39e07bdd62696aa: in the place of mch_4a269e7401d8f88ba168 after 2033 ms; 1 callers
+1798276776.814316 w1 understudy[12577]: mch_0d7bc39e07bdd62696aa: guarded from epoch 240
+1798276777.201521 w1 understudy[12577]: mch_0d7bc39e07bdd62696aa: epoch 240 confirmed, let out in 1s
+-- Boot ba7eba409c2446d2b6743d921caabe5c --
+1798276791.563286 w1 systemd[1]: Started understudy.service - Understudy: fault tolerance for virtax machines.

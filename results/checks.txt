@@ -1,29 +1,77 @@
+The cluster: {'build': '8c7846ee18fee6db', 'differing': [], 'rules': 10}
+
 1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.
-pass  the client goes on over its one connection: 18 confirmed
+pass  the client goes on over its one connection: 32 confirmed
 pass  nothing leaves a hold whose agent is dead: []
 pass  a file written before the last safe point is there
 pass  a file written and synced after it is not: the old machine had ['early', 'late']
 pass  its old server has ended the old machine
+-- disk:  84G free, 808M base.img 3.4G ctl.img 786M w0.img 774M w1.img 
+
 2. The server is cut off from the control node and the other agent, but it lives and still reaches its clients.
-pass  the machine is taken over: seen after 3.0 s
-pass  the client goes on over its one connection: 70 confirmed
+pass  the machine is taken over: seen after 1.9 s
+pass  the client goes on over its one connection: 136 confirmed
 pass  the old machine still runs beside the new one, unheard
 pass  no packet of it leaves its server
 pass  both write to a disk of their own
-pass  the new one's file has each number once, in order: 16 numbers
+pass  the new one's file has each number once, in order: 34 numbers
 pass  once the cut heals, its server ends it
-pass  the client noticed nothing: 7
+pass  the client noticed nothing: 11
+-- disk:  83G free, 808M base.img 4.1G ctl.img 805M w0.img 780M w1.img 
+-- disk:  83G free, 808M base.img 4.2G ctl.img 826M w0.img 780M w1.img 
+
 3. The cut comes after an epoch was confirmed and before it is let out, which is stretched to 8 s. It goes out beside the new machine.
-pass  the late epoch went out after the takeover: 5 packets
+pass  the late epoch went out after the takeover: 1 packets
 pass  nothing of it went out before it was let out: first after 8.01 s
-pass  the client goes on, every number in order: 115 confirmed
+pass  the client goes on, every number in order: 223 confirmed
+
 4. The server fails again before the new machine has a safe point of its own.
-pass  no confirmed write is lost: 119 confirmed, Redis has 121, the first successor had 0 safe points of its own
+pass  no confirmed write is lost: 230 confirmed, Redis has 231, the first successor had 0 safe points of its own
+-- disk:  82G free, 808M base.img 5.2G ctl.img 800M w0.img 790M w1.img 
       virtax-control had to be started again: False
+
 5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.
       virtax-control had to be started again: False
-pass  it is taken back to its last safe point: 156 confirmed, Redis has 159
+pass  it is taken back to its last safe point: 281 confirmed, Redis has 281
+
 6. The label is taken off.
-pass  its hold is opened: 4 writes in 3 s before, 1404 after
+pass  its hold is opened: 6 writes in 3 s before, 2347 after
 pass  no point is left: []
+-- disk:  81G free, 808M base.img 6.0G ctl.img 870M w0.img 800M w1.img 
+-- disk:  81G free, 808M base.img 6.2G ctl.img 1009M w0.img 830M w1.img 
+-- disk:  80G free, 808M base.img 6.4G ctl.img 1.1G w0.img 855M w1.img 
+-- disk:  80G free, 808M base.img 6.8G ctl.img 819M w0.img 874M w1.img 
+
+7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.
+      taken over from a point whose disk was frozen too early: False
+pass  every number it told is on its disk: 2682 told, 0 missing
+pass  no disk is frozen before its machine is held still: {'captures': 372, 'disks_not_written': 136, 'disks_frozen_early': 0}
+-- disk:  79G free, 808M base.img 7.2G ctl.img 1.5G w0.img 913M w1.img 
+
+8. The server loses its power, comes back, and later takes the machine again. It has the disk whole, not only what it had written out before the cut.
+      virtax-control had to be started again: False
+      memory of the disk dropped: yes
+pass  every number it told is on the disk that the returned server reads: 1212 told, 0 missing
+-- disk:  78G free, 808M base.img 8.1G ctl.img 1.4G w0.img 933M w1.img 
+-- disk:  77G free, 808M base.img 9.1G ctl.img 1.4G w0.img 894M w1.img 
+-- disk:  77G free, 808M base.img 9.5G ctl.img 1.5G w0.img 916M w1.img 
+
+9. A server is cut off from the control node and the other agent for a moment, ten times, for 1 to 5 s. Both agents may be wrong about each other then.
+pass  after each cut one machine is left, and the client goes on over its one connection: the machine was on the other server after 10 of 10, 266 confirmed
+-- disk:  76G free, 808M base.img 9.8G ctl.img 1.5G w0.img 936M w1.img 
+-- disk:  76G free, 808M base.img 11G ctl.img 858M w0.img 839M w1.img 
+
+10. Somebody makes two machines from points of one that was taken over once. Then the server of the original and of one of them loses its power.
+      virtax-control had to be started again: False
+pass  the original and both forks are there after 20 s, each with a safe point of its own: ['fork-1', 'fork-2', 'original']
+pass  after the next power cut all three are there on the other server, each with a safe point of its own: [('fork-1', 'worker-0'), ('fork-2', 'worker-0'), ('original', 'worker-0')]
+pass  the public port leads to the original, which has every confirmed write: 117 confirmed, Redis has 122
+pass  each fork has what it had: {'fork-1': 64, 'fork-2': 73}
+-- disk:  75G free, 808M base.img 12G ctl.img 892M w0.img 849M w1.img 
+pass  the client of the original goes on over its one connection: 169 confirmed
+pass  the points that somebody took are left alone: [True, True]
+
+11. The server loses its power, and somebody stops the new machine before its takeover is done. Later it is started again.
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point: it had let out 0 epochs before
+
 0 failed

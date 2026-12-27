@@ -1,0 +1,19 @@
+{"at": 1798389033.7, "what": "the lab", "cluster": {"build": "8c7846ee18fee6db", "differing": [], "rules": 10}, "processor": "INTEL(R) XEON(R) PLATINUM 8573C"}
+{"at": 1798389060.5, "what": "cut", "n": 1, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 3.94, "disk_free_gb": 92.1, "confirmed": 8, "wrong": null, "redis_has": 13}
+{"at": 1798389087.2, "what": "cut", "n": 2, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.76, "disk_free_gb": 91.7, "confirmed": 36, "wrong": null, "redis_has": 41}
+{"at": 1798389109.1, "what": "cut", "n": 3, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.72, "disk_free_gb": 91.4, "confirmed": 51, "wrong": null, "redis_has": 55}
+{"at": 1798389135.3, "what": "cut", "n": 4, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.84, "disk_free_gb": 91.1, "confirmed": 77, "wrong": null, "redis_has": 80}
+{"at": 1798389161.7, "what": "cut", "n": 5, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.66, "disk_free_gb": 90.8, "confirmed": 106, "wrong": null, "redis_has": 109}
+{"at": 1798389191.2, "what": "cut", "n": 6, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.96, "disk_free_gb": 90.6, "confirmed": 145, "wrong": null, "redis_has": 147}
+{"at": 1798389215.4, "what": "cut", "n": 7, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.92, "disk_free_gb": 90.5, "confirmed": 164, "wrong": null, "redis_has": 167}
+{"at": 1798389241.8, "what": "cut", "n": 8, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.95, "disk_free_gb": 90.3, "confirmed": 183, "wrong": null, "redis_has": 186}
+{"at": 1798389268.6, "what": "cut", "n": 9, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.86, "disk_free_gb": 90.0, "confirmed": 212, "wrong": null, "redis_has": 216}
+{"at": 1798389293.2, "what": "cut", "n": 10, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.73, "disk_free_gb": 89.8, "confirmed": 235, "wrong": null, "redis_has": 238}
+{"at": 1798389320.7, "what": "cut", "n": 11, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.75, "disk_free_gb": 89.6, "confirmed": 266, "wrong": null, "redis_has": 270}
+{"at": 1798389346.2, "what": "cut", "n": 12, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.79, "disk_free_gb": 89.6, "confirmed": 284, "wrong": null, "redis_has": 287}
+{"at": 1798389373.9, "what": "cut", "n": 13, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.7, "disk_free_gb": 89.4, "confirmed": 316, "wrong": null, "redis_has": 321}
+{"at": 1798389401.3, "what": "cut", "n": 14, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.83, "disk_free_gb": 89.2, "confirmed": 339, "wrong": null, "redis_has": 343}
+{"at": 1798389425.8, "what": "cut", "n": 15, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.88, "disk_free_gb": 89.1, "confirmed": 360, "wrong": null, "redis_has": 365}
+{"at": 1798389453.9, "what": "cut", "n": 16, "server": "worker-1", "lost": 0, "connection_kept": true, "pause_s": 2.68, "disk_free_gb": 88.8, "confirmed": 398, "wrong": null, "redis_has": 401}
+{"at": 1798389483.2, "what": "cut", "n": 17, "server": "worker-0", "lost": 0, "connection_kept": true, "pause_s": 2.82, "disk_free_gb": 88.6, "confirmed": 438, "wrong": null, "redis_has": 441}
+{"at": 1798389502.9, "what": "all", "cuts": 17, "lost_confirmed_writes": 0, "cuts_with_loss": 0, "connections_kept": 17, "failed": 0, "pause_s_median": 2.82, "pause_s_worst": 3.94, "control_restarts": 0, "their_pauses_s": [], "captures": 229, "disks_not_written": 180, "disks_frozen_early": 0}

@@ -1,0 +1,1024 @@
+{"scene": "verdict", "commit": "1331433f07f4773444e4c8d4a4f785589a8c50d4", "run": "51872322944", "processor": "INTEL(R) XEON(R) PLATINUM 8573C", "cluster": {"build": "8c7846ee18fee6db", "differing": [], "rules": 10}, "zero": 1798246298.15, "clocks_ahead_s": {"w0": 0.0025, "w1": 0.0014}, "public_port": 51030}
+{"t": -21.66, "server": "w1", "taps_took_in": [], "waiting_in_holds": 0}
+{"t": -21.197, "machines": [{"id": "mch_54031eac3b4220cb7b04", "on": "worker-0", "phase": "running", "has_its_net": true, "held": false}]}
+{"t": -20.975, "server": "w0", "taps_took_in": [13], "waiting_in_holds": 4}
+{"t": -20.791, "server": "w0", "taps_took_in": [13], "waiting_in_holds": 2}
+{"t": -20.785, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40812: Flags [R.], seq 0, ack 1, win 0, length 0"}
+{"t": -20.785, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -20.784, "heard": 1, "by": "172.30.0.220"}
+{"t": -20.782, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 8 safe in 631ms, asked for in 16ms, ready after 617ms"}
+{"t": -20.406, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40812: Flags [R.], seq 0, ack 1, win 0, length 0"}
+{"t": -20.406, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -20.405, "heard": 2, "by": "172.30.0.220"}
+{"t": -20.403, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 9 safe in 352ms, asked for in 8ms, ready after 343ms"}
+{"t": -20.39, "server": "w0", "taps_took_in": [13], "waiting_in_holds": 1}
+{"t": -20.217, "server": "w0", "taps_took_in": [15], "waiting_in_holds": 2}
+{"t": -20.001, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -20.0, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 10 safe in 332ms, asked for in 17ms, ready after 320ms"}
+{"t": -19.998, "heard": 3, "by": "172.30.0.220"}
+{"t": -19.884, "server": "w0", "taps_took_in": [15], "waiting_in_holds": 1}
+{"t": -19.535, "server": "w0", "taps_took_in": [16], "waiting_in_holds": 2}
+{"t": -19.534, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [S.], seq 1548201471, ack 3895226540, win 64308, "}
+{"t": -19.531, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 11 safe in 431ms, asked for in 8ms, ready after 422ms"}
+{"t": -19.351, "server": "w0", "taps_took_in": [17], "waiting_in_holds": 2}
+{"t": -19.22, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 12 safe in 284ms, asked for in 9ms, ready after 273ms"}
+{"t": -19.17, "server": "w0", "taps_took_in": [17], "waiting_in_holds": 1}
+{"t": -18.874, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 22, win 503, options [nop,nop,TS val 704"}
+{"t": -18.872, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 13 safe in 324ms, asked for in 7ms, ready after 313ms"}
+{"t": -18.803, "server": "w0", "taps_took_in": [17], "waiting_in_holds": 0}
+{"t": -18.62, "server": "w0", "taps_took_in": [18], "waiting_in_holds": 2}
+{"t": -18.435, "server": "w0", "taps_took_in": [19], "waiting_in_holds": 2}
+{"t": -18.333, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -18.332, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 14 safe in 283ms, asked for in 12ms, ready after 273ms"}
+{"t": -18.331, "heard": 4, "by": "172.30.0.220"}
+{"t": -18.232, "server": "w0", "taps_took_in": [19], "waiting_in_holds": 1}
+{"t": -18.07, "server": "w0", "taps_took_in": [19], "waiting_in_holds": 0}
+{"t": -18.03, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 1:5, ack 22, win 503, options [nop,nop,"}
+{"t": -18.027, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 15 safe in 279ms, asked for in 14ms, ready after 267ms"}
+{"t": -18.026, "answer": 1}
+{"t": -17.882, "server": "w0", "taps_took_in": [20], "waiting_in_holds": 1}
+{"t": -17.699, "server": "w0", "taps_took_in": [21], "waiting_in_holds": 2}
+{"t": -17.537, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 43, win 503, options [nop,nop,TS val 704"}
+{"t": -17.537, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 5:9, ack 43, win 503, options [nop,nop,"}
+{"t": -17.536, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 16 safe in 259ms, asked for in 7ms, ready after 246ms"}
+{"t": -17.535, "answer": 2}
+{"t": -17.51, "server": "w0", "taps_took_in": [22], "waiting_in_holds": 1}
+{"t": -17.354, "server": "w0", "taps_took_in": [22], "waiting_in_holds": 2}
+{"t": -17.195, "server": "w0", "taps_took_in": [24], "waiting_in_holds": 3}
+{"t": -17.028, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 64, win 503, options [nop,nop,TS val 704"}
+{"t": -17.028, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 9:13, ack 64, win 503, options [nop,nop"}
+{"t": -17.028, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -17.027, "heard": 5, "by": "172.30.0.220"}
+{"t": -17.027, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 17 safe in 217ms, asked for in 7ms, ready after 208ms"}
+{"t": -17.024, "answer": 3}
+{"t": -17.018, "server": "w0", "taps_took_in": [24], "waiting_in_holds": 1}
+{"t": -16.853, "server": "w0", "taps_took_in": [25], "waiting_in_holds": 2}
+{"t": -16.694, "server": "w0", "taps_took_in": [27], "waiting_in_holds": 3}
+{"t": -16.489, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 85, win 503, options [nop,nop,TS val 704"}
+{"t": -16.489, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 13:17, ack 85, win 503, options [nop,no"}
+{"t": -16.489, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 18 safe in 311ms, asked for in 12ms, ready after 306ms"}
+{"t": -16.488, "answer": 4}
+{"t": -16.46, "server": "w0", "taps_took_in": [29], "waiting_in_holds": 3}
+{"t": -16.307, "server": "w0", "taps_took_in": [29], "waiting_in_holds": 4}
+{"t": -16.135, "server": "w0", "taps_took_in": [31], "waiting_in_holds": 5}
+{"t": -15.973, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.41414: Flags [S.], seq 1430182380, ack 2285464938, win 64308, "}
+{"t": -15.973, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 106, win 503, options [nop,nop,TS val 70"}
+{"t": -15.973, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 17:21, ack 106, win 503, options [nop,n"}
+{"t": -15.973, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -15.973, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -15.972, "heard": 6, "by": "172.30.0.220"}
+{"t": -15.972, "heard": 7, "by": "172.30.0.220"}
+{"t": -15.971, "answer": 5}
+{"t": -15.971, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 19 safe in 236ms, asked for in 5ms, ready after 220ms"}
+{"t": -15.915, "server": "w0", "taps_took_in": [33], "waiting_in_holds": 2}
+{"t": -15.743, "server": "w0", "taps_took_in": [35], "waiting_in_holds": 5}
+{"t": -15.596, "server": "w0", "taps_took_in": [36], "waiting_in_holds": 5}
+{"t": -15.425, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.41414: Flags [.], ack 14, win 503, options [nop,nop,TS val 175"}
+{"t": -15.425, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 127, win 503, options [nop,nop,TS val 70"}
+{"t": -15.424, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 21:25, ack 127, win 503, options [nop,n"}
+{"t": -15.424, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.41414: Flags [P.], seq 1:620, ack 14, win 503, options [nop,no"}
+{"t": -15.424, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -15.423, "heard": 8, "by": "172.30.0.220"}
+{"t": -15.423, "answer": 6}
+{"t": -15.423, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 20 safe in 290ms, asked for in 6ms, ready after 271ms"}
+{"t": -15.405, "server": "w0", "taps_took_in": [36], "waiting_in_holds": 1}
+{"t": -15.23, "server": "w0", "taps_took_in": [39], "waiting_in_holds": 3}
+{"t": -14.95, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 148, win 503, options [nop,nop,TS val 70"}
+{"t": -14.95, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 25:29, ack 148, win 503, options [nop,n"}
+{"t": -14.949, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 21 safe in 326ms, asked for in 9ms, ready after 315ms"}
+{"t": -14.947, "answer": 7}
+{"t": -14.835, "server": "w0", "taps_took_in": [40], "waiting_in_holds": 2}
+{"t": -14.672, "server": "w0", "taps_took_in": [41], "waiting_in_holds": 3}
+{"t": -14.495, "server": "w0", "taps_took_in": [42], "waiting_in_holds": 4}
+{"t": -14.326, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 169, win 503, options [nop,nop,TS val 70"}
+{"t": -14.326, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 29:33, ack 169, win 503, options [nop,n"}
+{"t": -14.326, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 2"}
+{"t": -14.325, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 22 safe in 333ms, asked for in 7ms, ready after 324ms"}
+{"t": -14.324, "heard": 9, "by": "172.30.0.220"}
+{"t": -14.324, "server": "w0", "taps_took_in": [42], "waiting_in_holds": 2}
+{"t": -14.323, "answer": 8}
+{"t": -14.152, "server": "w0", "taps_took_in": [43], "waiting_in_holds": 2}
+{"t": -13.986, "server": "w0", "taps_took_in": [45], "waiting_in_holds": 4}
+{"t": -13.795, "server": "w0", "taps_took_in": [45], "waiting_in_holds": 2}
+{"t": -13.773, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 190, win 503, options [nop,nop,TS val 70"}
+{"t": -13.773, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 33:37, ack 190, win 503, options [nop,n"}
+{"t": -13.773, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -13.77, "answer": 9}
+{"t": -13.77, "heard": 10, "by": "172.30.0.220"}
+{"t": -13.769, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 23 safe in 300ms, asked for in 11ms, ready after 285ms"}
+{"t": -13.614, "server": "w0", "taps_took_in": [46], "waiting_in_holds": 2}
+{"t": -13.448, "server": "w0", "taps_took_in": [47], "waiting_in_holds": 3}
+{"t": -13.293, "server": "w0", "taps_took_in": [48], "waiting_in_holds": 4}
+{"t": -13.117, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 211, win 503, options [nop,nop,TS val 70"}
+{"t": -13.117, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -13.117, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -13.116, "heard": 11, "by": "172.30.0.220"}
+{"t": -13.116, "heard": 12, "by": "172.30.0.220"}
+{"t": -13.113, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 24 safe in 378ms, asked for in 7ms, ready after 362ms"}
+{"t": -13.089, "server": "w0", "taps_took_in": [48], "waiting_in_holds": 1}
+{"t": -12.775, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 37:42, ack 211, win 503, options [nop,n"}
+{"t": -12.773, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 25 safe in 316ms, asked for in 5ms, ready after 308ms"}
+{"t": -12.772, "answer": 10}
+{"t": -12.745, "server": "w0", "taps_took_in": [49], "waiting_in_holds": 1}
+{"t": -12.595, "server": "w0", "taps_took_in": [49], "waiting_in_holds": 2}
+{"t": -12.429, "server": "w0", "taps_took_in": [50], "waiting_in_holds": 2}
+{"t": -12.247, "server": "w0", "taps_took_in": [50], "waiting_in_holds": 0}
+{"t": -12.217, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 232, win 503, options [nop,nop,TS val 70"}
+{"t": -12.216, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -12.215, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 26 safe in 266ms, asked for in 11ms, ready after 258ms"}
+{"t": -12.208, "heard": 13, "by": "172.30.0.220"}
+{"t": -12.058, "server": "w0", "taps_took_in": [51], "waiting_in_holds": 1}
+{"t": -11.889, "server": "w0", "taps_took_in": [52], "waiting_in_holds": 2}
+{"t": -11.774, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 42:47, ack 232, win 503, options [nop,n"}
+{"t": -11.773, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 27 safe in 263ms, asked for in 6ms, ready after 246ms"}
+{"t": -11.771, "answer": 11}
+{"t": -11.683, "server": "w0", "taps_took_in": [54], "waiting_in_holds": 3}
+{"t": -11.526, "server": "w0", "taps_took_in": [56], "waiting_in_holds": 6}
+{"t": -11.352, "server": "w0", "taps_took_in": [57], "waiting_in_holds": 6}
+{"t": -11.199, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.41414: Flags [.], ack 15, win 503, options [nop,nop,TS val 175"}
+{"t": -11.199, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 253, win 503, options [nop,nop,TS val 70"}
+{"t": -11.199, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.41414: Flags [F.], seq 620, ack 15, win 503, options [nop,nop,"}
+{"t": -11.199, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 47:52, ack 253, win 503, options [nop,n"}
+{"t": -11.199, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -11.198, "heard": 14, "by": "172.30.0.220"}
+{"t": -11.198, "answer": 12}
+{"t": -11.197, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 28 safe in 286ms, asked for in 12ms, ready after 277ms"}
+{"t": -11.145, "server": "w0", "taps_took_in": [58], "waiting_in_holds": 1}
+{"t": -10.965, "server": "w0", "taps_took_in": [59], "waiting_in_holds": 2}
+{"t": -10.803, "server": "w0", "taps_took_in": [60], "waiting_in_holds": 3}
+{"t": -10.646, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 274, win 503, options [nop,nop,TS val 70"}
+{"t": -10.646, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -10.645, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 29 safe in 257ms, asked for in 6ms, ready after 241ms"}
+{"t": -10.644, "heard": 15, "by": "172.30.0.220"}
+{"t": -10.629, "server": "w0", "taps_took_in": [60], "waiting_in_holds": 1}
+{"t": -10.208, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 52:57, ack 274, win 503, options [nop,n"}
+{"t": -10.204, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 30 safe in 412ms, asked for in 13ms, ready after 393ms"}
+{"t": -10.204, "answer": 13}
+{"t": -10.061, "server": "w0", "taps_took_in": [62], "waiting_in_holds": 2}
+{"t": -9.9, "server": "w0", "taps_took_in": [63], "waiting_in_holds": 3}
+{"t": -9.716, "server": "w0", "taps_took_in": [63], "waiting_in_holds": 0}
+{"t": -9.686, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 295, win 503, options [nop,nop,TS val 70"}
+{"t": -9.686, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 57:62, ack 295, win 503, options [nop,n"}
+{"t": -9.686, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -9.685, "heard": 16, "by": "172.30.0.220"}
+{"t": -9.685, "answer": 14}
+{"t": -9.683, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 31 safe in 236ms, asked for in 10ms, ready after 224ms"}
+{"t": -9.532, "server": "w0", "taps_took_in": [64], "waiting_in_holds": 1}
+{"t": -9.36, "server": "w0", "taps_took_in": [66], "waiting_in_holds": 3}
+{"t": -9.084, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 316, win 503, options [nop,nop,TS val 70"}
+{"t": -9.084, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 62:67, ack 316, win 503, options [nop,n"}
+{"t": -9.084, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -9.083, "heard": 17, "by": "172.30.0.220"}
+{"t": -9.082, "answer": 15}
+{"t": -9.077, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 32 safe in 298ms, asked for in 5ms, ready after 282ms"}
+{"t": -9.022, "server": "w0", "taps_took_in": [67], "waiting_in_holds": 1}
+{"t": -8.415, "server": "w0", "taps_took_in": [69], "waiting_in_holds": 3}
+{"t": -8.257, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 337, win 503, options [nop,nop,TS val 70"}
+{"t": -8.254, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 33 safe in 518ms, asked for in 33ms, ready after 506ms"}
+{"t": -8.245, "server": "w0", "taps_took_in": [69], "waiting_in_holds": 2}
+{"t": -7.811, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 67:72, ack 337, win 503, options [nop,n"}
+{"t": -7.811, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -7.81, "heard": 18, "by": "172.30.0.220"}
+{"t": -7.809, "answer": 16}
+{"t": -7.809, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 34 safe in 400ms, asked for in 18ms, ready after 391ms"}
+{"t": -7.697, "server": "w0", "taps_took_in": [70], "waiting_in_holds": 2}
+{"t": -7.551, "server": "w0", "taps_took_in": [71], "waiting_in_holds": 2}
+{"t": -7.402, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 358, win 503, options [nop,nop,TS val 70"}
+{"t": -7.402, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 72:77, ack 358, win 503, options [nop,n"}
+{"t": -7.4, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 35 safe in 254ms, asked for in 6ms, ready after 245ms"}
+{"t": -7.399, "answer": 17}
+{"t": -7.35, "server": "w0", "taps_took_in": [72], "waiting_in_holds": 1}
+{"t": -7.189, "server": "w0", "taps_took_in": [73], "waiting_in_holds": 3}
+{"t": -7.049, "server": "w0", "taps_took_in": [74], "waiting_in_holds": 3}
+{"t": -6.874, "server": "w0", "taps_took_in": [74], "waiting_in_holds": 0}
+{"t": -6.845, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 379, win 503, options [nop,nop,TS val 70"}
+{"t": -6.845, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 77:82, ack 379, win 503, options [nop,n"}
+{"t": -6.845, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -6.844, "heard": 19, "by": "172.30.0.220"}
+{"t": -6.844, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 36 safe in 249ms, asked for in 17ms, ready after 240ms"}
+{"t": -6.844, "answer": 18}
+{"t": -6.706, "server": "w0", "taps_took_in": [75], "waiting_in_holds": 1}
+{"t": -6.547, "server": "w0", "taps_took_in": [77], "waiting_in_holds": 3}
+{"t": -6.279, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 400, win 503, options [nop,nop,TS val 70"}
+{"t": -6.279, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 82:87, ack 400, win 503, options [nop,n"}
+{"t": -6.279, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -6.278, "heard": 20, "by": "172.30.0.220"}
+{"t": -6.277, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 37 safe in 262ms, asked for in 7ms, ready after 253ms"}
+{"t": -6.276, "answer": 19}
+{"t": -6.22, "server": "w0", "taps_took_in": [78], "waiting_in_holds": 1}
+{"t": -6.074, "server": "w0", "taps_took_in": [79], "waiting_in_holds": 2}
+{"t": -5.922, "server": "w0", "taps_took_in": [80], "waiting_in_holds": 3}
+{"t": -5.731, "server": "w0", "taps_took_in": [80], "waiting_in_holds": 1}
+{"t": -5.721, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 421, win 503, options [nop,nop,TS val 70"}
+{"t": -5.721, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 87:92, ack 421, win 503, options [nop,n"}
+{"t": -5.721, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -5.72, "heard": 21, "by": "172.30.0.220"}
+{"t": -5.718, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 38 safe in 260ms, asked for in 5ms, ready after 248ms"}
+{"t": -5.717, "answer": 20}
+{"t": -5.542, "server": "w0", "taps_took_in": [81], "waiting_in_holds": 1}
+{"t": -5.347, "server": "w0", "taps_took_in": [83], "waiting_in_holds": 3}
+{"t": -5.153, "server": "w0", "taps_took_in": [83], "waiting_in_holds": 0}
+{"t": -5.119, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 442, win 503, options [nop,nop,TS val 70"}
+{"t": -5.119, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 92:97, ack 442, win 503, options [nop,n"}
+{"t": -5.119, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -5.118, "heard": 22, "by": "172.30.0.220"}
+{"t": -5.117, "answer": 21}
+{"t": -5.117, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 39 safe in 290ms, asked for in 10ms, ready after 280ms"}
+{"t": -4.986, "server": "w0", "taps_took_in": [84], "waiting_in_holds": 1}
+{"t": -4.789, "server": "w0", "taps_took_in": [86], "waiting_in_holds": 3}
+{"t": -4.626, "server": "w0", "taps_took_in": [86], "waiting_in_holds": 0}
+{"t": -4.584, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 463, win 503, options [nop,nop,TS val 70"}
+{"t": -4.584, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 97:102, ack 463, win 503, options [nop,"}
+{"t": -4.584, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -4.583, "heard": 23, "by": "172.30.0.220"}
+{"t": -4.582, "answer": 22}
+{"t": -4.582, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 40 safe in 253ms, asked for in 7ms, ready after 245ms"}
+{"t": -4.428, "server": "w0", "taps_took_in": [87], "waiting_in_holds": 2}
+{"t": -4.244, "server": "w0", "taps_took_in": [89], "waiting_in_holds": 3}
+{"t": -4.008, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 484, win 503, options [nop,nop,TS val 70"}
+{"t": -4.008, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 102:107, ack 484, win 503, options [nop"}
+{"t": -4.008, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -4.007, "heard": 24, "by": "172.30.0.220"}
+{"t": -4.007, "answer": 23}
+{"t": -4.007, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 41 safe in 263ms, asked for in 5ms, ready after 244ms"}
+{"t": -3.897, "server": "w0", "taps_took_in": [90], "waiting_in_holds": 1}
+{"t": -3.73, "server": "w0", "taps_took_in": [92], "waiting_in_holds": 3}
+{"t": -3.44, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 505, win 503, options [nop,nop,TS val 70"}
+{"t": -3.44, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 107:112, ack 505, win 503, options [nop"}
+{"t": -3.44, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -3.439, "heard": 25, "by": "172.30.0.220"}
+{"t": -3.439, "answer": 24}
+{"t": -3.439, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 42 safe in 262ms, asked for in 6ms, ready after 246ms"}
+{"t": -3.403, "server": "w0", "taps_took_in": [93], "waiting_in_holds": 1}
+{"t": -3.074, "server": "w0", "taps_took_in": [95], "waiting_in_holds": 3}
+{"t": -2.929, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 526, win 503, options [nop,nop,TS val 70"}
+{"t": -2.929, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 112:117, ack 526, win 503, options [nop"}
+{"t": -2.929, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -2.929, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 43 safe in 231ms, asked for in 9ms, ready after 221ms"}
+{"t": -2.928, "answer": 25}
+{"t": -2.928, "heard": 26, "by": "172.30.0.220"}
+{"t": -2.891, "server": "w0", "taps_took_in": [96], "waiting_in_holds": 1}
+{"t": -2.739, "server": "w0", "taps_took_in": [97], "waiting_in_holds": 3}
+{"t": -2.578, "server": "w0", "taps_took_in": [98], "waiting_in_holds": 3}
+{"t": -2.392, "server": "w0", "taps_took_in": [98], "waiting_in_holds": 0}
+{"t": -2.366, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 547, win 503, options [nop,nop,TS val 70"}
+{"t": -2.366, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 117:122, ack 547, win 503, options [nop"}
+{"t": -2.366, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -2.365, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 44 safe in 271ms, asked for in 7ms, ready after 260ms"}
+{"t": -2.364, "heard": 27, "by": "172.30.0.220"}
+{"t": -2.363, "answer": 26}
+{"t": -2.218, "server": "w0", "taps_took_in": [100], "waiting_in_holds": 2}
+{"t": -2.024, "server": "w0", "taps_took_in": [101], "waiting_in_holds": 3}
+{"t": -1.917, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 568, win 503, options [nop,nop,TS val 70"}
+{"t": -1.917, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 122:127, ack 568, win 503, options [nop"}
+{"t": -1.916, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 45 safe in 309ms, asked for in 9ms, ready after 297ms"}
+{"t": -1.916, "answer": 27}
+{"t": -1.834, "server": "w0", "taps_took_in": [102], "waiting_in_holds": 2}
+{"t": -1.652, "server": "w0", "taps_took_in": [103], "waiting_in_holds": 3}
+{"t": -1.424, "server": "w0", "taps_took_in": [103], "waiting_in_holds": 1}
+{"t": -1.423, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 589, win 503, options [nop,nop,TS val 70"}
+{"t": -1.423, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 127:132, ack 589, win 503, options [nop"}
+{"t": -1.423, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -1.421, "heard": 28, "by": "172.30.0.220"}
+{"t": -1.421, "answer": 28}
+{"t": -1.42, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 46 safe in 295ms, asked for in 8ms, ready after 276ms"}
+{"t": -1.245, "server": "w0", "taps_took_in": [105], "waiting_in_holds": 3}
+{"t": -1.094, "server": "w0", "taps_took_in": [106], "waiting_in_holds": 3}
+{"t": -1.013, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 610, win 503, options [nop,nop,TS val 70"}
+{"t": -1.013, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 132:137, ack 610, win 503, options [nop"}
+{"t": -1.012, "answer": 29}
+{"t": -1.012, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 47 safe in 270ms, asked for in 8ms, ready after 260ms"}
+{"t": -0.904, "server": "w0", "taps_took_in": [107], "waiting_in_holds": 2}
+{"t": -0.738, "server": "w0", "taps_took_in": [108], "waiting_in_holds": 3}
+{"t": -0.475, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 631, win 503, options [nop,nop,TS val 70"}
+{"t": -0.475, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 137:142, ack 631, win 503, options [nop"}
+{"t": -0.474, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": -0.474, "heard": 29, "by": "172.30.0.220"}
+{"t": -0.473, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 48 safe in 292ms, asked for in 6ms, ready after 282ms"}
+{"t": -0.47, "answer": 30}
+{"t": -0.406, "server": "w0", "taps_took_in": [109], "waiting_in_holds": 1}
+{"t": -0.259, "server": "w0", "taps_took_in": [111], "waiting_in_holds": 3}
+{"t": 0.0, "event": "cut off from the control node and the other agent", "server": "w0"}
+{"t": 0.04, "server": "w0", "taps_took_in": [111], "waiting_in_holds": 0}
+{"t": 0.09, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 652, win 503, options [nop,nop,TS val 70"}
+{"t": 0.09, "left": "w0", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 142:147, ack 652, win 503, options [nop"}
+{"t": 0.09, "left": "w0", "by": "net0", "packet": "172.30.0.220.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 0.092, "heard": 30, "by": "172.30.0.220"}
+{"t": 0.093, "answer": 31}
+{"t": 0.094, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: epoch 49 safe in 272ms, asked for in 7ms, ready after 248ms"}
+{"t": 0.218, "server": "w0", "taps_took_in": [112], "waiting_in_holds": 1}
+{"t": 0.379, "server": "w0", "taps_took_in": [114], "waiting_in_holds": 3}
+{"t": 0.703, "server": "w0", "taps_took_in": [114], "waiting_in_holds": 4}
+{"t": 0.899, "server": "w0", "taps_took_in": [116], "waiting_in_holds": 5}
+{"t": 1.058, "server": "w0", "taps_took_in": [118], "waiting_in_holds": 7}
+{"t": 1.211, "server": "w0", "taps_took_in": [119], "waiting_in_holds": 8}
+{"t": 1.487, "server": "w0", "taps_took_in": [120], "waiting_in_holds": 9}
+{"t": 1.638, "server": "w0", "taps_took_in": [122], "waiting_in_holds": 11}
+{"t": 1.784, "server": "w0", "taps_took_in": [123], "waiting_in_holds": 13}
+{"t": 1.927, "server": "w0", "taps_took_in": [124], "waiting_in_holds": 13}
+{"t": 2.036, "agent": "w1", "says": "mch_54031eac3b4220cb7b04: taken over from epoch 49"}
+{"t": 2.067, "server": "w0", "taps_took_in": [125], "waiting_in_holds": 14}
+{"t": 2.092, "agent": "w1", "says": "mch_318181def3e0f56aeed8: made in the place of mch_54031eac3b4220cb7b04, from epoch 49 of mch_54031eac3b4220cb7b04"}
+{"t": 2.248, "server": "w0", "taps_took_in": [126], "waiting_in_holds": 15}
+{"t": 2.447, "server": "w0", "taps_took_in": [127], "waiting_in_holds": 16}
+{"t": 2.66, "server": "w0", "taps_took_in": [128], "waiting_in_holds": 17}
+{"t": 2.838, "server": "w0", "taps_took_in": [129], "waiting_in_holds": 18}
+{"t": 2.926, "server": "w1", "taps_took_in": [0], "waiting_in_holds": 0}
+{"t": 2.973, "agent": "w1", "says": "mch_318181def3e0f56aeed8: its hold is closed after 952 ms and 0 packets"}
+{"t": 3.025, "server": "w0", "taps_took_in": [131], "waiting_in_holds": 20}
+{"t": 3.185, "server": "w0", "taps_took_in": [131], "waiting_in_holds": 21}
+{"t": 3.35, "machines": [{"id": "mch_54031eac3b4220cb7b04", "on": "worker-0", "phase": "running", "has_its_net": false, "held": false}, {"id": "mch_318181def3e0f56aeed8", "on": "worker-1", "phase": "running", "has_its_net": true, "held": true}]}
+{"t": 3.363, "server": "w0", "taps_took_in": [132], "waiting_in_holds": 21}
+{"t": 3.403, "server": "w1", "taps_took_in": [1], "waiting_in_holds": 1}
+{"t": 3.496, "server": "w0", "taps_took_in": [133], "waiting_in_holds": 22}
+{"t": 3.627, "server": "w0", "taps_took_in": [133], "waiting_in_holds": 23}
+{"t": 3.795, "server": "w0", "taps_took_in": [134], "waiting_in_holds": 23}
+{"t": 3.864, "server": "w1", "taps_took_in": [3], "waiting_in_holds": 3}
+{"t": 3.928, "server": "w0", "taps_took_in": [135], "waiting_in_holds": 24}
+{"t": 4.015, "machines": [{"id": "mch_318181def3e0f56aeed8", "on": "worker-1", "phase": "running", "has_its_net": true, "held": true}]}
+{"t": 4.073, "server": "w0", "taps_took_in": [136], "waiting_in_holds": 25}
+{"t": 4.13, "agent": "w1", "says": "mch_318181def3e0f56aeed8: in the place of mch_54031eac3b4220cb7b04 after 2109 ms; 1 callers"}
+{"t": 4.154, "agent": "w1", "says": "mch_318181def3e0f56aeed8: guarded from epoch 51"}
+{"t": 4.169, "server": "w1", "taps_took_in": [4], "waiting_in_holds": 4}
+{"t": 4.37, "server": "w0", "taps_took_in": [137], "waiting_in_holds": 26}
+{"t": 4.472, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1, win 503, options [nop,nop,TS val 7050"}
+{"t": 4.472, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 0:5, ack 1, win 503, options [nop,nop,T"}
+{"t": 4.472, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 4.472, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 4.473, "heard": 31, "by": "172.30.0.221"}
+{"t": 4.473, "heard": 32, "by": "172.30.0.221"}
+{"t": 4.473, "answer": 32}
+{"t": 4.473, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 51 safe in 303ms, asked for in 5ms, ready after 270ms"}
+{"t": 4.519, "server": "w1", "taps_took_in": [5], "waiting_in_holds": 1}
+{"t": 4.542, "server": "w0", "taps_took_in": [138], "waiting_in_holds": 28}
+{"t": 4.678, "server": "w1", "taps_took_in": [5], "waiting_in_holds": 2}
+{"t": 4.699, "server": "w0", "taps_took_in": [140], "waiting_in_holds": 29}
+{"t": 4.859, "server": "w1", "taps_took_in": [7], "waiting_in_holds": 3}
+{"t": 4.903, "server": "w0", "taps_took_in": [141], "waiting_in_holds": 30}
+{"t": 5.048, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 22, win 503, options [nop,nop,TS val 705"}
+{"t": 5.048, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 5.048, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 52 safe in 279ms, asked for in 4ms, ready after 273ms"}
+{"t": 5.049, "heard": 33, "by": "172.30.0.221"}
+{"t": 5.067, "server": "w0", "taps_took_in": [141], "waiting_in_holds": 31}
+{"t": 5.083, "server": "w1", "taps_took_in": [7], "waiting_in_holds": 1}
+{"t": 5.245, "server": "w0", "taps_took_in": [142], "waiting_in_holds": 32}
+{"t": 5.373, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 5:10, ack 22, win 503, options [nop,nop"}
+{"t": 5.374, "answer": 33}
+{"t": 5.375, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 53 safe in 307ms, asked for in 6ms, ready after 298ms"}
+{"t": 5.425, "server": "w0", "taps_took_in": [143], "waiting_in_holds": 32}
+{"t": 5.425, "server": "w1", "taps_took_in": [8], "waiting_in_holds": 1}
+{"t": 5.595, "server": "w0", "taps_took_in": [145], "waiting_in_holds": 34}
+{"t": 5.625, "server": "w1", "taps_took_in": [10], "waiting_in_holds": 3}
+{"t": 5.699, "agent": "w0", "says": "the control node: no answer in time: deadline has elapsed"}
+{"t": 5.78, "server": "w0", "taps_took_in": [146], "waiting_in_holds": 35}
+{"t": 5.911, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 43, win 503, options [nop,nop,TS val 705"}
+{"t": 5.911, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 10:15, ack 43, win 503, options [nop,no"}
+{"t": 5.911, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 5.912, "heard": 34, "by": "172.30.0.221"}
+{"t": 5.913, "answer": 34}
+{"t": 5.914, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 54 safe in 247ms, asked for in 6ms, ready after 228ms"}
+{"t": 5.947, "server": "w0", "taps_took_in": [147], "waiting_in_holds": 36}
+{"t": 5.974, "server": "w1", "taps_took_in": [11], "waiting_in_holds": 1}
+{"t": 6.12, "server": "w0", "taps_took_in": [148], "waiting_in_holds": 37}
+{"t": 6.149, "server": "w1", "taps_took_in": [13], "waiting_in_holds": 3}
+{"t": 6.27, "server": "w0", "taps_took_in": [148], "waiting_in_holds": 38}
+{"t": 6.42, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 64, win 503, options [nop,nop,TS val 705"}
+{"t": 6.42, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 15:20, ack 64, win 503, options [nop,no"}
+{"t": 6.42, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 6.421, "heard": 35, "by": "172.30.0.221"}
+{"t": 6.421, "answer": 35}
+{"t": 6.422, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 55 safe in 219ms, asked for in 8ms, ready after 206ms"}
+{"t": 6.449, "server": "w0", "taps_took_in": [149], "waiting_in_holds": 38}
+{"t": 6.5, "server": "w1", "taps_took_in": [14], "waiting_in_holds": 1}
+{"t": 6.582, "server": "w0", "taps_took_in": [150], "waiting_in_holds": 39}
+{"t": 6.671, "server": "w1", "taps_took_in": [16], "waiting_in_holds": 3}
+{"t": 6.736, "server": "w0", "taps_took_in": [151], "waiting_in_holds": 40}
+{"t": 6.857, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 85, win 503, options [nop,nop,TS val 705"}
+{"t": 6.857, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 20:25, ack 85, win 503, options [nop,no"}
+{"t": 6.858, "answer": 36}
+{"t": 6.858, "server": "w1", "taps_took_in": [16], "waiting_in_holds": 2}
+{"t": 6.86, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 56 safe in 256ms, asked for in 10ms, ready after 244ms"}
+{"t": 6.934, "server": "w0", "taps_took_in": [152], "waiting_in_holds": 41}
+{"t": 7.023, "server": "w1", "taps_took_in": [18], "waiting_in_holds": 3}
+{"t": 7.2, "server": "w1", "taps_took_in": [19], "waiting_in_holds": 4}
+{"t": 7.234, "server": "w0", "taps_took_in": [153], "waiting_in_holds": 42}
+{"t": 7.373, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 106, win 503, options [nop,nop,TS val 70"}
+{"t": 7.373, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 25:30, ack 106, win 503, options [nop,n"}
+{"t": 7.373, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 7.374, "heard": 36, "by": "172.30.0.221"}
+{"t": 7.374, "answer": 37}
+{"t": 7.377, "server": "w1", "taps_took_in": [19], "waiting_in_holds": 2}
+{"t": 7.38, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 57 safe in 335ms, asked for in 11ms, ready after 319ms"}
+{"t": 7.382, "server": "w0", "taps_took_in": [154], "waiting_in_holds": 43}
+{"t": 7.557, "server": "w0", "taps_took_in": [155], "waiting_in_holds": 44}
+{"t": 7.557, "server": "w1", "taps_took_in": [21], "waiting_in_holds": 4}
+{"t": 7.747, "server": "w0", "taps_took_in": [156], "waiting_in_holds": 45}
+{"t": 7.748, "server": "w1", "taps_took_in": [22], "waiting_in_holds": 4}
+{"t": 7.86, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 127, win 503, options [nop,nop,TS val 70"}
+{"t": 7.86, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 30:35, ack 127, win 503, options [nop,n"}
+{"t": 7.861, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 7.861, "heard": 37, "by": "172.30.0.221"}
+{"t": 7.861, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 58 safe in 277ms, asked for in 38ms, ready after 271ms"}
+{"t": 7.861, "answer": 38}
+{"t": 7.926, "server": "w1", "taps_took_in": [24], "waiting_in_holds": 3}
+{"t": 7.941, "server": "w0", "taps_took_in": [156], "waiting_in_holds": 46}
+{"t": 8.102, "server": "w0", "taps_took_in": [157], "waiting_in_holds": 46}
+{"t": 8.218, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 148, win 503, options [nop,nop,TS val 70"}
+{"t": 8.218, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 8.219, "heard": 38, "by": "172.30.0.221"}
+{"t": 8.221, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 59 safe in 317ms, asked for in 9ms, ready after 309ms"}
+{"t": 8.282, "server": "w1", "taps_took_in": [24], "waiting_in_holds": 0}
+{"t": 8.294, "server": "w0", "taps_took_in": [158], "waiting_in_holds": 47}
+{"t": 8.441, "server": "w1", "taps_took_in": [25], "waiting_in_holds": 1}
+{"t": 8.462, "server": "w0", "taps_took_in": [159], "waiting_in_holds": 48}
+{"t": 8.624, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 60 safe in 386ms, asked for in 5ms, ready after 378ms"}
+{"t": 8.662, "server": "w0", "taps_took_in": [160], "waiting_in_holds": 49}
+{"t": 8.819, "server": "w0", "taps_took_in": [161], "waiting_in_holds": 50}
+{"t": 8.961, "server": "w1", "taps_took_in": [26], "waiting_in_holds": 1}
+{"t": 8.972, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 8.973, "heard": 39, "by": "172.30.0.221"}
+{"t": 8.974, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 61 safe in 319ms, asked for in 5ms, ready after 311ms"}
+{"t": 9.016, "server": "w0", "taps_took_in": [162], "waiting_in_holds": 51}
+{"t": 9.171, "server": "w0", "taps_took_in": [162], "waiting_in_holds": 52}
+{"t": 9.35, "server": "w0", "taps_took_in": [163], "waiting_in_holds": 52}
+{"t": 9.424, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 35:40, ack 148, win 503, options [nop,n"}
+{"t": 9.424, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 62 safe in 421ms, asked for in 16ms, ready after 413ms"}
+{"t": 9.426, "answer": 39}
+{"t": 9.492, "server": "w1", "taps_took_in": [27], "waiting_in_holds": 1}
+{"t": 9.527, "server": "w0", "taps_took_in": [164], "waiting_in_holds": 53}
+{"t": 9.669, "server": "w1", "taps_took_in": [28], "waiting_in_holds": 2}
+{"t": 9.708, "server": "w0", "taps_took_in": [165], "waiting_in_holds": 54}
+{"t": 9.886, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 169, win 503, options [nop,nop,TS val 70"}
+{"t": 9.886, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 40:45, ack 169, win 503, options [nop,n"}
+{"t": 9.888, "server": "w0", "taps_took_in": [166], "waiting_in_holds": 55}
+{"t": 9.89, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 63 safe in 280ms, asked for in 6ms, ready after 264ms"}
+{"t": 9.894, "answer": 40}
+{"t": 10.023, "server": "w1", "taps_took_in": [29], "waiting_in_holds": 1}
+{"t": 10.064, "server": "w0", "taps_took_in": [167], "waiting_in_holds": 56}
+{"t": 10.194, "server": "w1", "taps_took_in": [31], "waiting_in_holds": 3}
+{"t": 10.221, "server": "w0", "taps_took_in": [168], "waiting_in_holds": 57}
+{"t": 10.529, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 190, win 503, options [nop,nop,TS val 70"}
+{"t": 10.529, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 45:50, ack 190, win 503, options [nop,n"}
+{"t": 10.529, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 10.53, "answer": 41}
+{"t": 10.53, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 64 safe in 319ms, asked for in 16ms, ready after 311ms"}
+{"t": 10.531, "heard": 40, "by": "172.30.0.221"}
+{"t": 10.536, "server": "w0", "taps_took_in": [169], "waiting_in_holds": 58}
+{"t": 10.573, "server": "w1", "taps_took_in": [32], "waiting_in_holds": 1}
+{"t": 10.696, "server": "w0", "taps_took_in": [170], "waiting_in_holds": 60}
+{"t": 10.74, "server": "w1", "taps_took_in": [33], "waiting_in_holds": 3}
+{"t": 10.872, "server": "w0", "taps_took_in": [172], "waiting_in_holds": 61}
+{"t": 10.922, "server": "w1", "taps_took_in": [34], "waiting_in_holds": 3}
+{"t": 10.957, "agent": "w0", "says": "the control node: no answer in time: deadline has elapsed"}
+{"t": 11.056, "server": "w0", "taps_took_in": [173], "waiting_in_holds": 62}
+{"t": 11.074, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 211, win 503, options [nop,nop,TS val 70"}
+{"t": 11.074, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 50:55, ack 211, win 503, options [nop,n"}
+{"t": 11.075, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 65 safe in 316ms, asked for in 12ms, ready after 299ms"}
+{"t": 11.081, "answer": 42}
+{"t": 11.087, "server": "w1", "taps_took_in": [34], "waiting_in_holds": 2}
+{"t": 11.234, "server": "w0", "taps_took_in": [174], "waiting_in_holds": 63}
+{"t": 11.26, "server": "w1", "taps_took_in": [36], "waiting_in_holds": 4}
+{"t": 11.423, "server": "w1", "taps_took_in": [37], "waiting_in_holds": 4}
+{"t": 11.521, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 232, win 503, options [nop,nop,TS val 70"}
+{"t": 11.521, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 55:60, ack 232, win 503, options [nop,n"}
+{"t": 11.521, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 11.522, "heard": 41, "by": "172.30.0.221"}
+{"t": 11.522, "answer": 43}
+{"t": 11.524, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 66 safe in 307ms, asked for in 16ms, ready after 297ms"}
+{"t": 11.591, "server": "w0", "taps_took_in": [175], "waiting_in_holds": 64}
+{"t": 11.607, "server": "w1", "taps_took_in": [38], "waiting_in_holds": 2}
+{"t": 11.767, "server": "w1", "taps_took_in": [39], "waiting_in_holds": 3}
+{"t": 11.778, "server": "w0", "taps_took_in": [176], "waiting_in_holds": 65}
+{"t": 11.908, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 253, win 503, options [nop,nop,TS val 70"}
+{"t": 11.908, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 60:65, ack 253, win 503, options [nop,n"}
+{"t": 11.908, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 11.909, "heard": 42, "by": "172.30.0.221"}
+{"t": 11.91, "answer": 44}
+{"t": 11.911, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 67 safe in 194ms, asked for in 5ms, ready after 186ms"}
+{"t": 11.929, "server": "w1", "taps_took_in": [39], "waiting_in_holds": 1}
+{"t": 11.962, "server": "w0", "taps_took_in": [177], "waiting_in_holds": 66}
+{"t": 12.093, "server": "w1", "taps_took_in": [41], "waiting_in_holds": 2}
+{"t": 12.127, "server": "w0", "taps_took_in": [178], "waiting_in_holds": 67}
+{"t": 12.259, "server": "w1", "taps_took_in": [42], "waiting_in_holds": 3}
+{"t": 12.276, "server": "w0", "taps_took_in": [178], "waiting_in_holds": 68}
+{"t": 12.436, "server": "w1", "taps_took_in": [42], "waiting_in_holds": 0}
+{"t": 12.445, "server": "w0", "taps_took_in": [179], "waiting_in_holds": 68}
+{"t": 12.482, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 274, win 503, options [nop,nop,TS val 70"}
+{"t": 12.482, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 65:70, ack 274, win 503, options [nop,n"}
+{"t": 12.482, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 12.483, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 68 safe in 269ms, asked for in 6ms, ready after 262ms"}
+{"t": 12.483, "heard": 43, "by": "172.30.0.221"}
+{"t": 12.484, "answer": 45}
+{"t": 12.599, "server": "w0", "taps_took_in": [180], "waiting_in_holds": 69}
+{"t": 12.625, "server": "w1", "taps_took_in": [44], "waiting_in_holds": 2}
+{"t": 12.757, "server": "w0", "taps_took_in": [181], "waiting_in_holds": 70}
+{"t": 12.79, "server": "w1", "taps_took_in": [45], "waiting_in_holds": 3}
+{"t": 12.907, "server": "w0", "taps_took_in": [182], "waiting_in_holds": 71}
+{"t": 13.087, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 295, win 503, options [nop,nop,TS val 70"}
+{"t": 13.087, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 70:75, ack 295, win 503, options [nop,n"}
+{"t": 13.087, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 13.088, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 69 safe in 302ms, asked for in 23ms, ready after 293ms"}
+{"t": 13.088, "heard": 44, "by": "172.30.0.221"}
+{"t": 13.088, "answer": 46}
+{"t": 13.104, "server": "w0", "taps_took_in": [182], "waiting_in_holds": 72}
+{"t": 13.144, "server": "w1", "taps_took_in": [46], "waiting_in_holds": 1}
+{"t": 13.264, "server": "w0", "taps_took_in": [183], "waiting_in_holds": 72}
+{"t": 13.304, "server": "w1", "taps_took_in": [48], "waiting_in_holds": 3}
+{"t": 13.411, "server": "w0", "taps_took_in": [184], "waiting_in_holds": 73}
+{"t": 13.44, "server": "w1", "taps_took_in": [49], "waiting_in_holds": 4}
+{"t": 13.572, "server": "w0", "taps_took_in": [185], "waiting_in_holds": 74}
+{"t": 13.666, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 316, win 503, options [nop,nop,TS val 70"}
+{"t": 13.666, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 75:80, ack 316, win 503, options [nop,n"}
+{"t": 13.666, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 13.667, "heard": 45, "by": "172.30.0.221"}
+{"t": 13.667, "answer": 47}
+{"t": 13.672, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 70 safe in 288ms, asked for in 9ms, ready after 274ms"}
+{"t": 13.745, "server": "w0", "taps_took_in": [186], "waiting_in_holds": 75}
+{"t": 13.785, "server": "w1", "taps_took_in": [50], "waiting_in_holds": 2}
+{"t": 13.918, "server": "w0", "taps_took_in": [186], "waiting_in_holds": 76}
+{"t": 13.944, "server": "w1", "taps_took_in": [51], "waiting_in_holds": 4}
+{"t": 14.069, "server": "w0", "taps_took_in": [187], "waiting_in_holds": 76}
+{"t": 14.098, "server": "w1", "taps_took_in": [52], "waiting_in_holds": 4}
+{"t": 14.206, "server": "w0", "taps_took_in": [188], "waiting_in_holds": 77}
+{"t": 14.227, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 337, win 503, options [nop,nop,TS val 70"}
+{"t": 14.227, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 14.227, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 14.228, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 71 safe in 280ms, asked for in 13ms, ready after 270ms"}
+{"t": 14.228, "heard": 46, "by": "172.30.0.221"}
+{"t": 14.228, "heard": 47, "by": "172.30.0.221"}
+{"t": 14.296, "server": "w1", "taps_took_in": [52], "waiting_in_holds": 1}
+{"t": 14.391, "server": "w0", "taps_took_in": [189], "waiting_in_holds": 78}
+{"t": 14.479, "server": "w1", "taps_took_in": [53], "waiting_in_holds": 2}
+{"t": 14.551, "server": "w0", "taps_took_in": [190], "waiting_in_holds": 79}
+{"t": 14.634, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 80:85, ack 337, win 503, options [nop,n"}
+{"t": 14.636, "answer": 48}
+{"t": 14.636, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 72 safe in 374ms, asked for in 13ms, ready after 365ms"}
+{"t": 14.668, "server": "w1", "taps_took_in": [54], "waiting_in_holds": 2}
+{"t": 14.73, "server": "w0", "taps_took_in": [190], "waiting_in_holds": 80}
+{"t": 14.84, "server": "w1", "taps_took_in": [55], "waiting_in_holds": 3}
+{"t": 14.896, "server": "w0", "taps_took_in": [191], "waiting_in_holds": 80}
+{"t": 15.043, "server": "w0", "taps_took_in": [192], "waiting_in_holds": 81}
+{"t": 15.162, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 358, win 503, options [nop,nop,TS val 70"}
+{"t": 15.162, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 85:90, ack 358, win 503, options [nop,n"}
+{"t": 15.162, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 15.163, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 73 safe in 312ms, asked for in 17ms, ready after 303ms"}
+{"t": 15.164, "heard": 48, "by": "172.30.0.221"}
+{"t": 15.164, "answer": 49}
+{"t": 15.199, "server": "w1", "taps_took_in": [56], "waiting_in_holds": 1}
+{"t": 15.245, "server": "w0", "taps_took_in": [193], "waiting_in_holds": 82}
+{"t": 15.373, "server": "w1", "taps_took_in": [56], "waiting_in_holds": 2}
+{"t": 15.405, "server": "w0", "taps_took_in": [194], "waiting_in_holds": 83}
+{"t": 15.534, "server": "w1", "taps_took_in": [58], "waiting_in_holds": 3}
+{"t": 15.577, "server": "w0", "taps_took_in": [195], "waiting_in_holds": 84}
+{"t": 15.76, "server": "w0", "taps_took_in": [195], "waiting_in_holds": 85}
+{"t": 15.783, "event": "both machines", "taps": {"w0": 1, "w1": 1}}
+{"t": 15.783, "event": "the cut heals", "server": "w0"}
+{"t": 15.787, "server": "w1", "taps_took_in": [58], "waiting_in_holds": 1}
+{"t": 15.802, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 379, win 503, options [nop,nop,TS val 70"}
+{"t": 15.802, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 90:95, ack 379, win 503, options [nop,n"}
+{"t": 15.803, "answer": 50}
+{"t": 15.806, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 74 safe in 401ms, asked for in 10ms, ready after 387ms"}
+{"t": 15.948, "server": "w0", "taps_took_in": [196], "waiting_in_holds": 86}
+{"t": 15.974, "server": "w1", "taps_took_in": [59], "waiting_in_holds": 2}
+{"t": 16.093, "server": "w0", "taps_took_in": [197], "waiting_in_holds": 86}
+{"t": 16.152, "server": "w1", "taps_took_in": [61], "waiting_in_holds": 4}
+{"t": 16.206, "agent": "w0", "says": "the control node: no answer in time: deadline has elapsed"}
+{"t": 16.255, "server": "w0", "taps_took_in": [198], "waiting_in_holds": 87}
+{"t": 16.401, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 400, win 503, options [nop,nop,TS val 70"}
+{"t": 16.401, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 16.401, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 16.401, "heard": 49, "by": "172.30.0.221"}
+{"t": 16.401, "heard": 50, "by": "172.30.0.221"}
+{"t": 16.404, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 75 safe in 317ms, asked for in 17ms, ready after 307ms"}
+{"t": 16.452, "server": "w0", "taps_took_in": [199], "waiting_in_holds": 88}
+{"t": 16.516, "server": "w1", "taps_took_in": [61], "waiting_in_holds": 1}
+{"t": 16.643, "server": "w0", "taps_took_in": [200], "waiting_in_holds": 89}
+{"t": 16.822, "server": "w0", "taps_took_in": [201], "waiting_in_holds": 90}
+{"t": 16.927, "server": "w1", "taps_took_in": [61], "waiting_in_holds": 2}
+{"t": 16.951, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 95:100, ack 400, win 503, options [nop,"}
+{"t": 16.952, "answer": 51}
+{"t": 16.954, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 76 safe in 526ms, asked for in 7ms, ready after 513ms"}
+{"t": 16.991, "server": "w0", "taps_took_in": [202], "waiting_in_holds": 91}
+{"t": 17.136, "server": "w1", "taps_took_in": [64], "waiting_in_holds": 3}
+{"t": 17.16, "server": "w0", "taps_took_in": [202], "waiting_in_holds": 92}
+{"t": 17.335, "server": "w0", "taps_took_in": [203], "waiting_in_holds": 92}
+{"t": 17.489, "server": "w0", "taps_took_in": [204], "waiting_in_holds": 93}
+{"t": 17.658, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 421, win 503, options [nop,nop,TS val 70"}
+{"t": 17.658, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 100:105, ack 421, win 503, options [nop"}
+{"t": 17.658, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 17.659, "heard": 51, "by": "172.30.0.221"}
+{"t": 17.66, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 77 safe in 426ms, asked for in 6ms, ready after 410ms"}
+{"t": 17.661, "answer": 52}
+{"t": 17.692, "server": "w0", "taps_took_in": [205], "waiting_in_holds": 94}
+{"t": 17.736, "server": "w1", "taps_took_in": [65], "waiting_in_holds": 1}
+{"t": 17.847, "server": "w0", "taps_took_in": [206], "waiting_in_holds": 95}
+{"t": 17.895, "server": "w1", "taps_took_in": [66], "waiting_in_holds": 2}
+{"t": 18.15, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 442, win 503, options [nop,nop,TS val 70"}
+{"t": 18.15, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 105:110, ack 442, win 503, options [nop"}
+{"t": 18.151, "answer": 53}
+{"t": 18.155, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 78 safe in 325ms, asked for in 7ms, ready after 309ms"}
+{"t": 18.162, "server": "w0", "taps_took_in": [207], "waiting_in_holds": 96}
+{"t": 18.264, "agent": "w0", "says": "mch_54031eac3b4220cb7b04: no such point (point pnt_4c738a34e25e775d2276)"}
+{"t": 18.272, "server": "w1", "taps_took_in": [67], "waiting_in_holds": 1}
+{"t": 18.28, "agent": "w0", "says": "the control node took 1.8s to answer; a server that dies now is noticed that much later"}
+{"t": 18.333, "server": "w0", "taps_took_in": [208], "waiting_in_holds": 97}
+{"t": 18.433, "server": "w1", "taps_took_in": [69], "waiting_in_holds": 3}
+{"t": 18.501, "server": "w0", "taps_took_in": [209], "waiting_in_holds": 98}
+{"t": 18.645, "server": "w0", "taps_took_in": [209], "waiting_in_holds": 99}
+{"t": 18.74, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 463, win 503, options [nop,nop,TS val 70"}
+{"t": 18.74, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 110:115, ack 463, win 503, options [nop"}
+{"t": 18.74, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 18.741, "heard": 52, "by": "172.30.0.221"}
+{"t": 18.741, "answer": 54}
+{"t": 18.743, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 79 safe in 277ms, asked for in 11ms, ready after 266ms"}
+{"t": 18.764, "server": "w1", "taps_took_in": [70], "waiting_in_holds": 1}
+{"t": 18.822, "server": "w0", "taps_took_in": [210], "waiting_in_holds": 99}
+{"t": 18.96, "server": "w1", "taps_took_in": [72], "waiting_in_holds": 3}
+{"t": 18.972, "server": "w0", "taps_took_in": [211], "waiting_in_holds": 100}
+{"t": 19.131, "server": "w0", "taps_took_in": [212], "waiting_in_holds": 101}
+{"t": 19.293, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 484, win 503, options [nop,nop,TS val 70"}
+{"t": 19.293, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 115:120, ack 484, win 503, options [nop"}
+{"t": 19.294, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 80 safe in 368ms, asked for in 18ms, ready after 358ms"}
+{"t": 19.296, "answer": 55}
+{"t": 19.299, "server": "w0", "taps_took_in": [213], "waiting_in_holds": 102}
+{"t": 19.336, "server": "w1", "taps_took_in": [73], "waiting_in_holds": 2}
+{"t": 19.495, "server": "w0", "taps_took_in": [213], "waiting_in_holds": 103}
+{"t": 19.536, "server": "w1", "taps_took_in": [74], "waiting_in_holds": 4}
+{"t": 19.656, "server": "w0", "taps_took_in": [214], "waiting_in_holds": 103}
+{"t": 19.708, "server": "w1", "taps_took_in": [75], "waiting_in_holds": 4}
+{"t": 19.856, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 505, win 503, options [nop,nop,TS val 70"}
+{"t": 19.856, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 120:125, ack 505, win 503, options [nop"}
+{"t": 19.856, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 19.856, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 19.857, "answer": 56}
+{"t": 19.857, "heard": 53, "by": "172.30.0.221"}
+{"t": 19.857, "heard": 54, "by": "172.30.0.221"}
+{"t": 19.858, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 81 safe in 279ms, asked for in 9ms, ready after 254ms"}
+{"t": 19.873, "server": "w0", "taps_took_in": [215], "waiting_in_holds": 104}
+{"t": 19.909, "server": "w1", "taps_took_in": [76], "waiting_in_holds": 1}
+{"t": 20.029, "server": "w0", "taps_took_in": [216], "waiting_in_holds": 105}
+{"t": 20.084, "server": "w1", "taps_took_in": [78], "waiting_in_holds": 3}
+{"t": 20.208, "server": "w0", "taps_took_in": [217], "waiting_in_holds": 106}
+{"t": 20.372, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 526, win 503, options [nop,nop,TS val 70"}
+{"t": 20.372, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 125:130, ack 526, win 503, options [nop"}
+{"t": 20.373, "answer": 57}
+{"t": 20.376, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 82 safe in 330ms, asked for in 10ms, ready after 321ms"}
+{"t": 20.442, "server": "w0", "taps_took_in": [218], "waiting_in_holds": 107}
+{"t": 20.448, "server": "w1", "taps_took_in": [79], "waiting_in_holds": 2}
+{"t": 20.609, "server": "w0", "taps_took_in": [219], "waiting_in_holds": 108}
+{"t": 20.617, "server": "w1", "taps_took_in": [81], "waiting_in_holds": 4}
+{"t": 20.755, "server": "w0", "taps_took_in": [220], "waiting_in_holds": 109}
+{"t": 20.933, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 547, win 503, options [nop,nop,TS val 70"}
+{"t": 20.933, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 130:135, ack 547, win 503, options [nop"}
+{"t": 20.933, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 20.933, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 20.934, "heard": 55, "by": "172.30.0.221"}
+{"t": 20.934, "heard": 56, "by": "172.30.0.221"}
+{"t": 20.934, "answer": 58}
+{"t": 20.936, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 83 safe in 289ms, asked for in 15ms, ready after 278ms"}
+{"t": 20.951, "server": "w0", "taps_took_in": [221], "waiting_in_holds": 111}
+{"t": 21.027, "server": "w1", "taps_took_in": [82], "waiting_in_holds": 1}
+{"t": 21.116, "server": "w0", "taps_took_in": [222], "waiting_in_holds": 111}
+{"t": 21.207, "server": "w1", "taps_took_in": [84], "waiting_in_holds": 3}
+{"t": 21.252, "server": "w0", "taps_took_in": [223], "waiting_in_holds": 112}
+{"t": 21.425, "server": "w0", "taps_took_in": [224], "waiting_in_holds": 113}
+{"t": 21.458, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 568, win 503, options [nop,nop,TS val 70"}
+{"t": 21.458, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 135:140, ack 568, win 503, options [nop"}
+{"t": 21.458, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 21.459, "answer": 59}
+{"t": 21.46, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 84 safe in 307ms, asked for in 6ms, ready after 297ms"}
+{"t": 21.461, "heard": 57, "by": "172.30.0.221"}
+{"t": 21.548, "server": "w1", "taps_took_in": [85], "waiting_in_holds": 2}
+{"t": 21.613, "server": "w0", "taps_took_in": [225], "waiting_in_holds": 114}
+{"t": 21.738, "server": "w1", "taps_took_in": [87], "waiting_in_holds": 3}
+{"t": 21.765, "server": "w0", "taps_took_in": [225], "waiting_in_holds": 115}
+{"t": 21.953, "server": "w1", "taps_took_in": [87], "waiting_in_holds": 2}
+{"t": 21.954, "server": "w0", "taps_took_in": [226], "waiting_in_holds": 116}
+{"t": 21.987, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 589, win 503, options [nop,nop,TS val 70"}
+{"t": 21.987, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 140:145, ack 589, win 503, options [nop"}
+{"t": 21.988, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 85 safe in 394ms, asked for in 12ms, ready after 388ms"}
+{"t": 21.988, "answer": 60}
+{"t": 22.152, "server": "w1", "taps_took_in": [88], "waiting_in_holds": 2}
+{"t": 22.174, "server": "w0", "taps_took_in": [227], "waiting_in_holds": 116}
+{"t": 22.306, "server": "w1", "taps_took_in": [89], "waiting_in_holds": 3}
+{"t": 22.329, "server": "w0", "taps_took_in": [228], "waiting_in_holds": 117}
+{"t": 22.488, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 610, win 503, options [nop,nop,TS val 70"}
+{"t": 22.488, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 145:150, ack 610, win 503, options [nop"}
+{"t": 22.488, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 22.489, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 86 safe in 266ms, asked for in 11ms, ready after 257ms"}
+{"t": 22.489, "heard": 58, "by": "172.30.0.221"}
+{"t": 22.49, "answer": 61}
+{"t": 22.507, "server": "w1", "taps_took_in": [90], "waiting_in_holds": 1}
+{"t": 22.521, "server": "w0", "taps_took_in": [229], "waiting_in_holds": 118}
+{"t": 22.659, "server": "w0", "taps_took_in": [230], "waiting_in_holds": 119}
+{"t": 22.693, "server": "w1", "taps_took_in": [91], "waiting_in_holds": 3}
+{"t": 22.805, "server": "w0", "taps_took_in": [230], "waiting_in_holds": 120}
+{"t": 22.864, "server": "w1", "taps_took_in": [92], "waiting_in_holds": 3}
+{"t": 22.961, "server": "w0", "taps_took_in": [231], "waiting_in_holds": 120}
+{"t": 23.061, "server": "w1", "taps_took_in": [92], "waiting_in_holds": 0}
+{"t": 23.089, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 631, win 503, options [nop,nop,TS val 70"}
+{"t": 23.089, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 150:155, ack 631, win 503, options [nop"}
+{"t": 23.089, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 23.09, "heard": 59, "by": "172.30.0.221"}
+{"t": 23.09, "answer": 62}
+{"t": 23.094, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 87 safe in 312ms, asked for in 21ms, ready after 300ms"}
+{"t": 23.156, "server": "w0", "taps_took_in": [232], "waiting_in_holds": 121}
+{"t": 23.237, "server": "w1", "taps_took_in": [94], "waiting_in_holds": 2}
+{"t": 23.299, "server": "w0", "taps_took_in": [233], "waiting_in_holds": 122}
+{"t": 23.406, "server": "w1", "taps_took_in": [95], "waiting_in_holds": 3}
+{"t": 23.451, "server": "w0", "taps_took_in": [234], "waiting_in_holds": 123}
+{"t": 23.632, "server": "w0", "taps_took_in": [234], "waiting_in_holds": 124}
+{"t": 23.721, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 652, win 503, options [nop,nop,TS val 70"}
+{"t": 23.721, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 155:160, ack 652, win 503, options [nop"}
+{"t": 23.721, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 23.722, "heard": 60, "by": "172.30.0.221"}
+{"t": 23.722, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 88 safe in 329ms, asked for in 7ms, ready after 318ms"}
+{"t": 23.723, "answer": 63}
+{"t": 23.759, "server": "w1", "taps_took_in": [96], "waiting_in_holds": 1}
+{"t": 23.809, "server": "w0", "taps_took_in": [235], "waiting_in_holds": 124}
+{"t": 23.933, "server": "w1", "taps_took_in": [96], "waiting_in_holds": 2}
+{"t": 23.969, "server": "w0", "taps_took_in": [236], "waiting_in_holds": 125}
+{"t": 24.108, "server": "w1", "taps_took_in": [98], "waiting_in_holds": 3}
+{"t": 24.111, "server": "w0", "taps_took_in": [237], "waiting_in_holds": 126}
+{"t": 24.256, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 673, win 503, options [nop,nop,TS val 70"}
+{"t": 24.256, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 160:165, ack 673, win 503, options [nop"}
+{"t": 24.256, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 24.257, "heard": 61, "by": "172.30.0.221"}
+{"t": 24.257, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 89 safe in 264ms, asked for in 18ms, ready after 254ms"}
+{"t": 24.257, "answer": 64}
+{"t": 24.287, "server": "w0", "taps_took_in": [238], "waiting_in_holds": 127}
+{"t": 24.345, "server": "w1", "taps_took_in": [99], "waiting_in_holds": 1}
+{"t": 24.441, "server": "w0", "taps_took_in": [238], "waiting_in_holds": 128}
+{"t": 24.518, "server": "w1", "taps_took_in": [101], "waiting_in_holds": 3}
+{"t": 24.646, "server": "w0", "taps_took_in": [239], "waiting_in_holds": 128}
+{"t": 24.826, "server": "w0", "taps_took_in": [240], "waiting_in_holds": 129}
+{"t": 24.848, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 694, win 503, options [nop,nop,TS val 70"}
+{"t": 24.848, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 165:170, ack 694, win 503, options [nop"}
+{"t": 24.849, "answer": 65}
+{"t": 24.85, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 90 safe in 378ms, asked for in 15ms, ready after 365ms"}
+{"t": 24.891, "server": "w1", "taps_took_in": [102], "waiting_in_holds": 2}
+{"t": 25.012, "server": "w0", "taps_took_in": [241], "waiting_in_holds": 130}
+{"t": 25.078, "server": "w1", "taps_took_in": [103], "waiting_in_holds": 4}
+{"t": 25.151, "server": "w0", "taps_took_in": [242], "waiting_in_holds": 131}
+{"t": 25.23, "server": "w1", "taps_took_in": [104], "waiting_in_holds": 4}
+{"t": 25.298, "server": "w0", "taps_took_in": [242], "waiting_in_holds": 132}
+{"t": 25.402, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 715, win 503, options [nop,nop,TS val 70"}
+{"t": 25.404, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 170:175, ack 715, win 503, options [nop"}
+{"t": 25.404, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 25.404, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 25.404, "heard": 62, "by": "172.30.0.221"}
+{"t": 25.404, "answer": 66}
+{"t": 25.404, "heard": 63, "by": "172.30.0.221"}
+{"t": 25.406, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 91 safe in 284ms, asked for in 7ms, ready after 267ms"}
+{"t": 25.443, "server": "w1", "taps_took_in": [105], "waiting_in_holds": 1}
+{"t": 25.49, "server": "w0", "taps_took_in": [243], "waiting_in_holds": 133}
+{"t": 25.659, "server": "w1", "taps_took_in": [106], "waiting_in_holds": 2}
+{"t": 25.676, "server": "w0", "taps_took_in": [244], "waiting_in_holds": 133}
+{"t": 25.829, "server": "w1", "taps_took_in": [107], "waiting_in_holds": 3}
+{"t": 25.835, "server": "w0", "taps_took_in": [245], "waiting_in_holds": 134}
+{"t": 25.979, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 736, win 503, options [nop,nop,TS val 70"}
+{"t": 25.979, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 25.98, "heard": 64, "by": "172.30.0.221"}
+{"t": 25.982, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 92 safe in 274ms, asked for in 18ms, ready after 263ms"}
+{"t": 26.018, "server": "w0", "taps_took_in": [246], "waiting_in_holds": 135}
+{"t": 26.025, "server": "w1", "taps_took_in": [107], "waiting_in_holds": 1}
+{"t": 26.179, "server": "w0", "taps_took_in": [247], "waiting_in_holds": 136}
+{"t": 26.355, "server": "w0", "taps_took_in": [247], "waiting_in_holds": 137}
+{"t": 26.37, "server": "w1", "taps_took_in": [108], "waiting_in_holds": 1}
+{"t": 26.438, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 175:180, ack 736, win 503, options [nop"}
+{"t": 26.439, "answer": 67}
+{"t": 26.44, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 93 safe in 419ms, asked for in 8ms, ready after 412ms"}
+{"t": 26.572, "server": "w1", "taps_took_in": [110], "waiting_in_holds": 4}
+{"t": 26.579, "server": "w0", "taps_took_in": [249], "waiting_in_holds": 138}
+{"t": 26.74, "server": "w1", "taps_took_in": [111], "waiting_in_holds": 4}
+{"t": 26.751, "server": "w0", "taps_took_in": [249], "waiting_in_holds": 139}
+{"t": 26.9, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 175:180, ack 736, win 503, options [nop"}
+{"t": 26.901, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 757, win 503, options [nop,nop,TS val 70"}
+{"t": 26.901, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 180:185, ack 757, win 503, options [nop"}
+{"t": 26.901, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 94 safe in 378ms, asked for in 20ms, ready after 368ms"}
+{"t": 26.902, "answer": 68}
+{"t": 26.913, "server": "w1", "taps_took_in": [111], "waiting_in_holds": 2}
+{"t": 26.967, "server": "w0", "taps_took_in": [250], "waiting_in_holds": 139}
+{"t": 27.09, "server": "w1", "taps_took_in": [112], "waiting_in_holds": 3}
+{"t": 27.125, "server": "w0", "taps_took_in": [251], "waiting_in_holds": 140}
+{"t": 27.267, "server": "w1", "taps_took_in": [113], "waiting_in_holds": 3}
+{"t": 27.301, "server": "w0", "taps_took_in": [252], "waiting_in_holds": 141}
+{"t": 27.444, "server": "w1", "taps_took_in": [113], "waiting_in_holds": 1}
+{"t": 27.452, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 778, win 503, options [nop,nop,TS val 70"}
+{"t": 27.452, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 185:190, ack 778, win 503, options [nop"}
+{"t": 27.452, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 27.452, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 95 safe in 322ms, asked for in 31ms, ready after 312ms"}
+{"t": 27.452, "heard": 65, "by": "172.30.0.221"}
+{"t": 27.452, "answer": 69}
+{"t": 27.492, "server": "w0", "taps_took_in": [253], "waiting_in_holds": 142}
+{"t": 27.652, "server": "w0", "taps_took_in": [254], "waiting_in_holds": 143}
+{"t": 27.658, "server": "w1", "taps_took_in": [115], "waiting_in_holds": 3}
+{"t": 27.841, "server": "w1", "taps_took_in": [116], "waiting_in_holds": 3}
+{"t": 27.853, "server": "w0", "taps_took_in": [255], "waiting_in_holds": 144}
+{"t": 28.001, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 799, win 503, options [nop,nop,TS val 70"}
+{"t": 28.001, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 190:195, ack 799, win 503, options [nop"}
+{"t": 28.002, "answer": 70}
+{"t": 28.004, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 96 safe in 341ms, asked for in 13ms, ready after 329ms"}
+{"t": 28.038, "server": "w0", "taps_took_in": [256], "waiting_in_holds": 145}
+{"t": 28.059, "server": "w1", "taps_took_in": [117], "waiting_in_holds": 2}
+{"t": 28.237, "server": "w0", "taps_took_in": [257], "waiting_in_holds": 146}
+{"t": 28.41, "server": "w1", "taps_took_in": [119], "waiting_in_holds": 4}
+{"t": 28.457, "server": "w0", "taps_took_in": [258], "waiting_in_holds": 147}
+{"t": 28.596, "server": "w1", "taps_took_in": [119], "waiting_in_holds": 1}
+{"t": 28.612, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 820, win 503, options [nop,nop,TS val 70"}
+{"t": 28.612, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 28.612, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 28.615, "heard": 66, "by": "172.30.0.221"}
+{"t": 28.615, "heard": 67, "by": "172.30.0.221"}
+{"t": 28.618, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 97 safe in 316ms, asked for in 10ms, ready after 305ms"}
+{"t": 28.672, "server": "w0", "taps_took_in": [259], "waiting_in_holds": 148}
+{"t": 28.825, "server": "w0", "taps_took_in": [259], "waiting_in_holds": 149}
+{"t": 28.929, "server": "w1", "taps_took_in": [119], "waiting_in_holds": 0}
+{"t": 28.983, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 195:200, ack 820, win 503, options [nop"}
+{"t": 28.984, "answer": 71}
+{"t": 28.986, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 98 safe in 341ms, asked for in 7ms, ready after 327ms"}
+{"t": 29.03, "server": "w0", "taps_took_in": [260], "waiting_in_holds": 149}
+{"t": 29.105, "server": "w1", "taps_took_in": [121], "waiting_in_holds": 2}
+{"t": 29.193, "server": "w0", "taps_took_in": [261], "waiting_in_holds": 150}
+{"t": 29.304, "server": "w1", "taps_took_in": [122], "waiting_in_holds": 3}
+{"t": 29.361, "server": "w0", "taps_took_in": [262], "waiting_in_holds": 151}
+{"t": 29.491, "server": "w1", "taps_took_in": [122], "waiting_in_holds": 1}
+{"t": 29.535, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 841, win 503, options [nop,nop,TS val 70"}
+{"t": 29.535, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 200:205, ack 841, win 503, options [nop"}
+{"t": 29.536, "answer": 72}
+{"t": 29.537, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 99 safe in 412ms, asked for in 21ms, ready after 397ms"}
+{"t": 29.576, "server": "w0", "taps_took_in": [263], "waiting_in_holds": 152}
+{"t": 29.677, "server": "w1", "taps_took_in": [123], "waiting_in_holds": 4}
+{"t": 29.718, "server": "w0", "taps_took_in": [264], "waiting_in_holds": 153}
+{"t": 29.838, "server": "w1", "taps_took_in": [125], "waiting_in_holds": 4}
+{"t": 29.868, "server": "w0", "taps_took_in": [265], "waiting_in_holds": 154}
+{"t": 29.989, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 862, win 503, options [nop,nop,TS val 70"}
+{"t": 29.989, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 205:210, ack 862, win 503, options [nop"}
+{"t": 29.989, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 29.989, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 29.99, "heard": 68, "by": "172.30.0.221"}
+{"t": 29.99, "heard": 69, "by": "172.30.0.221"}
+{"t": 29.991, "answer": 73}
+{"t": 29.992, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 100 safe in 258ms, asked for in 12ms, ready after 248ms"}
+{"t": 30.024, "server": "w1", "taps_took_in": [125], "waiting_in_holds": 1}
+{"t": 30.206, "server": "w0", "taps_took_in": [266], "waiting_in_holds": 155}
+{"t": 30.22, "server": "w1", "taps_took_in": [127], "waiting_in_holds": 2}
+{"t": 30.378, "server": "w0", "taps_took_in": [267], "waiting_in_holds": 156}
+{"t": 30.429, "server": "w1", "taps_took_in": [128], "waiting_in_holds": 3}
+{"t": 30.627, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 883, win 503, options [nop,nop,TS val 70"}
+{"t": 30.628, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 210:215, ack 883, win 503, options [nop"}
+{"t": 30.629, "answer": 74}
+{"t": 30.63, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 101 safe in 388ms, asked for in 19ms, ready after 378ms"}
+{"t": 30.666, "server": "w1", "taps_took_in": [129], "waiting_in_holds": 2}
+{"t": 30.734, "server": "w0", "taps_took_in": [], "waiting_in_holds": 156}
+{"t": 31.036, "server": "w1", "taps_took_in": [130], "waiting_in_holds": 3}
+{"t": 31.207, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 904, win 503, options [nop,nop,TS val 70"}
+{"t": 31.207, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 31.208, "heard": 70, "by": "172.30.0.221"}
+{"t": 31.209, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 102 safe in 293ms, asked for in 14ms, ready after 278ms"}
+{"t": 31.273, "server": "w1", "taps_took_in": [130], "waiting_in_holds": 1}
+{"t": 31.376, "event": "the old machine has ended", "server": "w0"}
+{"t": 31.606, "server": "w1", "taps_took_in": [130], "waiting_in_holds": 0}
+{"t": 31.662, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 215:220, ack 904, win 503, options [nop"}
+{"t": 31.662, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 103 safe in 430ms, asked for in 16ms, ready after 414ms"}
+{"t": 31.664, "answer": 75}
+{"t": 31.784, "server": "w1", "taps_took_in": [133], "waiting_in_holds": 3}
+{"t": 32.106, "server": "w1", "taps_took_in": [134], "waiting_in_holds": 4}
+{"t": 32.236, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 925, win 503, options [nop,nop,TS val 70"}
+{"t": 32.236, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 220:225, ack 925, win 503, options [nop"}
+{"t": 32.236, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 32.237, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 104 safe in 277ms, asked for in 25ms, ready after 268ms"}
+{"t": 32.237, "heard": 71, "by": "172.30.0.221"}
+{"t": 32.238, "answer": 76}
+{"t": 32.293, "server": "w1", "taps_took_in": [135], "waiting_in_holds": 2}
+{"t": 32.469, "server": "w1", "taps_took_in": [137], "waiting_in_holds": 4}
+{"t": 32.768, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 946, win 503, options [nop,nop,TS val 70"}
+{"t": 32.768, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 225:230, ack 946, win 503, options [nop"}
+{"t": 32.768, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 32.768, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 32.77, "heard": 72, "by": "172.30.0.221"}
+{"t": 32.77, "heard": 73, "by": "172.30.0.221"}
+{"t": 32.771, "answer": 77}
+{"t": 32.772, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 105 safe in 272ms, asked for in 20ms, ready after 255ms"}
+{"t": 32.824, "server": "w1", "taps_took_in": [138], "waiting_in_holds": 1}
+{"t": 32.985, "server": "w1", "taps_took_in": [139], "waiting_in_holds": 3}
+{"t": 33.158, "server": "w1", "taps_took_in": [140], "waiting_in_holds": 3}
+{"t": 33.293, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 967, win 503, options [nop,nop,TS val 70"}
+{"t": 33.293, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 230:235, ack 967, win 503, options [nop"}
+{"t": 33.293, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 33.294, "heard": 74, "by": "172.30.0.221"}
+{"t": 33.294, "answer": 78}
+{"t": 33.295, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 106 safe in 225ms, asked for in 7ms, ready after 213ms"}
+{"t": 33.383, "server": "w1", "taps_took_in": [141], "waiting_in_holds": 1}
+{"t": 33.557, "server": "w1", "taps_took_in": [143], "waiting_in_holds": 3}
+{"t": 34.006, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 988, win 503, options [nop,nop,TS val 70"}
+{"t": 34.006, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 235:240, ack 988, win 503, options [nop"}
+{"t": 34.007, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 34.007, "answer": 79}
+{"t": 34.007, "heard": 75, "by": "172.30.0.221"}
+{"t": 34.011, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 107 safe in 420ms, asked for in 7ms, ready after 407ms"}
+{"t": 34.08, "server": "w1", "taps_took_in": [144], "waiting_in_holds": 1}
+{"t": 34.293, "server": "w1", "taps_took_in": [146], "waiting_in_holds": 3}
+{"t": 34.677, "server": "w1", "taps_took_in": [147], "waiting_in_holds": 4}
+{"t": 34.819, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1009, win 503, options [nop,nop,TS val 7"}
+{"t": 34.82, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 240:245, ack 1009, win 503, options [no"}
+{"t": 34.82, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 34.82, "heard": 76, "by": "172.30.0.221"}
+{"t": 34.82, "answer": 80}
+{"t": 34.826, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 108 safe in 513ms, asked for in 36ms, ready after 497ms"}
+{"t": 34.86, "server": "w1", "taps_took_in": [148], "waiting_in_holds": 2}
+{"t": 35.02, "server": "w1", "taps_took_in": [149], "waiting_in_holds": 4}
+{"t": 35.203, "server": "w1", "taps_took_in": [150], "waiting_in_holds": 1}
+{"t": 35.313, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1030, win 503, options [nop,nop,TS val 7"}
+{"t": 35.313, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 245:250, ack 1030, win 503, options [no"}
+{"t": 35.313, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 35.314, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 109 safe in 262ms, asked for in 19ms, ready after 243ms"}
+{"t": 35.314, "answer": 81}
+{"t": 35.314, "heard": 77, "by": "172.30.0.221"}
+{"t": 35.439, "server": "w1", "taps_took_in": [151], "waiting_in_holds": 2}
+{"t": 35.601, "server": "w1", "taps_took_in": [153], "waiting_in_holds": 4}
+{"t": 35.852, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1051, win 503, options [nop,nop,TS val 7"}
+{"t": 35.852, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 250:255, ack 1051, win 503, options [no"}
+{"t": 35.852, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 35.852, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 35.852, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 110 safe in 253ms, asked for in 12ms, ready after 246ms"}
+{"t": 35.857, "heard": 78, "by": "172.30.0.221"}
+{"t": 35.857, "heard": 79, "by": "172.30.0.221"}
+{"t": 35.86, "answer": 82}
+{"t": 35.962, "server": "w1", "taps_took_in": [155], "waiting_in_holds": 2}
+{"t": 36.152, "server": "w1", "taps_took_in": [156], "waiting_in_holds": 3}
+{"t": 36.307, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1072, win 503, options [nop,nop,TS val 7"}
+{"t": 36.308, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 255:260, ack 1072, win 503, options [no"}
+{"t": 36.308, "answer": 83}
+{"t": 36.31, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 111 safe in 321ms, asked for in 8ms, ready after 307ms"}
+{"t": 36.347, "server": "w1", "taps_took_in": [157], "waiting_in_holds": 3}
+{"t": 36.52, "server": "w1", "taps_took_in": [158], "waiting_in_holds": 3}
+{"t": 36.696, "server": "w1", "taps_took_in": [158], "waiting_in_holds": 0}
+{"t": 36.754, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1093, win 503, options [nop,nop,TS val 7"}
+{"t": 36.754, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.49004: Flags [S.], seq 2042692922, ack 1348314582, win 64308, "}
+{"t": 36.754, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 36.755, "heard": 80, "by": "172.30.0.221"}
+{"t": 36.755, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 112 safe in 346ms, asked for in 16ms, ready after 331ms"}
+{"t": 36.88, "server": "w1", "taps_took_in": [160], "waiting_in_holds": 2}
+{"t": 37.051, "server": "w1", "taps_took_in": [161], "waiting_in_holds": 3}
+{"t": 37.219, "server": "w1", "taps_took_in": [162], "waiting_in_holds": 1}
+{"t": 37.291, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.49004: Flags [.], ack 14, win 503, options [nop,nop,TS val 323"}
+{"t": 37.291, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 260:265, ack 1093, win 503, options [no"}
+{"t": 37.291, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 37.292, "heard": 81, "by": "172.30.0.221"}
+{"t": 37.293, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 113 safe in 234ms, asked for in 6ms, ready after 223ms"}
+{"t": 37.293, "answer": 84}
+{"t": 37.433, "server": "w1", "taps_took_in": [163], "waiting_in_holds": 4}
+{"t": 37.625, "server": "w1", "taps_took_in": [165], "waiting_in_holds": 4}
+{"t": 37.78, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.49004: Flags [P.], seq 1:621, ack 14, win 503, options [nop,no"}
+{"t": 37.78, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1114, win 503, options [nop,nop,TS val 7"}
+{"t": 37.78, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 265:270, ack 1114, win 503, options [no"}
+{"t": 37.782, "answer": 85}
+{"t": 37.784, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 114 safe in 316ms, asked for in 17ms, ready after 300ms"}
+{"t": 37.82, "server": "w1", "taps_took_in": [166], "waiting_in_holds": 2}
+{"t": 38.0, "server": "w1", "taps_took_in": [168], "waiting_in_holds": 4}
+{"t": 38.313, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1135, win 503, options [nop,nop,TS val 7"}
+{"t": 38.313, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 270:275, ack 1135, win 503, options [no"}
+{"t": 38.313, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 38.314, "heard": 82, "by": "172.30.0.221"}
+{"t": 38.314, "answer": 86}
+{"t": 38.315, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 115 safe in 320ms, asked for in 12ms, ready after 311ms"}
+{"t": 38.378, "server": "w1", "taps_took_in": [169], "waiting_in_holds": 2}
+{"t": 38.556, "server": "w1", "taps_took_in": [171], "waiting_in_holds": 4}
+{"t": 38.794, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1156, win 503, options [nop,nop,TS val 7"}
+{"t": 38.795, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 275:280, ack 1156, win 503, options [no"}
+{"t": 38.795, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 38.795, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 116 safe in 291ms, asked for in 7ms, ready after 285ms"}
+{"t": 38.796, "answer": 87}
+{"t": 38.796, "heard": 83, "by": "172.30.0.221"}
+{"t": 38.891, "server": "w1", "taps_took_in": [172], "waiting_in_holds": 2}
+{"t": 39.054, "server": "w1", "taps_took_in": [172], "waiting_in_holds": 3}
+{"t": 39.265, "server": "w1", "taps_took_in": [173], "waiting_in_holds": 3}
+{"t": 39.375, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1177, win 503, options [nop,nop,TS val 7"}
+{"t": 39.375, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 39.376, "heard": 84, "by": "172.30.0.221"}
+{"t": 39.377, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 117 safe in 297ms, asked for in 13ms, ready after 283ms"}
+{"t": 39.463, "server": "w1", "taps_took_in": [173], "waiting_in_holds": 1}
+{"t": 39.801, "server": "w1", "taps_took_in": [173], "waiting_in_holds": 2}
+{"t": 39.876, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 39.877, "heard": 85, "by": "172.30.0.221"}
+{"t": 39.878, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 118 safe in 462ms, asked for in 13ms, ready after 453ms"}
+{"t": 39.989, "server": "w1", "taps_took_in": [175], "waiting_in_holds": 2}
+{"t": 40.331, "server": "w1", "taps_took_in": [175], "waiting_in_holds": 1}
+{"t": 40.354, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [P.], seq 280:285, ack 1177, win 503, options [no"}
+{"t": 40.356, "answer": 88}
+{"t": 40.358, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 119 safe in 456ms, asked for in 15ms, ready after 445ms"}
+{"t": 40.5, "server": "w1", "taps_took_in": [176], "waiting_in_holds": 2}
+{"t": 40.657, "server": "w1", "taps_took_in": [177], "waiting_in_holds": 3}
+{"t": 40.96, "left": "w1", "by": "virtax-net-tun", "packet": "10.64.0.2.6379 > 172.30.0.1.40820: Flags [.], ack 1198, win 503, options [nop,nop,TS val 7"}
+{"t": 40.96, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 40.96, "left": "w1", "by": "net0", "packet": "172.30.0.221.51755 > 172.30.0.1.9999: UDP, length 3"}
+{"t": 40.963, "heard": 86, "by": "172.30.0.221"}
+{"t": 40.963, "heard": 87, "by": "172.30.0.221"}
+{"t": 40.964, "agent": "w1", "says": "mch_318181def3e0f56aeed8: epoch 120 safe in 319ms, asked for in 14ms, ready after 299ms"}
+{"t": 41.017, "server": "w1", "taps_took_in": [177], "waiting_in_holds": 0}
+{"t": 41.365, "server": "w1", "taps_took_in": [179], "waiting_in_holds": 2}
+{"t": 41.551, "answer": 89}
+{"t": 42.225, "heard": 88, "by": "172.30.0.221"}
+{"t": 42.872, "redis_has": 89}
+{"summary": {"same_process_and_memory": true, "before": {"machine": "mch_54031eac3b4220cb7b04", "redis_run_id": "a76cc4ec685d4ebd525197154957c573d60ce31d", "redis_process_id": 1, "redis_uptime_s": 8, "guest_boot_id": "a50829a1-e0a6-45e1-a340-b6623dd5e99a", "guest_uptime_s": 14.01}, "after": {"machine": "mch_318181def3e0f56aeed8", "redis_run_id": "a76cc4ec685d4ebd525197154957c573d60ce31d", "redis_process_id": 1, "redis_uptime_s": 61, "guest_boot_id": "a50829a1-e0a6-45e1-a340-b6623dd5e99a", "guest_uptime_s": 64.7}, "answers": 89, "last_answer": 89, "redis_has": 89, "confirmed_writes_lost": 0, "connection_went_on": true, "taken_over_at": 2.092, "last_answer_before_the_pause": {"t": 0.093, "answer": 31}, "first_answer_after_it": {"t": 4.473, "answer": 32}, "pause_s": 4.38, "machines_that_ran_at_the_same_time": {"w0": 1, "w1": 1}, "packets_that_left_the_old_server_after_the_takeover": 0, "numbers_heard": 88, "each_number_once_and_in_order": true}, "is_as_it_should_be": true}

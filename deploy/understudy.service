@@ -1,6 +1,8 @@
 [Unit]
 Description=Understudy: fault tolerance for virtax machines
 After=virtax-worker.service
+# The control node may be away for longer than five starts take.
+StartLimitIntervalSec=0
 
 [Service]
 # UNDERSTUDY_WORKER, VIRTAX_API and VIRTAX_API_KEY

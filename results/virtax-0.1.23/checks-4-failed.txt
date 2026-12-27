@@ -1,0 +1,44 @@
+The cluster: {'build': '517bf4dd52412aa4', 'differing': [], 'rules': 12}
+1. The agent dies. The hold stays shut, and the machine is taken over although its server lives.
+pass  the client goes on over its one connection: 24 confirmed
+pass  nothing leaves a hold whose agent is dead: []
+pass  a file written before the last safe point is there
+pass  a file written and synced after it is not: the old machine had ['early', 'late']
+pass  its old server has ended the old machine
+2. The server is cut off from the control node and the other agent, but it lives and still reaches its clients.
+pass  the machine is taken over: seen after 1.6 s
+FAIL  the client goes on over its one connection: the connection ended: TimeoutError('timed out')
+pass  the old machine still runs beside the new one, unheard
+pass  no packet of it leaves its server
+pass  both write to a disk of their own
+pass  the new one's file has each number once, in order: 394 numbers
+pass  once the cut heals, its server ends it
+FAIL  the client noticed nothing: the connection ended: TimeoutError('timed out')
+3. The cut comes after an epoch was confirmed and before it is let out, which is stretched to 8 s. It goes out beside the new machine.
+pass  the late epoch went out after the takeover: 1 packets
+pass  nothing of it went out before it was let out: first after 8.00 s
+FAIL  the client goes on, every number in order: the connection ended: TimeoutError('timed out')
+4. The server fails again before the new machine has a safe point of its own.
+pass  no confirmed write is lost: 96 confirmed, Redis has 97, the first successor had 0 safe points of its own
+5. The server loses its power and comes back, and nobody has taken its machine. virtax starts the machine from its disks.
+pass  it is taken back to its last safe point: 100 confirmed, Redis has 101
+6. The label is taken off.
+pass  its hold is opened: 2 writes in 3 s before, 3859 after
+pass  no point is left: []
+7. The machine is taken over, stopped by force and started from its disk alone. What it told is there, not only in its memory.
+pass  every number it told is on its disk: 2478 told, 0 missing
+pass  no disk is frozen before its machine is held still: {'captures': 238, 'disks_not_written': 117, 'disks_frozen_early': 0}
+8. The server loses its power, comes back, and later takes the machine again. It has the disk whole, not only what it had written out before the cut.
+pass  every number it told is on the disk that the returned server reads: 829 told, 0 missing
+9. A server is cut off from the control node and the other agent for a moment, ten times, for 1 to 5 s. Both agents may be wrong about each other then.
+FAIL  after each cut one machine is left, and the client goes on over its one connection: the connection ended: TimeoutError('timed out')
+10. Somebody makes two machines from points of one that was taken over once. Then the server of the original and of one of them loses its power.
+pass  the original and both forks are there after 20 s, each with a safe point of its own: ['fork-1', 'fork-2', 'original']
+pass  after the next power cut all three are there on the other server, each with a safe point of its own: [('fork-1', 'worker-0'), ('fork-2', 'worker-0'), ('original', 'worker-0')]
+pass  the public port leads to the original, which has every confirmed write: 82 confirmed, Redis has 87
+pass  each fork has what it had: {'fork-1': 41, 'fork-2': 44}
+pass  the client of the original goes on over its one connection: 122 confirmed
+pass  the points that somebody took are left alone: [True, True]
+11. The server loses its power, and somebody stops the new machine before its takeover is done. Later it is started again.
+pass  a machine that was stopped in the middle of its takeover is heard when it runs again, and has a safe point: it had let out 0 epochs before
+4 failed

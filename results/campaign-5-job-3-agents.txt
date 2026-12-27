@@ -1,0 +1,238 @@
+1798209435.355311 w1 mch_d8bcbfb0f6dfc9666c35: taken over from epoch 26
+1798209435.836334 w1 mch_85da49101315f6726bee: its hold is closed after 483 ms and 0 packets
+1798209436.967685 w1 mch_85da49101315f6726bee: in the place of mch_d8bcbfb0f6dfc9666c35 after 1615 ms; 1 callers
+1798209436.970035 w1 mch_85da49101315f6726bee: guarded from epoch 28
+1798209437.107007 w1 mch_85da49101315f6726bee: epoch 28 safe in 124ms, asked for in 3ms, ready after 119ms
+1798209437.449749 w1 mch_85da49101315f6726bee: epoch 29 safe in 176ms, asked for in 3ms, ready after 168ms
+1798209437.696364 w1 mch_85da49101315f6726bee: epoch 30 safe in 217ms, asked for in 4ms, ready after 213ms
+1798209438.031318 w1 mch_85da49101315f6726bee: epoch 31 safe in 164ms, asked for in 5ms, ready after 159ms
+1798209438.354030 w1 mch_85da49101315f6726bee: epoch 32 safe in 116ms, asked for in 3ms, ready after 110ms
+1798209461.626860 w0 mch_85da49101315f6726bee: taken over from epoch 55
+1798209461.998109 w0 mch_4013cddc2916447446f4: its hold is closed after 374 ms and 0 packets
+1798209463.098997 w0 mch_4013cddc2916447446f4: in the place of mch_85da49101315f6726bee after 1475 ms; 1 callers
+1798209463.100647 w0 mch_4013cddc2916447446f4: guarded from epoch 56
+1798209463.238003 w0 mch_4013cddc2916447446f4: epoch 56 safe in 123ms, asked for in 3ms, ready after 117ms
+1798209463.541877 w0 mch_4013cddc2916447446f4: epoch 57 safe in 150ms, asked for in 4ms, ready after 145ms
+1798209463.791003 w0 mch_4013cddc2916447446f4: epoch 58 safe in 196ms, asked for in 5ms, ready after 193ms
+1798209464.056720 w0 mch_4013cddc2916447446f4: epoch 59 safe in 142ms, asked for in 3ms, ready after 136ms
+1798209464.377686 w0 mch_4013cddc2916447446f4: epoch 60 safe in 136ms, asked for in 3ms, ready after 131ms
+1798209464.799712 w0 mch_4013cddc2916447446f4: epoch 61 safe in 217ms, asked for in 5ms, ready after 210ms
+1798209470.018696 w0 mch_4013cddc2916447446f4: epoch 62 safe in 185ms, asked for in 5ms, ready after 181ms
+1798209475.261858 w0 mch_4013cddc2916447446f4: epoch 63 safe in 197ms, asked for in 12ms, ready after 187ms
+1798209490.805714 w1 mch_4013cddc2916447446f4: taken over from epoch 94
+1798209491.221141 w1 mch_4f0c096eed1d8a57dfcf: its hold is closed after 419 ms and 0 packets
+1798209492.688219 w1 mch_4f0c096eed1d8a57dfcf: in the place of mch_4013cddc2916447446f4 after 1887 ms; 1 callers
+1798209492.690473 w1 mch_4f0c096eed1d8a57dfcf: guarded from epoch 95
+1798209492.856331 w1 mch_4f0c096eed1d8a57dfcf: epoch 95 safe in 151ms, asked for in 5ms, ready after 143ms
+1798209493.181390 w1 mch_4f0c096eed1d8a57dfcf: epoch 96 safe in 133ms, asked for in 3ms, ready after 127ms
+1798209493.452157 w1 mch_4f0c096eed1d8a57dfcf: epoch 97 safe in 191ms, asked for in 5ms, ready after 185ms
+1798209493.787279 w1 mch_4f0c096eed1d8a57dfcf: epoch 98 safe in 172ms, asked for in 3ms, ready after 169ms
+1798209494.270040 w1 mch_4f0c096eed1d8a57dfcf: epoch 99 safe in 271ms, asked for in 11ms, ready after 260ms
+1798209499.531520 w1 mch_4f0c096eed1d8a57dfcf: epoch 100 safe in 216ms, asked for in 6ms, ready after 209ms
+1798209504.844277 w1 mch_4f0c096eed1d8a57dfcf: epoch 101 safe in 291ms, asked for in 14ms, ready after 277ms
+1798209505.488654 w1 mch_4f0c096eed1d8a57dfcf: epoch 102 safe in 615ms, asked for in 19ms, ready after 607ms
+1798209518.572946 w0 mch_4f0c096eed1d8a57dfcf: taken over from epoch 128
+1798209519.049672 w0 mch_2fd22e6b77a1d8553772: its hold is closed after 481 ms and 0 packets
+1798209520.306210 w0 mch_2fd22e6b77a1d8553772: in the place of mch_4f0c096eed1d8a57dfcf after 1737 ms; 1 callers
+1798209520.308475 w0 mch_2fd22e6b77a1d8553772: guarded from epoch 130
+1798209520.459699 w0 mch_2fd22e6b77a1d8553772: epoch 130 safe in 137ms, asked for in 4ms, ready after 131ms
+1798209520.805281 w0 mch_2fd22e6b77a1d8553772: epoch 131 safe in 131ms, asked for in 5ms, ready after 123ms
+1798209521.096104 w0 mch_2fd22e6b77a1d8553772: epoch 132 safe in 225ms, asked for in 5ms, ready after 219ms
+1798209521.425780 w0 mch_2fd22e6b77a1d8553772: epoch 133 safe in 174ms, asked for in 4ms, ready after 169ms
+1798209521.700251 w0 mch_2fd22e6b77a1d8553772: epoch 134 safe in 147ms, asked for in 3ms, ready after 142ms
+1798209522.263851 w0 mch_2fd22e6b77a1d8553772: epoch 135 safe in 257ms, asked for in 9ms, ready after 250ms
+1798209522.572015 w0 mch_2fd22e6b77a1d8553772: epoch 136 safe in 282ms, asked for in 7ms, ready after 273ms
+1798209527.506433 w0 mch_2fd22e6b77a1d8553772: epoch 137 safe in 196ms, asked for in 7ms, ready after 183ms
+1798209532.751987 w0 mch_2fd22e6b77a1d8553772: epoch 138 safe in 218ms, asked for in 8ms, ready after 208ms
+1798209533.211869 w0 mch_2fd22e6b77a1d8553772: epoch 139 safe in 430ms, asked for in 17ms, ready after 422ms
+1798209548.751846 w1 mch_2fd22e6b77a1d8553772: taken over from epoch 169
+1798209549.188138 w1 mch_76c602bfa52687cc26c2: its hold is closed after 440 ms and 0 packets
+1798209550.216345 w1 mch_76c602bfa52687cc26c2: in the place of mch_2fd22e6b77a1d8553772 after 1468 ms; 1 callers
+1798209550.218356 w1 mch_76c602bfa52687cc26c2: guarded from epoch 170
+1798209550.385634 w1 mch_76c602bfa52687cc26c2: epoch 170 safe in 154ms, asked for in 8ms, ready after 149ms
+1798209550.731416 w1 mch_76c602bfa52687cc26c2: epoch 171 safe in 112ms, asked for in 3ms, ready after 107ms
+1798209551.044467 w1 mch_76c602bfa52687cc26c2: epoch 172 safe in 107ms, asked for in 4ms, ready after 102ms
+1798209551.325572 w1 mch_76c602bfa52687cc26c2: epoch 173 safe in 153ms, asked for in 4ms, ready after 150ms
+1798209551.784430 w1 mch_76c602bfa52687cc26c2: epoch 174 safe in 229ms, asked for in 12ms, ready after 219ms
+1798209556.427141 w1 mch_76c602bfa52687cc26c2: epoch 175 safe in 154ms, asked for in 4ms, ready after 146ms
+1798209557.043883 w1 mch_76c602bfa52687cc26c2: epoch 176 safe in 205ms, asked for in 8ms, ready after 198ms
+1798209562.348709 w1 mch_76c602bfa52687cc26c2: epoch 177 safe in 245ms, asked for in 12ms, ready after 239ms
+1798209576.871566 w0 mch_76c602bfa52687cc26c2: taken over from epoch 206
+1798209577.405732 w0 mch_26e5501d0e93e6b5f646: its hold is closed after 538 ms and 0 packets
+1798209578.503998 w0 mch_26e5501d0e93e6b5f646: in the place of mch_76c602bfa52687cc26c2 after 1636 ms; 1 callers
+1798209578.505642 w0 mch_26e5501d0e93e6b5f646: guarded from epoch 207
+1798209578.650534 w0 mch_26e5501d0e93e6b5f646: epoch 207 safe in 132ms, asked for in 4ms, ready after 127ms
+1798209578.943228 w0 mch_26e5501d0e93e6b5f646: epoch 208 safe in 164ms, asked for in 4ms, ready after 158ms
+1798209579.195992 w0 mch_26e5501d0e93e6b5f646: epoch 209 safe in 215ms, asked for in 4ms, ready after 211ms
+1798209579.479182 w0 mch_26e5501d0e93e6b5f646: epoch 210 safe in 176ms, asked for in 5ms, ready after 171ms
+1798209579.781696 w0 mch_26e5501d0e93e6b5f646: epoch 211 safe in 145ms, asked for in 7ms, ready after 140ms
+1798209580.180539 w0 mch_26e5501d0e93e6b5f646: epoch 212 safe in 304ms, asked for in 12ms, ready after 297ms
+1798209580.582263 w0 mch_26e5501d0e93e6b5f646: epoch 213 safe in 240ms, asked for in 8ms, ready after 234ms
+1798209584.980193 w0 mch_26e5501d0e93e6b5f646: epoch 214 safe in 164ms, asked for in 5ms, ready after 156ms
+1798209590.365404 w0 mch_26e5501d0e93e6b5f646: epoch 215 safe in 329ms, asked for in 9ms, ready after 312ms
+1798209602.643102 w1 mch_26e5501d0e93e6b5f646: taken over from epoch 234
+1798209603.151542 w1 mch_4673875ad02dde1a449f: its hold is closed after 513 ms and 0 packets
+1798209604.291796 w1 mch_4673875ad02dde1a449f: in the place of mch_26e5501d0e93e6b5f646 after 1653 ms; 1 callers
+1798209604.293786 w1 mch_4673875ad02dde1a449f: guarded from epoch 235
+1798209604.453892 w1 mch_4673875ad02dde1a449f: epoch 235 safe in 143ms, asked for in 5ms, ready after 139ms
+1798209604.779569 w1 mch_4673875ad02dde1a449f: epoch 236 safe in 136ms, asked for in 5ms, ready after 129ms
+1798209605.064252 w1 mch_4673875ad02dde1a449f: epoch 237 safe in 169ms, asked for in 5ms, ready after 165ms
+1798209605.381358 w1 mch_4673875ad02dde1a449f: epoch 238 safe in 136ms, asked for in 4ms, ready after 130ms
+1798209605.749930 w1 mch_4673875ad02dde1a449f: epoch 239 safe in 272ms, asked for in 15ms, ready after 263ms
+1798209606.069560 w1 mch_4673875ad02dde1a449f: epoch 240 safe in 212ms, asked for in 6ms, ready after 201ms
+1798209610.557171 w1 mch_4673875ad02dde1a449f: epoch 241 safe in 137ms, asked for in 10ms, ready after 131ms
+1798209615.790564 w1 mch_4673875ad02dde1a449f: epoch 242 safe in 211ms, asked for in 16ms, ready after 194ms
+1798209616.283506 w1 mch_4673875ad02dde1a449f: epoch 243 safe in 465ms, asked for in 14ms, ready after 447ms
+1798209616.608359 w1 mch_4673875ad02dde1a449f: epoch 244 safe in 261ms, asked for in 17ms, ready after 253ms
+1798209628.989270 w0 mch_4673875ad02dde1a449f: taken over from epoch 264
+1798209629.415059 w0 mch_5d00a8798a602c761588: its hold is closed after 429 ms and 0 packets
+1798209630.421640 w0 mch_5d00a8798a602c761588: in the place of mch_4673875ad02dde1a449f after 1435 ms; 1 callers
+1798209630.423233 w0 mch_5d00a8798a602c761588: guarded from epoch 266
+1798209630.570476 w0 mch_5d00a8798a602c761588: epoch 266 safe in 133ms, asked for in 5ms, ready after 126ms
+1798209630.830416 w0 mch_5d00a8798a602c761588: epoch 267 safe in 144ms, asked for in 4ms, ready after 138ms
+1798209631.082860 w0 mch_5d00a8798a602c761588: epoch 268 safe in 132ms, asked for in 9ms, ready after 126ms
+1798209631.408108 w0 mch_5d00a8798a602c761588: epoch 269 safe in 119ms, asked for in 4ms, ready after 115ms
+1798209631.798501 w0 mch_5d00a8798a602c761588: epoch 270 safe in 213ms, asked for in 5ms, ready after 206ms
+1798209636.993865 w0 mch_5d00a8798a602c761588: epoch 271 safe in 158ms, asked for in 8ms, ready after 152ms
+1798209642.255543 w0 mch_5d00a8798a602c761588: epoch 272 safe in 236ms, asked for in 19ms, ready after 228ms
+1798209642.494945 w0 mch_5d00a8798a602c761588: epoch 273 safe in 218ms, asked for in 10ms, ready after 207ms
+1798209646.699127 w0 mch_5d00a8798a602c761588: epoch 274 safe in 173ms, asked for in 4ms, ready after 163ms
+1798209647.025033 w0 mch_5d00a8798a602c761588: epoch 275 safe in 177ms, asked for in 5ms, ready after 169ms
+1798209652.279209 w1 mch_5d00a8798a602c761588: taken over from epoch 289
+1798209652.671184 w1 mch_f056b887a9a45451a4e6: its hold is closed after 396 ms and 0 packets
+1798209653.851093 w1 mch_f056b887a9a45451a4e6: in the place of mch_5d00a8798a602c761588 after 1576 ms; 1 callers
+1798209653.852633 w1 mch_f056b887a9a45451a4e6: guarded from epoch 290
+1798209654.015033 w1 mch_f056b887a9a45451a4e6: epoch 290 safe in 148ms, asked for in 4ms, ready after 141ms
+1798209654.321385 w1 mch_f056b887a9a45451a4e6: epoch 291 safe in 143ms, asked for in 4ms, ready after 138ms
+1798209654.584639 w1 mch_f056b887a9a45451a4e6: epoch 292 safe in 224ms, asked for in 3ms, ready after 220ms
+1798209654.891265 w1 mch_f056b887a9a45451a4e6: epoch 293 safe in 155ms, asked for in 4ms, ready after 150ms
+1798209655.234504 w1 mch_f056b887a9a45451a4e6: epoch 294 safe in 135ms, asked for in 4ms, ready after 129ms
+1798209655.684859 w1 mch_f056b887a9a45451a4e6: epoch 295 safe in 226ms, asked for in 5ms, ready after 216ms
+1798209660.907938 w1 mch_f056b887a9a45451a4e6: epoch 296 safe in 187ms, asked for in 13ms, ready after 180ms
+1798209666.192836 w1 mch_f056b887a9a45451a4e6: epoch 297 safe in 260ms, asked for in 14ms, ready after 251ms
+1798209666.567617 w1 mch_f056b887a9a45451a4e6: epoch 298 safe in 354ms, asked for in 16ms, ready after 347ms
+1798209666.899093 w1 mch_f056b887a9a45451a4e6: epoch 299 safe in 314ms, asked for in 20ms, ready after 304ms
+1798209670.944686 w1 mch_f056b887a9a45451a4e6: epoch 300 safe in 225ms, asked for in 5ms, ready after 219ms
+1798209671.391356 w1 mch_f056b887a9a45451a4e6: epoch 301 safe in 188ms, asked for in 8ms, ready after 178ms
+1798209671.732909 w1 mch_f056b887a9a45451a4e6: epoch 302 safe in 191ms, asked for in 6ms, ready after 182ms
+1798209672.057598 w1 mch_f056b887a9a45451a4e6: epoch 303 safe in 152ms, asked for in 6ms, ready after 146ms
+1798209672.405402 w1 mch_f056b887a9a45451a4e6: epoch 304 safe in 171ms, asked for in 5ms, ready after 163ms
+1798209672.709742 w1 mch_f056b887a9a45451a4e6: epoch 305 safe in 170ms, asked for in 7ms, ready after 162ms
+1798209681.601074 w0 mch_f056b887a9a45451a4e6: taken over from epoch 328
+1798209682.069005 w0 mch_4137fc4e5f9457692077: its hold is closed after 471 ms and 0 packets
+1798209683.195675 w0 mch_4137fc4e5f9457692077: in the place of mch_f056b887a9a45451a4e6 after 1598 ms; 1 callers
+1798209683.197671 w0 mch_4137fc4e5f9457692077: guarded from epoch 329
+1798209683.378505 w0 mch_4137fc4e5f9457692077: epoch 329 safe in 167ms, asked for in 6ms, ready after 159ms
+1798209683.771679 w0 mch_4137fc4e5f9457692077: epoch 330 safe in 107ms, asked for in 4ms, ready after 100ms
+1798209684.090748 w0 mch_4137fc4e5f9457692077: epoch 331 safe in 279ms, asked for in 5ms, ready after 273ms
+1798209684.373599 w0 mch_4137fc4e5f9457692077: epoch 332 safe in 154ms, asked for in 5ms, ready after 147ms
+1798209684.686347 w0 mch_4137fc4e5f9457692077: epoch 333 safe in 136ms, asked for in 5ms, ready after 128ms
+1798209685.099264 w0 mch_4137fc4e5f9457692077: epoch 334 safe in 202ms, asked for in 12ms, ready after 192ms
+1798209687.986685 w0 mch_4137fc4e5f9457692077: epoch 335 safe in 167ms, asked for in 9ms, ready after 160ms
+1798209690.385542 w0 mch_4137fc4e5f9457692077: epoch 336 safe in 236ms, asked for in 7ms, ready after 227ms
+1798209695.763676 w0 mch_4137fc4e5f9457692077: epoch 337 safe in 348ms, asked for in 23ms, ready after 338ms
+1798209696.240693 w0 mch_4137fc4e5f9457692077: epoch 338 safe in 454ms, asked for in 7ms, ready after 441ms
+1798209696.750902 w0 mch_4137fc4e5f9457692077: epoch 339 safe in 476ms, asked for in 14ms, ready after 460ms
+1798209707.596214 w1 mch_4137fc4e5f9457692077: taken over from epoch 358
+1798209708.064634 w1 mch_7eb34416270d14de1547: its hold is closed after 472 ms and 0 packets
+1798209709.490219 w1 mch_7eb34416270d14de1547: in the place of mch_4137fc4e5f9457692077 after 1898 ms; 1 callers
+1798209709.493086 w1 mch_7eb34416270d14de1547: guarded from epoch 360
+1798209709.655813 w1 mch_7eb34416270d14de1547: epoch 360 safe in 148ms, asked for in 8ms, ready after 142ms
+1798209709.990235 w1 mch_7eb34416270d14de1547: epoch 361 safe in 229ms, asked for in 6ms, ready after 223ms
+1798209710.275363 w1 mch_7eb34416270d14de1547: epoch 362 safe in 168ms, asked for in 4ms, ready after 162ms
+1798209710.576218 w1 mch_7eb34416270d14de1547: epoch 363 safe in 150ms, asked for in 5ms, ready after 144ms
+1798209710.874016 w1 mch_7eb34416270d14de1547: epoch 364 safe in 213ms, asked for in 19ms, ready after 205ms
+1798209711.308467 w1 mch_7eb34416270d14de1547: epoch 365 safe in 286ms, asked for in 12ms, ready after 279ms
+1798209715.773226 w1 mch_7eb34416270d14de1547: epoch 366 safe in 155ms, asked for in 7ms, ready after 148ms
+1798209721.006679 w1 mch_7eb34416270d14de1547: epoch 367 safe in 205ms, asked for in 26ms, ready after 199ms
+1798209721.402300 w1 mch_7eb34416270d14de1547: epoch 368 safe in 369ms, asked for in 12ms, ready after 360ms
+1798209737.189132 w0 mch_7eb34416270d14de1547: taken over from epoch 399
+1798209737.606586 w0 mch_016ff57aa82329e710c6: its hold is closed after 419 ms and 0 packets
+1798209738.630224 w0 mch_016ff57aa82329e710c6: in the place of mch_7eb34416270d14de1547 after 1445 ms; 1 callers
+1798209738.632211 w0 mch_016ff57aa82329e710c6: guarded from epoch 400
+1798209738.770741 w0 mch_016ff57aa82329e710c6: epoch 400 safe in 125ms, asked for in 5ms, ready after 120ms
+1798209739.203058 w0 mch_016ff57aa82329e710c6: epoch 401 safe in 168ms, asked for in 5ms, ready after 163ms
+1798209739.552029 w0 mch_016ff57aa82329e710c6: epoch 402 safe in 293ms, asked for in 8ms, ready after 287ms
+1798209739.871651 w0 mch_016ff57aa82329e710c6: epoch 403 safe in 203ms, asked for in 5ms, ready after 195ms
+1798209740.266152 w0 mch_016ff57aa82329e710c6: epoch 404 safe in 180ms, asked for in 6ms, ready after 175ms
+1798209740.650120 w0 mch_016ff57aa82329e710c6: epoch 405 safe in 361ms, asked for in 21ms, ready after 353ms
+1798209741.047632 w0 mch_016ff57aa82329e710c6: epoch 406 safe in 378ms, asked for in 6ms, ready after 367ms
+1798209741.395388 w0 mch_016ff57aa82329e710c6: epoch 407 safe in 240ms, asked for in 6ms, ready after 233ms
+1798209745.832977 w0 mch_016ff57aa82329e710c6: epoch 408 safe in 146ms, asked for in 6ms, ready after 138ms
+1798209751.146938 w0 mch_016ff57aa82329e710c6: epoch 409 safe in 286ms, asked for in 30ms, ready after 274ms
+1798209751.683212 w0 mch_016ff57aa82329e710c6: epoch 410 safe in 504ms, asked for in 28ms, ready after 490ms
+1798209752.214143 w0 mch_016ff57aa82329e710c6: epoch 411 safe in 507ms, asked for in 15ms, ready after 498ms
+1798209765.427712 w1 mch_016ff57aa82329e710c6: taken over from epoch 440
+1798209765.896395 w1 mch_fc9b58a43d814c8e9fca: its hold is closed after 472 ms and 0 packets
+1798209766.949498 w1 mch_fc9b58a43d814c8e9fca: in the place of mch_016ff57aa82329e710c6 after 1526 ms; 1 callers
+1798209766.952242 w1 mch_fc9b58a43d814c8e9fca: guarded from epoch 441
+1798209767.108497 w1 mch_fc9b58a43d814c8e9fca: epoch 441 safe in 142ms, asked for in 5ms, ready after 136ms
+1798209767.339965 w1 mch_fc9b58a43d814c8e9fca: epoch 442 safe in 214ms, asked for in 4ms, ready after 208ms
+1798209767.594137 w1 mch_fc9b58a43d814c8e9fca: epoch 443 safe in 212ms, asked for in 4ms, ready after 206ms
+1798209767.860173 w1 mch_fc9b58a43d814c8e9fca: epoch 444 safe in 147ms, asked for in 4ms, ready after 143ms
+1798209768.295634 w1 mch_fc9b58a43d814c8e9fca: epoch 445 safe in 245ms, asked for in 7ms, ready after 239ms
+1798209773.544769 w1 mch_fc9b58a43d814c8e9fca: epoch 446 safe in 212ms, asked for in 13ms, ready after 202ms
+1798209778.967316 w1 mch_fc9b58a43d814c8e9fca: epoch 447 safe in 338ms, asked for in 21ms, ready after 327ms
+1798209789.450639 w0 mch_fc9b58a43d814c8e9fca: taken over from epoch 464
+1798209789.893932 w0 mch_dece1c5d7b387b743eaa: its hold is closed after 447 ms and 0 packets
+1798209791.053406 w0 mch_dece1c5d7b387b743eaa: in the place of mch_fc9b58a43d814c8e9fca after 1607 ms; 1 callers
+1798209791.055248 w0 mch_dece1c5d7b387b743eaa: guarded from epoch 465
+1798209791.213229 w0 mch_dece1c5d7b387b743eaa: epoch 465 safe in 143ms, asked for in 6ms, ready after 136ms
+1798209791.768027 w0 mch_dece1c5d7b387b743eaa: epoch 466 safe in 254ms, asked for in 4ms, ready after 246ms
+1798209792.004732 w0 mch_dece1c5d7b387b743eaa: epoch 467 safe in 219ms, asked for in 4ms, ready after 215ms
+1798209792.268274 w0 mch_dece1c5d7b387b743eaa: epoch 468 safe in 104ms, asked for in 3ms, ready after 98ms
+1798209792.737210 w0 mch_dece1c5d7b387b743eaa: epoch 469 safe in 210ms, asked for in 11ms, ready after 203ms
+1798209797.995341 w0 mch_dece1c5d7b387b743eaa: epoch 470 safe in 222ms, asked for in 7ms, ready after 216ms
+1798209803.254528 w0 mch_dece1c5d7b387b743eaa: epoch 471 safe in 228ms, asked for in 17ms, ready after 207ms
+1798209803.620891 w0 mch_dece1c5d7b387b743eaa: epoch 472 safe in 338ms, asked for in 11ms, ready after 328ms
+1798209807.512958 w0 mch_dece1c5d7b387b743eaa: epoch 473 safe in 158ms, asked for in 8ms, ready after 147ms
+1798209807.859366 w0 mch_dece1c5d7b387b743eaa: epoch 474 safe in 171ms, asked for in 3ms, ready after 165ms
+1798209808.159921 w0 mch_dece1c5d7b387b743eaa: epoch 475 safe in 146ms, asked for in 5ms, ready after 143ms
+1798209808.472130 w0 mch_dece1c5d7b387b743eaa: epoch 476 safe in 144ms, asked for in 4ms, ready after 138ms
+1798209808.784438 w0 mch_dece1c5d7b387b743eaa: epoch 477 safe in 165ms, asked for in 7ms, ready after 156ms
+1798209814.757552 w1 mch_dece1c5d7b387b743eaa: taken over from epoch 493
+1798209815.161941 w1 mch_bf0cf9c87ad965705eaa: its hold is closed after 408 ms and 0 packets
+1798209816.272208 w1 mch_bf0cf9c87ad965705eaa: in the place of mch_dece1c5d7b387b743eaa after 1518 ms; 1 callers
+1798209816.274754 w1 mch_bf0cf9c87ad965705eaa: guarded from epoch 494
+1798209816.423152 w1 mch_bf0cf9c87ad965705eaa: epoch 494 safe in 134ms, asked for in 7ms, ready after 128ms
+1798209816.711918 w1 mch_bf0cf9c87ad965705eaa: epoch 495 safe in 161ms, asked for in 6ms, ready after 152ms
+1798209817.007031 w1 mch_bf0cf9c87ad965705eaa: epoch 496 safe in 139ms, asked for in 4ms, ready after 133ms
+1798209817.316233 w1 mch_bf0cf9c87ad965705eaa: epoch 497 safe in 144ms, asked for in 4ms, ready after 140ms
+1798209817.886024 w1 mch_bf0cf9c87ad965705eaa: epoch 498 safe in 238ms, asked for in 14ms, ready after 233ms
+1798209823.125347 w1 mch_bf0cf9c87ad965705eaa: epoch 499 safe in 200ms, asked for in 4ms, ready after 188ms
+1798209828.427083 w1 mch_bf0cf9c87ad965705eaa: epoch 500 safe in 244ms, asked for in 13ms, ready after 229ms
+1798209833.363338 w1 mch_bf0cf9c87ad965705eaa: epoch 501 safe in 202ms, asked for in 4ms, ready after 191ms
+1798209833.714553 w1 mch_bf0cf9c87ad965705eaa: epoch 502 safe in 181ms, asked for in 7ms, ready after 172ms
+1798209838.395509 w0 mch_bf0cf9c87ad965705eaa: taken over from epoch 511
+1798209838.842264 w0 mch_133acd1ffab899f2a6ae: its hold is closed after 452 ms and 0 packets
+1798209839.941924 w0 mch_133acd1ffab899f2a6ae: in the place of mch_bf0cf9c87ad965705eaa after 1551 ms; 1 callers
+1798209839.945655 w0 mch_133acd1ffab899f2a6ae: guarded from epoch 513
+1798209840.096781 w0 mch_133acd1ffab899f2a6ae: epoch 513 safe in 137ms, asked for in 6ms, ready after 131ms
+1798209840.545836 w0 mch_133acd1ffab899f2a6ae: epoch 514 safe in 181ms, asked for in 7ms, ready after 176ms
+1798209840.862575 w0 mch_133acd1ffab899f2a6ae: epoch 515 safe in 117ms, asked for in 4ms, ready after 110ms
+1798209841.128470 w0 mch_133acd1ffab899f2a6ae: epoch 516 safe in 132ms, asked for in 5ms, ready after 127ms
+1798209841.424149 w0 mch_133acd1ffab899f2a6ae: epoch 517 safe in 140ms, asked for in 4ms, ready after 136ms
+1798209841.870200 w0 mch_133acd1ffab899f2a6ae: epoch 518 safe in 207ms, asked for in 6ms, ready after 199ms
+1798209847.130276 w0 mch_133acd1ffab899f2a6ae: epoch 519 safe in 219ms, asked for in 9ms, ready after 208ms
+1798209852.395683 w0 mch_133acd1ffab899f2a6ae: epoch 520 safe in 224ms, asked for in 18ms, ready after 212ms
+1798209857.492145 w0 mch_133acd1ffab899f2a6ae: epoch 521 safe in 157ms, asked for in 8ms, ready after 148ms
+1798209857.801907 w0 mch_133acd1ffab899f2a6ae: epoch 522 safe in 180ms, asked for in 6ms, ready after 174ms
+1798209858.103091 w0 mch_133acd1ffab899f2a6ae: epoch 523 safe in 136ms, asked for in 6ms, ready after 128ms
+1798209858.409948 w0 mch_133acd1ffab899f2a6ae: epoch 524 safe in 161ms, asked for in 4ms, ready after 156ms
+1798209858.725444 w0 mch_133acd1ffab899f2a6ae: epoch 525 safe in 139ms, asked for in 3ms, ready after 133ms
+1798209866.129398 w1 mch_133acd1ffab899f2a6ae: taken over from epoch 543
+1798209866.494294 w1 mch_453e61997d3bf4046912: its hold is closed after 369 ms and 0 packets
+1798209867.541673 w1 mch_453e61997d3bf4046912: in the place of mch_133acd1ffab899f2a6ae after 1416 ms; 1 callers
+1798209867.543016 w1 mch_453e61997d3bf4046912: guarded from epoch 544
+1798209867.699605 w1 mch_453e61997d3bf4046912: epoch 544 safe in 143ms, asked for in 7ms, ready after 137ms
+1798209868.005793 w1 mch_453e61997d3bf4046912: epoch 545 safe in 144ms, asked for in 7ms, ready after 138ms
+1798209868.283932 w1 mch_453e61997d3bf4046912: epoch 546 safe in 139ms, asked for in 5ms, ready after 133ms
+1798209868.595431 w1 mch_453e61997d3bf4046912: epoch 547 safe in 173ms, asked for in 6ms, ready after 166ms
+1798209868.885562 w1 mch_453e61997d3bf4046912: epoch 548 safe in 114ms, asked for in 4ms, ready after 108ms
+1798209869.242319 w1 mch_453e61997d3bf4046912: epoch 549 safe in 133ms, asked for in 4ms, ready after 128ms
+1798209869.652063 w1 mch_453e61997d3bf4046912: epoch 550 safe in 195ms, asked for in 8ms, ready after 189ms
+1798209874.897064 w1 mch_453e61997d3bf4046912: epoch 551 safe in 220ms, asked for in 16ms, ready after 211ms
+1798209875.212056 w1 mch_453e61997d3bf4046912: epoch 552 safe in 292ms, asked for in 9ms, ready after 278ms
+1798209880.256715 w1 mch_453e61997d3bf4046912: epoch 553 safe in 291ms, asked for in 31ms, ready after 280ms
+1798209885.482757 w1 mch_453e61997d3bf4046912: epoch 554 safe in 199ms, asked for in 8ms, ready after 193ms
+1798209890.648158 w1 mch_453e61997d3bf4046912: epoch 555 safe in 145ms, asked for in 6ms, ready after 138ms
