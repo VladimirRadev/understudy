@@ -151,7 +151,7 @@ def processes():
     """virtax's worker and the machine's process die on a server that lives, as when its memory is used up. The worker comes back and starts the machine
     again from its disks. After that three things that look the same to an agent that did not see them, and are not: somebody stops the machine, hibernates
     it, or takes its net away, and takes that back at once. And at the end the control node starts again too, and does not remember what happened."""
-    import late
+    import late; late.clean()  # the kill meets every machine on the server, and four guests that boot at once there take more than a minute
     _, port = cuts.start("processes-" + time.strftime("%H%M%S"), "--label understudy=on"); until("a safe point", safe); writer = Writer(port); writer.start(); time.sleep(4)
     late.fail("killed", 0.1)[1].wait(60); died = time.time()
     went_on = holds("the client goes on", lambda: writer.wrong or writer.replies[-1][0] > died + 1, 60) and writer.wrong is None; told = writer.confirmed; found = has(port)
@@ -170,11 +170,11 @@ def processes():
     m, had, same = at_once("hibernate {} --wait", "wake {} --wait"); check("one that somebody hibernates and wakes at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
     net = next(d for d in vj(f"machine get {m}")["shape"]["devices"] if "address" in d)
     m, had, same = at_once("unplug {} eth0", f"plug {{}} net eth0 {net['network']}"); check("one whose net somebody takes away and gives back at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
-    [cuts.ask(port, b"INCR", b"n") for _ in range(5)]; m = until("a safe point", safe)["id"]; wire = Wire("w0", m); late.fail("killed", 0.1)[1].wait(60); died = float(on("w0", "date +%s.%N")); on("ctl", "sudo systemctl restart virtax-control")
-    until("it runs anew", lambda: int(on("w0", f"sudo journalctl -u virtax-worker -o cat -q --since @{int(died)} | grep -c 'the machine runs.*{m}' || true")))
-    last = on("w0", f"cat /run/understudy/{m}").split()[0]; heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=3), 40); there = [p["id"] for p in until("the points", lambda: vj("point list")).get("points", []) if p["of"] == m]
-    check("when virtax does not remember why a machine runs anew, it is not heard, and its last point alone is kept", not heard and there == [last], on("w0", f"sudo journalctl -u understudy -o cat -q | grep {m} | tail -1").strip())
-    opened = float(on("w0", "date +%s.%N")); vx(f"machine update {m} --label understudy=off"); check("once its label is taken off, it goes on as it is", holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG", 60) and not vj("point list").get("points"), f"Redis has {has(port)}")
+    [cuts.ask(port, b"INCR", b"n") for _ in range(5)]; now = until("a safe point", safe); m, vm = now["id"], "w" + now["on"][-1]; wire = Wire(vm, m); late.fail("killed", 0.1, vm)[1].wait(60); died = float(on(vm, "date +%s.%N")); on("ctl", "sudo systemctl restart virtax-control")
+    until("it runs anew", lambda: int(on(vm, f"sudo journalctl -u virtax-worker -o cat -q --since @{int(died)} | grep -c 'the machine runs.*{m}' || true")))
+    last = on(vm, f"cat /run/understudy/{m}").split()[0]; heard = holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=3), 40); there = [p["id"] for p in until("the points", lambda: vj("point list")).get("points", []) if p["of"] == m]
+    check("when virtax does not remember why a machine runs anew, it is not heard, and its last point alone is kept", not heard and there == [last], on(vm, f"sudo journalctl -u understudy -o cat -q | grep {m} | tail -1").strip())
+    opened = float(on(vm, "date +%s.%N")); vx(f"machine update {m} --label understudy=off"); check("once its label is taken off, it goes on as it is", holds("Redis answers", lambda: cuts.ask(port, b"PING", wait=5) == b"PONG", 60) and not vj("point list").get("points"), f"Redis has {has(port)}")
     time.sleep(1); runs = wire.end(); left, after = wire.left(died + 1, opened)[0], wire.left(opened)[0]
     check("nothing of a run that nobody asked for leaves the server, although it speaks", left == 0 and after > 0 and runs[-1]["said"] > 0, f"it said {runs[-1]['said']} packets at its tap, {left} left the server before the label was taken off, {after} after it")
 

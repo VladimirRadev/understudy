@@ -17,12 +17,12 @@ RESET = "echo b > /proc/sysrq-trigger"
 DELAYS = 0, 0.03, 0.06, 0.1, 0.2, 0.3
 OPEN = 0.02, 0.03, 0.01, 0.04, 0.05, 0.025  # for a reset: the point is asked for by then, and the worker has often not taken it yet
 
-def fail(how, delay):
-    """Waits on worker-0 for the agent's next opening, says when that was, and then waits for DELAY s. A reset ends the connection to the server
+def fail(how, delay, vm="w0"):
+    """Waits on that server for the agent's next opening, says when that was, and then waits for DELAY s. A reset ends the connection to the server
     too, so what it says needs a moment to get out."""
     delay = delay if how in FAIL else max(delay, 0.01)
     line = f"exec 3< <(journalctl -fn0 -u understudy -o cat 2>/dev/null); while read -r l <&3; do case $l in *'safe in'*) break;; esac; done; date +%s.%N; sleep {delay}; {FAIL.get(how, RESET)}"
-    return delay, subprocess.Popen([f"{cuts.here}/on", "w0", f"sudo bash -c \"{line.replace('$', chr(92) + '$')}\""], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    return delay, subprocess.Popen([f"{cuts.here}/on", vm, f"sudo bash -c \"{line.replace('$', chr(92) + '$')}\""], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
 
 def clean():
     """No machine and no point is left, so that the lab's memory is enough for the next round."""
