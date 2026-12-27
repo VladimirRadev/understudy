@@ -5,6 +5,9 @@
 //!
 //! The second model is of a machine that is taken over again before it has let anything out, while an agent that is late
 //! still wants to start the first machine from its old point.
+//!
+//! The third is of a machine whose process dies together with its worker on a server that lives. The worker comes back, starts the
+//! machine again from its disks, and takes the points that were asked for before of that new run (virtax's issue 2414).
 
 use std::collections::HashSet;
 use std::fmt::Debug;
@@ -205,4 +208,122 @@ fn a_chain_of_takeovers_always_goes_on_and_never_back() {
     assert_eq!(bad(&[Look, Remove, Open]), [true, false, false], "a late agent was quicker than the removal");
     assert_eq!(bad(&[Remove, Look, Open]), [false, true, false], "the machine was fenced before its point was ready");
     assert_eq!(bad(&[Look, RemoveOfTwo, Look, Open]), [true, false, false], "a point from further back is left");
+}
+
+/// Where the machine is: its first run goes on, its process and its worker are dead, or the worker is back and has started it again.
+/// The new run can be behind the same tap and the same hold.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Hash, Debug, Default)]
+enum Runs {
+    #[default]
+    First,
+    Dead,
+    Again,
+}
+
+/// How far the guard is with the epoch that waits.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
+enum Guard {
+    #[default]
+    Waits,
+    SawReady,
+    SawProcess,
+    Noted,
+    Opened,
+}
+
+/// Sets of points are bits, as above.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
+struct Rerun {
+    runs: Runs,
+    asked: u8,
+    taken: u8,
+    /// Those of them that were taken of the second run.
+    wrong: u8,
+    ready: u8,
+    gone: u8,
+    /// The agent: the epoch that waits, if it knows of one, and the point that its note names. The note outlives the agent.
+    waiting: u8,
+    guard: Guard,
+    note: u8,
+    let_out: u8,
+    /// The point that the machine was taken back to.
+    back_to: Option<u8>,
+}
+
+/// To which of the points that are there an agent goes back.
+#[derive(Clone, Copy, PartialEq)]
+enum Back {
+    Noted,
+    Newest,
+    Oldest,
+}
+
+fn next_in_rerun(s: Rerun, steps: &[Guard], back: Back) -> Vec<Rerun> {
+    if s.back_to.is_some() {
+        return Vec::new();
+    }
+    let idle = Rerun { waiting: 0, guard: Guard::Waits, ..s };
+    let mut all = vec![idle]; // the agent dies, and another one begins
+    match s.runs {
+        Runs::First => all.push(Rerun { runs: Runs::Dead, ..s }),
+        Runs::Dead => all.push(Rerun { runs: Runs::Again, ..s }),
+        Runs::Again => {}
+    }
+    if s.waiting == 0 && s.asked < EPOCHS && s.runs != Runs::Again {
+        all.push(Rerun { asked: s.asked + 1, waiting: s.asked + 1, ..idle });
+    }
+    for point in (1..=s.asked).filter(|point| !has(s.gone, (*point).into())) {
+        if has(s.taken, point.into()) {
+            all.push(Rerun { ready: s.ready | 1 << point, ..s });
+        } else if s.runs != Runs::Dead {
+            let wrong = if s.runs == Runs::Again { s.wrong | 1 << point } else { s.wrong };
+            all.push(Rerun { taken: s.taken | 1 << point, wrong, ..s });
+        }
+    }
+    // What the guard does next with the epoch that waits, if it may. Between any two of its steps everything else can happen.
+    let done = steps.iter().position(|step| *step == s.guard).map_or(0, |at| at + 1);
+    if s.waiting > 0 && done < steps.len() {
+        let after = Rerun { guard: steps[done], ..s };
+        match steps[done] {
+            Guard::Waits => {}
+            Guard::SawReady if has(s.ready, s.waiting.into()) => all.push(after),
+            Guard::SawProcess if s.runs == Runs::First => all.push(after),
+            Guard::Noted => all.push(Rerun { note: s.waiting, ..after }),
+            Guard::Opened => all.push(Rerun { let_out: s.waiting, ..after }),
+            Guard::SawReady | Guard::SawProcess => {}
+        }
+    } else if s.waiting > 0 {
+        all.push(Rerun { gone: s.gone | ((1 << s.waiting) - 1), ..idle }); // the points before it are removed
+    }
+    if s.runs == Runs::Again && s.waiting == 0 && s.note > 0 {
+        let left = s.ready & !s.gone;
+        let to = match back {
+            Back::Noted => left & 1 << s.note,
+            Back::Newest => left,
+            Back::Oldest => left.isolate_lowest_one(),
+        };
+        all.push(Rerun { back_to: Some(to.checked_ilog2().unwrap_or(0) as u8), ..s });
+    }
+    all
+}
+
+/// The machine goes on from a point of its second run, from one that does not know what was let out, or from none.
+fn lost(s: Rerun) -> bool {
+    s.back_to.is_some_and(|point| point == 0 || has(s.wrong, point.into()) || s.let_out > point)
+}
+
+#[test]
+fn a_run_that_died_goes_on_from_what_it_had_let_out() {
+    use Guard::{Noted, Opened, SawProcess, SawReady};
+    let ends = |steps: &'static [Guard], back| explore(|s| next_in_rerun(s, steps, back), lost);
+    let right = &[SawReady, SawProcess, Noted, Opened];
+    let (states, found) = ends(right, Back::Noted);
+    assert_eq!(found, None);
+    assert!(states > 1_000, "the model has only {states} states");
+    let wrong = |steps, back| ends(steps, back).1.is_some();
+    assert!(wrong(right, Back::Newest), "the newest point can be of the second run");
+    assert!(wrong(right, Back::Oldest), "the oldest can be there still although the next epoch was let out");
+    assert!(wrong(&[SawReady, SawProcess, Opened, Noted], Back::Noted), "the agent can die between the two");
+    assert!(wrong(&[SawReady, Noted, Opened], Back::Noted), "the noted point can be of the second run");
+    assert!(wrong(&[SawProcess, SawReady, Noted, Opened], Back::Noted), "the process can die between the two");
 }

@@ -6,7 +6,7 @@
 //!
 //! It is kernel state. When this program ends, however it ends, the hold stays as it was and lets nothing more go.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
 
@@ -60,6 +60,32 @@ pub fn tap_name(machine: &str, net: &str) -> String {
         .bytes()
         .fold(0x811c_9dc5_u32, |hash, byte| (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193));
     format!("virtax-x{hash:08x}")[..15].to_owned()
+}
+
+/// The process of virtax that has `tap` open and so runs its machine, and when it began. A machine that starts again, wakes or
+/// arrives gets another process, and a net that is plugged in again gets another tap of the same one.
+pub fn process_of(proc: &Path, tap: &str) -> Option<String> {
+    let open = format!("iff:\t{tap}\n");
+    let mut processes = fs::read_dir(proc).ok()?.flatten().map(|process| process.path());
+    let process = processes.find(|process| {
+        let is_vmm = fs::read_to_string(process.join("comm")).is_ok_and(|name| name.starts_with("virtax-vmm"));
+        let mut files = fs::read_dir(process.join("fdinfo")).into_iter().flatten().flatten();
+        is_vmm && files.any(|file| fs::read_to_string(file.path()).is_ok_and(|info| info.contains(&open)))
+    })?;
+    Some(format!("{}@{}", process.file_name()?.to_str()?, began(&process)?))
+}
+
+/// Whether the process that `process_of` named is still there. Its number alone may be another one's by now.
+pub fn lives(proc: &Path, process: &str) -> bool {
+    process.split_once('@').is_some_and(|(number, start)| began(&proc.join(number)).as_deref() == Some(start))
+}
+
+/// When a process began, unless it is dead and only waits to be forgotten.
+fn began(process: &Path) -> Option<String> {
+    let stat = fs::read_to_string(process.join("stat")).ok()?;
+    // Behind its name, which can hold blanks: its state first, and the 20th word is its start.
+    let words: Vec<&str> = stat.rsplit(')').next()?.split_whitespace().collect();
+    (!["Z", "X"].contains(words.first()?)).then(|| words.get(19).map(|start| (*start).to_owned()))?
 }
 
 fn index(device: &str) -> Result<u32> {

@@ -112,7 +112,7 @@ Only to one after which nothing it said was heard without a hold. A point is not
   agent there closes one, and never gets one where no agent runs. So a takeover uses only points taken on the worker the
   machine is on. Without one it does nothing.
 - An agent that finds a running machine of its worker without a hold does not know what it has said. It removes the points and
-  begins anew. The same goes for a machine that gets another net, that somebody stopped or hibernated, or that nobody wants
+  begins anew, but for [one case](#e-a-run-that-ended-although-its-server-lives). The same goes for a machine that gets another net, that somebody stopped or hibernated, or that nobody wants
   protected any more: first the points go, then the hold.
 - A machine that took another one's place is taken back to a point of a machine before it until it has a safe one of its own, because until
   then it has let nothing out: its hold is closed before its first packet. So a second failure right after a takeover loses nothing either
@@ -143,12 +143,51 @@ Only to one after which nothing it said was heard without a hold. A point is not
 - A late agent can still make a machine in the one moment between steps 1 and 2. That machine has said nothing, and it cannot start, because its
   point is removed. virtax stops it, and the agent then takes its net away, so that the rightful one can go on.
 - Before a new machine is heard for the first time, everything else of the takeover is done: what is public leads to it, those before it are
-  marked as replaced, and its callers are known (e). An agent that is started again in the middle finishes that first.
+  marked as replaced, and its callers are known (f). An agent that is started again in the middle finishes that first.
 - One case is the other way round. A server that loses its power and comes back before anybody took its machine starts it from its
   disks, with an empty memory. A point says which start of the server it belongs to. If that start is over, the agent takes the
   machine back to its point (part 5). Between the start from the disks and that moment, the machine speaks as if it were new.
 
-## (e) The connections must go on, not only the machine
+## (e) A run that ended although its server lives
+When virtax's worker and the machine's process die together, for example because the server has no memory left, the worker comes back, finds the
+process dead and starts the machine again from its disks. For the machine that is a power loss, and the server's start does not tell it. So the agent has to know two more things.
+
+**Was this run begun by nobody?** Two questions, and only two yeses make it so:
+1. *Does another process run the machine than the one that had said what was let out last?* It is the process of virtax that has the machine's tap open, by its number and the
+   moment of its start. A tap that is new is not enough: a net that somebody takes away and gives back gets a new tap too, and the machine has spoken there without a hold.
+2. *Has virtax noted nothing since that point was asked for?* virtax's control node tells every change of a machine's phase and of its worker as an event. A stop, a hibernation, a move, a
+   command that ended: each is such a change, however short it was. A process that dies while its worker is dead is none, because nobody was there to say so. For virtax the
+   machine has run all the time.
+
+When the process is gone and no other one is there yet, the agent waits: virtax will either start the machine again or say that it stopped. When the control node does not remember the point any
+more, because it was started again itself or 50,000 events have passed, the agent cannot know. Then it closes the hold, removes nothing, and says so in its log until somebody takes the label off or stops the machine.
+
+**To which point?** Not to the newest. virtax takes every point that was asked for and not taken, and the worker that came back takes it of the new run ([issue
+2414](https://github.com/boxd-sh/virtax/issues/2414)). It is ready like any other and carries the labels of the run before. And not to the oldest either: the next epoch can be let out already
+when the point before it is not removed yet. So the agent notes on its server, in `/run`, before every opening of the hold, which point it opens it for and which process runs the machine. The order is:
+1. It sees point n ready, and the machine with its nets, see (b).
+2. It looks whether the process that it began to guard still lives. If so, point n was taken of that run: virtax starts the next one only when this process is dead.
+3. It notes n.
+4. It opens the hold.
+
+So nothing was let out after the point in the note, and that point is of the run that let it out. When the agent finds that the run was begun by nobody, it first removes every other point of the machine, so that
+no other server can choose a wrong one from then on. Then it goes on as after a power loss. The note outlives the agent and not the server, and after a start of the server it is not needed.
+
+What is proven, and what is only argued:
+- `src/model.rs` goes through every order of the agent's steps, its death between any two of them, the death of the process, the return of the worker, and late captures and reports. The new run may even be behind the same tap and the
+  same hold: `worker/network/src/network.rs` takes a tap that is there as it is, and only an error on the way made a new one each time in our runs. The rule holds. It fails with
+  the newest point, with the oldest one, with the note after the opening, without the look at the process, and with that look before the point is ready.
+- `src/agent/tests/processes.rs` runs the agent itself against an imitated control node: it dies at each step of the way back, it hears of the false point before it sees the process dead, the other agent takes the machine at the
+  same moment, the control node has forgotten, somebody stopped the machine, or the process is the same.
+- Test M (`lab/checks.py`, part 12) kills both processes on the real cluster while a point is open. Every confirmed write must be there, and the client must go on over its one connection. Then somebody stops
+  the machine, hibernates it, or takes its net away, and takes that back in the same line: none of these may be mistaken.
+- Argued only, from virtax's source at 0.1.21: that the worker starts a machine again only when nobody answers on the socket of its process (`worker/bin/src/work.rs`), that a stop, a hibernation and a move always change
+  the phase or the worker in the cluster's state (`transitioned` in `cluster/src/apply.rs`), and that the control node has written an event down (`control/bin/src/events.rs`) before the machine runs again.
+
+**The machine's process alone is another case, and it stays as it was.** Its worker lives, sees the process end and says that the machine stopped. It says the same when the system inside
+powers itself off. The cluster's state does not tell the two apart, so the agent does not either: the machine stays off, and its points go.
+
+## (f) The connections must go on, not only the machine
 Two things on the way back to a caller know nothing of the new machine:
 - A worker answers through an ingress node only callers whose packets it has seen. The new worker has seen none. If the
   machine speaks first, its packet would leave under the worker's own address and end the connection. So before the hold opens

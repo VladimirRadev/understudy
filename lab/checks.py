@@ -131,13 +131,14 @@ def processes():
     check("the client goes on over its one connection", went_on, writer.wrong or f"{writer.confirmed} confirmed"); writer.stopping = True; time.sleep(3)
     there = f"export VIRTAX_API={cuts.api} VIRTAX_API_KEY=$(cat ~/lab/.virtax-state/api-key); "
     def at_once(first, then):
-        """Both in one line on the control node. Says which machine it was and what its Redis had, and waits until it runs again and has a safe point."""
-        m = until("a safe point", safe)["id"]; time.sleep(1); had = has(port); on("ctl", there + f"vx machine {first.format(m)} && vx machine {then.format(m)}")
+        """Both in one line on the control node. Says which machine it was and what its Redis had, and waits until it runs again and has a safe point.
+        virtax calls a hibernation off when the agent takes a point in the same moment, so the first is tried again."""
+        m = until("a safe point", safe)["id"]; [cuts.ask(port, b"INCR", b"n") for _ in range(5)]; time.sleep(1); had = has(port)
+        on("ctl", there + f"for i in 1 2 3 4 5 6 7 8 9; do vx machine {first.format(m)} && break; done && vx machine {then.format(m)}")
         time.sleep(6); settled = holds("a safe point", safe); return m, had, settled and machine()["id"] == m
     def redis(m): return int(until("Redis answers inside", lambda: vx(f"machine exec {m} -- redis-cli get n") or "0\n").strip() or 0)
     _, had, same = at_once("stop {} --force --wait", "start {} --wait"); found = has(port)
     check("a machine that somebody stops and starts at once comes from its disks, not from its last point", same and had > 0 == found, f"Redis had {had} and has {found}")
-    for _ in range(5): cuts.ask(port, b"INCR", b"n")
     m, had, same = at_once("hibernate {} --wait", "wake {} --wait"); check("one that somebody hibernates and wakes at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")
     net = next(d for d in vj(f"machine get {m}")["shape"]["devices"] if "address" in d)
     m, had, same = at_once("unplug {} eth0", f"plug {{}} net eth0 {net['network']}"); check("one whose net somebody takes away and gives back at once goes on as it is", same and redis(m) == had > 0, f"Redis had {had} and has {redis(m)}")

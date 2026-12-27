@@ -3,7 +3,7 @@
 use super::*;
 
 /// One look of an agent that has been connected for long and has not heard the agents of `silent`.
-async fn look(agent: &Arc<Agent>, silent: &[&str]) {
+pub(super) async fn look(agent: &Arc<Agent>, silent: &[&str]) {
     let (now, long) = (Instant::now(), Instant::now() - Duration::from_secs(9));
     *lock(&agent.answered) = Some(Answered { since: long, last: now, took: Duration::ZERO });
     let heard = |worker: &&str| if silent.contains(worker) { long } else { now };
@@ -26,7 +26,7 @@ async fn looks(a: &Arc<Agent>, b: &Arc<Agent>, times: usize) {
 }
 
 /// The machine that was made in the place of `machine`.
-fn after(control: &Control, machine: &str) -> Option<String> {
+pub(super) fn after(control: &Control, machine: &str) -> Option<String> {
     let world = lock(&control.world);
     world.machines.iter().find(|m| m.labels.get(FROM).is_some_and(|from| from == machine)).map(|m| m.id.clone())
 }
@@ -36,35 +36,35 @@ fn mark(control: &Control, machine: &str) -> Option<String> {
 }
 
 /// The newest epoch asked for of `machine`. All before it were let out.
-fn epoch(control: &Control, machine: &str) -> u64 {
+pub(super) fn epoch(control: &Control, machine: &str) -> u64 {
     let world = lock(&control.world);
     let epochs = world.points.iter().filter(|point| point.of == machine).filter_map(|point| point.labels.get(EPOCH));
     epochs.filter_map(|epoch| epoch.parse().ok()).max().unwrap_or(0)
 }
 
-fn epoch_of_point(control: &Control, point: &str) -> u64 {
+pub(super) fn epoch_of_point(control: &Control, point: &str) -> u64 {
     let world = lock(&control.world);
     world.points.iter().find(|p| p.id == point).and_then(|p| p.labels.get(EPOCH)?.parse().ok()).unwrap_or(0)
 }
 
 /// Waits until `machine` has let out some epochs of its own, and says up to which.
-async fn has_let_out(control: &Control, machine: &str) -> u64 {
+pub(super) async fn has_let_out(control: &Control, machine: &str) -> u64 {
     wait_for("it lets something out", || epoch(control, machine) >= 8).await;
     epoch(control, machine) - 1
 }
 
 /// The point the machine was made from that has the address now.
-fn made_from(control: &Control) -> String {
+pub(super) fn made_from(control: &Control) -> String {
     control.heard().first().expect("no machine has the address").1.clone()
 }
 
-async fn no_port(nets: &[(&str, &str)]) -> (Arc<Control>, Running) {
+pub(super) async fn no_port(nets: &[(&str, &str)]) -> (Arc<Control>, Running) {
     let (control, running) = cluster(nets).await;
     lock(&control.world).ports[0].to = None;
     (control, running)
 }
 
-const ONE_NET: &[(&str, &str)] = &[("eth0", "10.0.0.2")];
+pub(super) const ONE_NET: &[(&str, &str)] = &[("eth0", "10.0.0.2")];
 
 /// m2 was taken over with its own first point, and m3 has let more out. A request to start m1 again from its point, which
 /// was on its way all the time, arrives while the address is free.
@@ -357,7 +357,7 @@ async fn a_server_that_is_back_takes_the_machine_back_that_it_had_just_made() {
     let mut back = Arc::into_inner(agent("B", "w1").await).unwrap();
     back.boot = "the next start".into();
     let m2 = seen(&a, "m2").await;
-    assert!(back.restarted(&m2).await.unwrap());
+    assert_eq!(back.restarted(&m2).await.unwrap(), Some(true));
     let point = back.newest_safe(&m2).await.unwrap();
     assert_eq!(point.map(|point| point.id.to_string()), Some("p1".into()));
     let back = Arc::new(back);

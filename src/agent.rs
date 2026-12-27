@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::net::{Ipv4Addr, SocketAddr};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -15,6 +15,7 @@ use virtax::{
     Client, Conflict, Device, DiskId, Doing, Egress, Error, Health, HostTarget, Machine, MachineHandle, MachineId,
     Member, Missing, NodeName, Overcommit, Phase, Point, PointId, PointState, Shape, Target, Worker,
 };
+use virtax_control_api::cluster::{EventsRequest, event::What};
 
 use crate::flows;
 use crate::hold::{self, Hold, Passed, tap_name};
@@ -39,6 +40,9 @@ const TAKEN: &str = "understudy.taken";
 /// somebody makes from a point gets the point's labels from virtax, but a disk of its own (see `without_inherited`).
 const DISK: &str = "understudy.disk";
 
+/// Where an agent notes for each machine which point it has let something out for last, and which process ran the machine then.
+/// It outlives the agent and not this start of the server.
+const NOTES: &str = "run/understudy";
 const PORT: u16 = 7415;
 const BEAT: Duration = Duration::from_millis(200);
 const LOOK: Duration = Duration::from_millis(250);
@@ -86,6 +90,8 @@ struct Agent {
     settings: Settings,
     /// This start of this server, as its kernel names it.
     boot: String,
+    /// Where `NOTES` and `proc` are. A test has a place of its own.
+    root: PathBuf,
     /// The machines a task of this agent looks after.
     busy: Mutex<HashSet<MachineId>>,
     /// Where the agents of the other workers are, and when each was last heard.
@@ -102,12 +108,14 @@ pub async fn run(client: Client, settings: Settings) -> Result<()> {
         client,
         settings,
         boot: std::fs::read_to_string("/proc/sys/kernel/random/boot_id")?.trim().to_owned(),
+        root: PathBuf::from("/"),
         busy: Mutex::default(),
         others: Mutex::default(),
         answered: Mutex::default(),
         well: AtomicBool::new(true),
         ending: Mutex::default(),
     });
+    std::fs::create_dir_all(agent.root.join(NOTES))?;
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, PORT)).await?;
     tokio::spawn(Arc::clone(&agent).beat(socket));
     loop {
@@ -209,8 +217,6 @@ impl Agent {
                 }
             } else if machine.on.as_ref() == Some(&self.settings.worker) && !fenced && runs {
                 guarded = true;
-                let closed = taps(&machine).iter().all(|tap| hold::is_closed(tap));
-                let restarted = !closed && self.restarted(&machine).await?;
                 // Somebody began to take its nets away and has not gone on. Nobody asked for a machine with some of them.
                 let halved = machine.labels.contains_key(TAKEN)
                     && self.newest_safe(&machine).await?.is_some_and(|p| p.shape.nets().count() > nets(&machine).len());
@@ -218,6 +224,7 @@ impl Agent {
                 let done = !machine.labels.contains_key(FROM)
                     || self.newest_safe(&machine).await?.is_some_and(|point| point.of == machine.id);
                 self.tend(machine, move |agent, machine| async move {
+                    let Some(restarted) = agent.restarted(&machine).await? else { return Ok(()) };
                     if restarted || halved {
                         agent.take_over(machine).await
                     } else if done {
@@ -325,11 +332,18 @@ impl Agent {
         let handle = self.client.machine(machine.id.clone());
         let nets = nets(&machine);
         let taps = taps(&machine);
+        let is_closed = || taps.iter().all(|tap| hold::is_closed(tap));
+        let (proc, process) = (self.root.join("proc"), self.process(&machine));
+        let lives = || process.as_ref().is_some_and(|process| hold::lives(&proc, process));
+        let was = self.last_let_out(&machine).await?.map(|(_, process)| process);
+        if was.is_some() && process != was && !(process.is_none() && is_closed()) {
+            bail!("it runs anew since it was looked at");
+        }
         let holds = match held {
             Some(holds) => holds,
             None if self.settings.no_hold.is_some() => Vec::new(),
             None => {
-                if !taps.iter().all(|tap| hold::is_closed(tap)) {
+                if !is_closed() {
                     // It may have said anything since its last point, so it must not be taken back to it.
                     self.drop_points(&machine).await?;
                 }
@@ -376,7 +390,15 @@ impl Agent {
             let asking = asking.label(AT, self.settings.worker.as_ref()).label(BOOT, &self.boot);
             let point = asking.label(DISK, boot_disk(&machine.shape)).await?;
             let taken = asked.elapsed();
-            let safe = match timeout(SAFE, self.client.point(point.id.clone()).ready()).await {
+            // Its process can die. If its worker stays away too, this waits until another server shall take the machine. But once it is
+            // started again, or is about to be, this run of it is over (see `restarted`).
+            let is_the_last = || lives() || self.process(&machine).is_none() && (holds.is_empty() || is_closed());
+            let asked_for = self.client.point(point.id.clone());
+            let safe = tokio::select! {
+                safe = timeout(SAFE, asked_for.ready()) => safe,
+                () = async { while is_the_last() { sleep(Duration::from_millis(50)).await } } => bail!("its process is dead"),
+            };
+            let safe = match safe {
                 Ok(safe) => safe?,
                 Err(_) => {
                     self.well.store(false, Ordering::Relaxed);
@@ -421,6 +443,17 @@ impl Agent {
                 println!("{}: epoch {epoch} confirmed, let out in {:?}", machine.id, self.settings.late);
                 sleep(self.settings.late).await;
             }
+            // If its process lives, the point was taken of this run. Noted before anything is let out, so nothing was after the point that
+            // the note names (src/model.rs).
+            match &process {
+                Some(process) if lives() => {
+                    let note = self.root.join(NOTES).join(machine.id.as_ref());
+                    std::fs::write(note.with_extension("new"), format!("{} {process}", point.id))?;
+                    std::fs::rename(note.with_extension("new"), note)?;
+                }
+                None if holds.is_empty() => {}
+                _ => bail!("its process is dead, and nothing is let out for epoch {epoch}"),
+            }
             opened = passed(&holds)?;
             for hold in &holds {
                 hold.let_go()?;
@@ -450,8 +483,8 @@ impl Agent {
         // The one that has the address came after all the others.
         let new = match chain().find(|other| !nets(other).is_empty()) {
             Some(last) if last.on.as_ref() != Some(&self.settings.worker) => return Ok(()),
-            // This server has lost its power since it made that one, which is not what it was. `look` takes it back.
-            Some(last) if self.restarted(last).await? => return Ok(()),
+            // That one was started from its disks since, so it is not what it was. `look` takes it back.
+            Some(last) if self.restarted(last).await? != Some(false) => return Ok(()),
             Some(last) => last.clone(),
             // One that came after `old` is fenced too, so it is that one that somebody goes on from.
             None if chain().any(|other| {
@@ -787,12 +820,67 @@ impl Agent {
         Ok((given.whole() + machine.shape.memory.whole()) as f64 <= total.whole() as f64 * times)
     }
 
-    /// Whether `machine`, which runs here with no hold, was started from its disks because this server had lost its power:
-    /// its newest safe point is of an earlier start of the server.
-    async fn restarted(&self, machine: &Machine) -> Result<bool> {
-        let Some(point) = self.newest_safe(machine).await? else { return Ok(false) };
+    /// Whether `machine`, which runs here, was started from its disks although nobody asked for that: because this server had lost
+    /// its power, so that its newest safe point is of an earlier start of the server, or because its worker came back and found its
+    /// process dead. Only points that it may be taken back to are left then. None: its process is gone, and virtax has not said yet
+    /// whether it starts it again or calls it stopped.
+    async fn restarted(&self, machine: &Machine) -> Result<Option<bool>> {
+        let Some(point) = self.newest_safe(machine).await? else { return Ok(Some(false)) };
         let taken_by = if point.of == machine.id { &point.labels } else { &machine.labels };
-        Ok(taken_by.get(BOOT) != Some(&self.boot))
+        if taken_by.get(BOOT) != Some(&self.boot) {
+            return Ok(Some(true));
+        }
+        let Some((last, process)) = self.last_let_out(machine).await? else { return Ok(Some(false)) };
+        let points = self.points_of(machine).await?.into_iter();
+        match self.process(machine) {
+            Some(now) if now != process => {}
+            None if !taps(machine).iter().all(|tap| hold::is_closed(tap)) => return Ok(None),
+            _ => return Ok(Some(false)),
+        }
+        let Some(left) = self.left(machine, &last).await? else {
+            for tap in taps(machine).iter().filter(|tap| !hold::is_closed(tap)) {
+                Hold::close(tap)?;
+            }
+            bail!(
+                "virtax does not remember why it runs anew: it is not heard and keeps point {last} until its label is taken off"
+            );
+        };
+        // One that was asked for in the run before can have been taken of this one (virtax's issue 2414).
+        for point in points.filter(|point| point.of == machine.id && (left || point.id.as_ref() != last)) {
+            self.remove_point(point.id).await?;
+        }
+        Ok(Some(!left))
+    }
+
+    /// Whether virtax has noted since `point` was asked for that `machine` stopped, was hibernated or moved, for however short.
+    /// It notes nothing when a process dies while its worker is dead too. None: it does not remember that point any more.
+    async fn left(&self, machine: &Machine, point: &str) -> Result<Option<bool>> {
+        let id = Some(machine.id.to_string());
+        let asked = EventsRequest { after: Some(0), follow: Some(false), machine: id, node: None };
+        let mut events = self.client.services().cluster.clone().events(asked).await?.into_inner();
+        let mut left = None;
+        while let Some(event) = events.message().await? {
+            match event.what {
+                Some(What::PointCaptured(captured)) if captured.point == point => left = Some(false),
+                Some(What::MachinePhase(_) | What::MachineMoved(_)) if left.is_some() => left = Some(true),
+                _ => {}
+            }
+        }
+        Ok(left)
+    }
+
+    /// The last point that something of `machine` was let out for since this server's start, if it is still there, and the
+    /// process that ran the machine then.
+    async fn last_let_out(&self, machine: &Machine) -> Result<Option<(String, String)>> {
+        let note = std::fs::read_to_string(self.root.join(NOTES).join(machine.id.as_ref())).unwrap_or_default();
+        let Some((last, process)) = note.split_once(' ') else { return Ok(None) };
+        let is_there = self.points_of(machine).await?.iter().any(|point| point.id.as_ref() == last && is_safe(point));
+        Ok(is_there.then(|| (last.to_owned(), process.to_owned())))
+    }
+
+    /// The process that runs `machine` here now.
+    fn process(&self, machine: &Machine) -> Option<String> {
+        taps(machine).iter().find_map(|tap| hold::process_of(&self.root.join("proc"), tap))
     }
 
     /// Whether a public port or a host leads to `machine`.

@@ -14,6 +14,7 @@ use virtax_machine::proto as mp;
 use super::*;
 
 mod chains;
+mod processes;
 
 const RUNNING: i32 = mp::Phase::Running as i32;
 const STOPPED: i32 = mp::Phase::Stopped as i32;
@@ -33,6 +34,8 @@ struct World {
     slow: Vec<String>,
     /// Workers need a while to start a machine: it runs only after `Control::worker_starts`.
     slow_start: bool,
+    /// What the node remembers of each machine (`control/bin/src/events.rs`).
+    events: Vec<(String, What)>,
 }
 
 struct Gate {
@@ -321,6 +324,8 @@ impl api::machine::machine_server::Machine for Served {
         let point =
             point(&format!("p{}", world.count), &machine, asked.described.and_then(|d| d.labels).unwrap().labels);
         world.points.push(point.clone());
+        let captured = api::cluster::PointCaptured { point: point.id.clone(), of: point.of.clone() };
+        world.events.push((asked.machine, What::PointCaptured(captured)));
         Ok(Response::new(point))
     }
 }
@@ -430,9 +435,16 @@ impl api::cluster::cluster_server::Cluster for Served {
     }
     async fn events(
         &self,
-        _: Request<api::cluster::EventsRequest>,
+        request: Request<api::cluster::EventsRequest>,
     ) -> Answer<tonic::codegen::BoxStream<api::cluster::Event>> {
-        Ok(Response::new(Box::pin(tokio_stream::pending())))
+        let asked = request.into_inner();
+        if asked.follow != Some(false) {
+            return Ok(Response::new(Box::pin(tokio_stream::pending())));
+        }
+        let events =
+            lock(&self.0.world).events.clone().into_iter().filter(move |(of, _)| Some(of) == asked.machine.as_ref());
+        let events = events.map(|(_, what)| Ok(api::cluster::Event { what: Some(what), ..Default::default() }));
+        Ok(Response::new(Box::pin(tokio_stream::iter(events))))
     }
 }
 
@@ -469,6 +481,7 @@ fn text(pairs: &[(&str, &str)]) -> HashMap<String, String> {
 /// are those of w0, w1 and w2.
 async fn cluster(nets: &[(&str, &str)]) -> (Arc<Control>, Running) {
     let alone = ALONE.lock().await;
+    TEST.fetch_add(1, SeqCst);
     let control = Arc::new(Control::default());
     let mut devices = vec![boot("d1")];
     devices.extend(nets.iter().map(|(n, a)| net(n, a)));
@@ -515,6 +528,8 @@ async fn cluster(nets: &[(&str, &str)]) -> (Arc<Control>, Running) {
 
 /// The client knows one port only, so one test runs after the other.
 static ALONE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+/// The number of the test that runs.
+static TEST: AtomicUsize = AtomicUsize::new(0);
 
 struct Running {
     task: tokio::task::JoinHandle<()>,
@@ -525,6 +540,14 @@ impl Drop for Running {
     fn drop(&mut self) {
         self.task.abort();
     }
+}
+
+/// The place of a server in this test: what its agents note, and the processes it has.
+fn root_of(worker: &str) -> PathBuf {
+    let place = format!("understudy-{}-{}-{worker}", std::process::id(), TEST.load(SeqCst));
+    let root = std::env::temp_dir().join(place);
+    std::fs::create_dir_all(root.join(NOTES)).unwrap();
+    root
 }
 
 async fn agent(name: &str, worker: &str) -> Arc<Agent> {
@@ -540,6 +563,7 @@ async fn agent(name: &str, worker: &str) -> Arc<Agent> {
             late: Duration::ZERO,
         },
         boot: format!("boot-{worker}"),
+        root: root_of(worker),
         busy: Mutex::default(),
         others: Mutex::default(),
         answered: Mutex::default(),
