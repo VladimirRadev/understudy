@@ -15,6 +15,7 @@ use super::*;
 
 mod chains;
 mod processes;
+mod refusals;
 
 const RUNNING: i32 = mp::Phase::Running as i32;
 const STOPPED: i32 = mp::Phase::Stopped as i32;
@@ -34,6 +35,12 @@ struct World {
     slow: Vec<String>,
     /// Workers need a while to start a machine: it runs only after `Control::worker_starts`.
     slow_start: bool,
+    /// No worker has room for a machine, so none is made (`place` in virtax's cluster/src/apply/place.rs, all releases).
+    no_room: bool,
+    /// The worker calls each start off for lack of memory. The machine is made, and it keeps the point it was to start from (`too_little_for` in
+    /// worker/bin/src/work.rs and `stayed` in cluster/src/apply.rs of 0.1.24; since 0.1.22 also for a start that has failed five times). 0.1.21
+    /// calls a start off only when its point is gone.
+    calls_off: bool,
     /// What the node remembers of each machine (`control/bin/src/events.rs`).
     events: Vec<(String, What)>,
 }
@@ -197,6 +204,11 @@ impl api::machine::machine_server::Machine for Served {
                         ));
                     }
                 }
+                if world.no_room {
+                    let why = Some("every worker lacks memory it may still give".into());
+                    let refusal = mp::NoRoom { why, ..Default::default() };
+                    return Err(status(tonic::Code::ResourceExhausted, "virtax.machine.NoRoom", refusal));
+                }
                 world.count += 1;
                 let mut devices = vec![boot(&from.disk)];
                 devices.extend(asked.devices.clone());
@@ -214,8 +226,14 @@ impl api::machine::machine_server::Machine for Served {
                 };
                 world.made.push((machine.id.clone(), from.point.clone()));
                 world.machines.push(machine.clone());
-                if !world.slow_start {
-                    world.machines.last_mut().unwrap().from = None;
+                let calls_off = world.calls_off;
+                let last = world.machines.last_mut().unwrap();
+                if calls_off {
+                    (last.phase, last.wanted, last.on) = (STOPPED, STOPPED, None);
+                    let (doing, why) = (cp::Doing::Start as i32, "the host has too little memory for it".into());
+                    last.called_off = Some(cp::LastCalledOff { doing, why, at: None });
+                } else if last.phase == RUNNING {
+                    last.from = None;
                 }
                 Ok(machine)
             })();
