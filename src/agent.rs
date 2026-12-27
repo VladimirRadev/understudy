@@ -837,15 +837,11 @@ impl Agent {
         // Nothing was let out for a point that was asked for after the last one, and virtax can take it of the new run (its issue 2414). It
         // goes before that starts, if there is time, and in any case before the fence: from there on any agent goes on from the newest.
         for point in self.points_of(machine).await?.into_iter().filter(|point| point.of == machine.id) {
-            if point.id.as_ref() != last {
+            if point.id.as_ref() != last && label(&point.labels, AT) == Some(self.settings.worker.as_ref()) {
                 self.remove_point(point.id).await?;
             }
         }
         if now.is_none() {
-            // It was noted every few seconds at least while the machine ran. If this lasts, another server shall take it.
-            if self.note_of(&machine.id).metadata()?.modified()?.elapsed().is_ok_and(|ago| ago > SAFE) {
-                self.well.store(false, Ordering::Relaxed);
-            }
             return Ok(None);
         }
         let left = self.left(machine, &last).await?;
@@ -862,7 +858,7 @@ impl Agent {
     }
 
     /// Whether virtax has noted since `point` was asked for that `machine` stopped, was hibernated or moved, for however short.
-    /// It notes nothing when a process dies while its worker is dead too. None: it does not remember that point any more.
+    /// It notes nothing when a process dies while its worker is dead too. None: it does not remember that point any more, nor anything since.
     async fn left(&self, machine: &Machine, point: &str) -> Result<Option<bool>> {
         let asked =
             EventsRequest { after: Some(0), follow: Some(false), machine: Some(machine.id.to_string()), node: None };
@@ -871,7 +867,8 @@ impl Agent {
         while let Some(event) = events.message().await? {
             match event.what {
                 Some(What::PointCaptured(captured)) if captured.point == point => left = Some(false),
-                Some(What::MachinePhase(_) | What::MachineMoved(_)) if left.is_some() => left = Some(true),
+                // If the log lacks that point, it began later, and all that it holds came after it.
+                Some(What::MachinePhase(_) | What::MachineMoved(_)) => left = Some(true),
                 _ => {}
             }
         }

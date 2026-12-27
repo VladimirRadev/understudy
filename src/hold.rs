@@ -189,12 +189,17 @@ pub fn open(tap: &str) -> Result<()> {
     forget(tap)
 }
 
+/// Whether there is no such device. If that cannot be read, nobody knows, and then its hold stays.
+fn is_gone(device: &Path) -> bool {
+    device.try_exists().is_ok_and(|exists| !exists)
+}
+
 /// Takes away the holds whose taps are gone, such as that of a run that nobody wanted, with what they keep.
 pub fn forget_those_without_a_tap() -> Result<()> {
     for pin in fs::read_dir(PINS)?.flatten() {
         let name = pin.file_name();
         let tap = name.to_str().and_then(|name| name.split_once('-')).map(|(_, hash)| format!("virtax-x{hash}"));
-        if let Some(tap) = tap.filter(|tap| index(tap).is_err()) {
+        if let Some(tap) = tap.filter(|tap| is_gone(&Path::new("/sys/class/net").join(tap))) {
             forget(&tap)?;
         }
     }
@@ -236,6 +241,14 @@ mod tests {
         assert!(Passed { sent: way(11, 966), ..asked }.owes(before), "it has only acknowledged");
         assert!(!Passed { sent: way(12, 1042), ..asked }.owes(before), "it has answered");
         assert!(!Passed { heard: way(11, 966), ..before }.owes(before), "it was only told that its answer has come");
+    }
+
+    #[test]
+    fn a_tap_that_cannot_be_read_is_not_gone() {
+        let file = std::env::current_exe().unwrap();
+        assert!(!super::is_gone(&file));
+        assert!(super::is_gone(&file.with_extension("no-such-file")));
+        assert!(!super::is_gone(&file.join("in-a-file")), "an error is no answer");
     }
 
     #[test]
