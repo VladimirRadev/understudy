@@ -6,7 +6,7 @@ killed. Every fifth round ends with a power cut. The machine has two nets. After
 and no point of another machine, and the client must go on over its one connection, every number in order.
 usage: chains.py SEED [ROUNDS]"""
 import random, re, subprocess, sys, threading, time
-import cuts
+import cuts, quiet
 from checks import power
 from cuts import Writer, on, say, start, until, vj
 
@@ -45,6 +45,7 @@ def main():
     say("the lab", cluster=vj("cluster version"), seed=seed)
     # Who ends a connection: the last two digits of the sender's hardware address are those of the VM's number in lab/up.sh, in hex.
     subprocess.Popen(["sudo", "timeout", "7000", "tcpdump", "-ttlneqi", "lab0", "tcp[tcpflags] & tcp-rst != 0"], stdout=open(f"{cuts.here}/resets.log", "w"), stderr=subprocess.DEVNULL)
+    quiet.listen()
     def begin():
         name = "chains-" + time.strftime("%H%M%S"); second = vj(f"network create --name {name}-b")["id"]; _, port = start(name, f"--label understudy=on --net eth1={second}", "--port 500-1023")  # virtax gives out low ports too, but seldom
         writer = Writer(port); writer.socket.settimeout(300); writer.start(); until("a safe point", settled); return writer
@@ -65,9 +66,11 @@ def main():
         except (RuntimeError, subprocess.SubprocessError) as error: result["failed"] = str(error)[:300]
         result["confirmed"] = writer.confirmed; result["wrong"] = writer.wrong; say("round", **result)
         if "failed" in result or writer.wrong:
+            try: quiet.stuck(writer)
+            except (RuntimeError, OSError, subprocess.SubprocessError, ValueError) as error: say("not looked into", why=repr(error)[:300])
             wrong += 1; say("what is there", machines=[{k: m.get(k) for k in ("id", "on", "phase", "wanted", "labels")} | {"nets": nets(m)} for m in protected()], points=[(p["id"], p["of"], p.get("ready"), p["labels"]) for p in vj("point list").get("points", [])])
             if wrong == 3: break
             writer = begin()
-    writer.stopping = True; say("all chains", rounds=n, went_wrong=wrong, **takeovers()); sys.exit(bool(wrong) or n < rounds)
+    quiet.journal(); writer.stopping = True; say("all chains", rounds=n, went_wrong=wrong, **takeovers()); sys.exit(bool(wrong) or n < rounds)
 
 if __name__ == "__main__": main()
