@@ -206,19 +206,20 @@ Everything in this repository was written during the hackathon (22 December 2026
   again at the same moment, nobody knows why the machine runs anew: it stays silent and keeps its last point until its label is taken off, or until somebody stops it and starts it again.
   **If the machine's process alone is killed**, the machine stays off and its points are gone (3 of 3), because virtax records that like a machine that powers itself off.
   A server that is reset without warning is a power loss for it: 28 of 28 kept everything, 16 with `0e9fece` and 12 with `871dfc7`.
-- **virtax 0.1.21 is needed. On 0.1.22, 0.1.23, 0.1.24 and 0.1.29 a takeover can silence a connection.** They came out from 26 to 31 December.
-  We have not tried the four releases between the last two.
-  When an address goes to another machine, its ingress node now forgets the connections of the one before. That is right for others,
+- **virtax 0.1.21 is needed. On the later releases that we tried, a takeover can silence a connection.** They came out from 26 to 31 December.
+  When an address goes to another machine, the ingress node now forgets the connections of the one before. That is right for others,
   but a takeover does just that. The node learns a connection again from the client's next packet. So a client that still has something
-  to send again goes on, and one that only waits for an answer waits in vain. No confirmed write was lost in 17 power cuts on each of the four.
-  On 0.1.22, with the agent of `0e9fece`, the connection went on after 17 of 17 cuts. It was lost in 3 of 18 rounds of takeovers in a row, and in
-  3 of 25 in a second run. A client that only listens (Redis `SUBSCRIBE`) heard nothing more in 18 of 18 cases, against 0 of 6 on 0.1.21
-  ([what we ran](results/virtax-0.1.22)). On 0.1.23, with the same agent, it went on after 17 of 17 cuts, 3 of 13 rounds lost it, and 18 of 18
-  listening clients were cut off ([results](results/virtax-0.1.23)). On 0.1.24, with the agent of this version, it went on after 16 of 17 cuts, and 9 of 9
-  listening clients were cut off. We ran no takeovers in a row there ([results](results/virtax-0.1.24)). On 0.1.29, with the same agent, it went on
-  after 17 of 17 cuts, 1 of 30 rounds lost it, and 9 of 9 listening clients were cut off ([results](results/virtax-0.1.29)).
-  The assumption was ours: virtax never promised to keep them. With the forgotten entry put back by hand the connections went on, on all
-  four; the agent does not do that yet.
+  to send again goes on, and one that only listens (Redis `SUBSCRIBE`) waits in vain. No confirmed write was lost in any of these runs.
+
+  | virtax | Agent | The connection went on after a power cut | Rounds of takeovers in a row that lost it | Clients that only listen, cut off |
+  |---|---|---|---|---|
+  | [0.1.22](results/virtax-0.1.22) | `0e9fece` | 17 of 17 | 3 of 18, and 3 of 25 in a second run | 18 of 18 |
+  | [0.1.23](results/virtax-0.1.23) | `0e9fece` | 17 of 17 | 3 of 13 | 18 of 18 |
+  | [0.1.24](results/virtax-0.1.24) | this version | 16 of 17 | not run | 9 of 9 |
+  | [0.1.29](results/virtax-0.1.29) | this version | 17 of 17 | 1 of 30 | 9 of 9 |
+
+  On 0.1.21 no listening client was cut off (0 of 6). We have not tried 0.1.25 to 0.1.28. The assumption was ours: virtax never promised to
+  keep these connections. With the forgotten entry put back by hand the connection went on, on all four; the agent does not do that yet.
 - **virtax 0.1.24 also needs more free memory for a takeover.** A worker now starts a machine from a point only if its host has free the
   machine's own memory and at least 64 MiB for each memory layer that it lacks. That was 1.6 to 2.3 GiB for our machine of 256 MB. With 4.2 GB
   free on each server every takeover worked. With at most 1.5 GB none did (0 of 7), and our agent answers the refusal by making new machines
