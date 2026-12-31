@@ -206,21 +206,24 @@ Everything in this repository was written during the hackathon (22 December 2026
   again at the same moment, nobody knows why the machine runs anew: it stays silent and keeps its last point until its label is taken off, or until somebody stops it and starts it again.
   **If the machine's process alone is killed**, the machine stays off and its points are gone (3 of 3), because virtax records that like a machine that powers itself off.
   A server that is reset without warning is a power loss for it: 28 of 28 kept everything, 16 with `0e9fece` and 12 with `871dfc7`.
-- **virtax 0.1.21 is needed. On 0.1.22 to 0.1.24 a takeover can silence a connection.** They came out on 26 and 27 December, after our
-  measurements.
+- **virtax 0.1.21 is needed. On 0.1.22, 0.1.23, 0.1.24 and 0.1.29 a takeover can silence a connection.** They came out from 26 to 31 December.
+  We have not tried the four releases between the last two.
   When an address goes to another machine, its ingress node now forgets the connections of the one before. That is right for others,
   but a takeover does just that. The node learns a connection again from the client's next packet. So a client that still has something
-  to send again goes on, and one that only waits for an answer waits in vain. The agent of `0e9fece` kept the connection in 17 of 17 power cuts
-  there and lost it in 3 of 18 rounds of takeovers in a row, and a client that only listens (Redis `SUBSCRIBE`) heard nothing more in 18 of
-  18 cases, against 0 of 6 on 0.1.21. On 0.1.23 it is the same: 17 of 17 power cuts good, 3 of 13 rounds and 18 of 18 listening clients
-  cut off. The assumption was ours: virtax never promised to keep them. With the forgotten entry put back by
-  hand the connections went on ([what we ran](results/virtax-0.1.22), [and on 0.1.23](results/virtax-0.1.23)); the agent does not do that yet.
-  On 0.1.24 no confirmed write was lost either: 17 of 17 power cuts were taken over, but one connection of the 17 went silent, and 9 of 9
-  listening clients were cut off ([results](results/virtax-0.1.24)).
+  to send again goes on, and one that only waits for an answer waits in vain. No confirmed write was lost in 17 power cuts on each of the four.
+  On 0.1.22, with the agent of `0e9fece`, the connection went on after 17 of 17 cuts. It was lost in 3 of 18 rounds of takeovers in a row, and in
+  3 of 25 in a second run. A client that only listens (Redis `SUBSCRIBE`) heard nothing more in 18 of 18 cases, against 0 of 6 on 0.1.21
+  ([what we ran](results/virtax-0.1.22)). On 0.1.23, with the same agent, it went on after 17 of 17 cuts, 3 of 13 rounds lost it, and 18 of 18
+  listening clients were cut off ([results](results/virtax-0.1.23)). On 0.1.24, with the agent of this version, it went on after 16 of 17 cuts, and 9 of 9
+  listening clients were cut off. We ran no takeovers in a row there ([results](results/virtax-0.1.24)). On 0.1.29, with the same agent, it went on
+  after 17 of 17 cuts, 1 of 30 rounds lost it, and 9 of 9 listening clients were cut off ([results](results/virtax-0.1.29)).
+  The assumption was ours: virtax never promised to keep them. With the forgotten entry put back by hand the connections went on, on all
+  four; the agent does not do that yet.
 - **virtax 0.1.24 also needs more free memory for a takeover.** A worker now starts a machine from a point only if its host has free the
   machine's own memory and at least 64 MiB for each memory layer that it lacks. That was 1.6 to 2.3 GiB for our machine of 256 MB. With 4.2 GB
   free on each server every takeover worked. With at most 1.5 GB none did (0 of 7), and our agent answers the refusal by making new machines
-  again and again. On 0.1.21 a worker does not refuse in this way, and a cluster without room does not set off that loop.
+  again and again. On 0.1.21 a worker does not refuse in this way, and a cluster without room does not set off that loop. On 0.1.29 we have
+  measured with 4.2 GB free only, and every takeover worked.
 - **Older limits of virtax, now fixed.**
   Before 0.1.20 a machine that always has a point could be captured only 63 times ([issue
   1935](https://github.com/boxd-sh/virtax/issues/1935)), and before 0.1.21 every point took room in the pool ([issue
